@@ -809,4 +809,15 @@
     <string name="ctl_volume_desc">Volume of the voice guidance and music. Handy when the bike\'s buttons drive Android Auto.</string>
     <string name="qr_photo_short">Import a photo</string>
     <string name="qr_manual_short">Enter by hand</string>
+    <string name="trip_gps_off">GPS is off</string>
+    <string name="trip_turn_on_gps">Turn on location to record</string>
+    <string name="trip_gps_failed">Couldn\'t start GPS</string>
+    <string name="trip_stopped">Stopped</string>
+    <string name="trip_acquiring">Looking for GPS…</string>
+    <string name="trip_fix">GPS OK</string>
+    <string name="trip_fix_accuracy">GPS OK · ±%1$d m</string>
+    <string name="trip_location_required">Location permission is needed to record rides</string>
+    <string name="trip_details">Ride details</string>
+    <string name="trip_not_found">Trip not found</string>
+    <string name="trips_avg_max">Avg %1$d km/h · max %2$d km/h</string>
 </resources>

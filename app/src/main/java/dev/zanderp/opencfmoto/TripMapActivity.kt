@@ -44,6 +44,7 @@ class TripMapActivity : AppCompatActivity() {
         }
 
         map = findViewById(R.id.map)
+        findViewById<android.view.View>(R.id.trip_map_back).setOnClickListener { finish() }
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
         map.setUseDataConnection(true)
@@ -51,7 +52,7 @@ class TripMapActivity : AppCompatActivity() {
         val id = intent.getStringExtra(EXTRA_ID)
         val trip = id?.let { TripStore.get(this, it) }
         if (trip == null) {
-            Toast.makeText(this, "Trip not found", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.trip_not_found, Toast.LENGTH_SHORT).show()
             finish()
             return
         }

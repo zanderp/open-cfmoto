@@ -6,16 +6,24 @@ package dev.zanderp.opencfmoto
 import android.content.Context
 import android.content.Intent
 import android.graphics.Outline
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
@@ -61,11 +69,14 @@ class TripsListActivity : AppCompatActivity() {
         daySummary = findViewById(R.id.trips_day_summary)
         todayBtn = findViewById(R.id.trips_today)
 
-        findViewById<MaterialButton>(R.id.trips_day_prev).setOnClickListener {
-            shiftDay(-1)
+        findViewById<View>(R.id.trips_back).setOnClickListener { finish() }
+        findViewById<MaterialButton>(R.id.trips_day_prev).apply {
+            setIconResource(R.drawable.ic_chevron_left)
+            setOnClickListener { shiftDay(-1) }
         }
-        findViewById<MaterialButton>(R.id.trips_day_next).setOnClickListener {
-            shiftDay(1)
+        findViewById<MaterialButton>(R.id.trips_day_next).apply {
+            setIconResource(R.drawable.ic_chevron_right)
+            setOnClickListener { shiftDay(1) }
         }
         todayBtn.setOnClickListener {
             dayStartMs = startOfDay(System.currentTimeMillis())
@@ -128,27 +139,67 @@ class TripsListActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * One ride, like the official app's history: time range (with export / delete behind ⋮), a
+     * small route thumbnail, then distance and duration in big numbers. Tap opens the map.
+     */
     private fun buildCard(trip: Trip): View {
         val card = MaterialCardView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(10) }
-            radius = dp(18).toFloat()
-            setCardBackgroundColor(ContextCompat.getColor(this@TripsListActivity, R.color.surface))
-            setContentPadding(dp(16), dp(14), dp(16), dp(14))
+            ).apply { topMargin = dp(12) }
+            radius = dp(16).toFloat()
+            cardElevation = 0f
+            strokeWidth = 0
+            setCardBackgroundColor(color(R.color.surface))
+            setContentPadding(dp(16), dp(6), dp(4), dp(16))
             isClickable = true
+            isFocusable = true
             setOnClickListener { TripMapActivity.start(this@TripsListActivity, trip.id) }
             setOnLongClickListener { confirmDelete(trip); true }
         }
-
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(TextView(this).apply {
+            text = trip.timeRangeText()
+            setTextColor(color(R.color.text_secondary))
+            textSize = 14f
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        header.addView(ImageButton(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
+            setImageResource(R.drawable.ic_more_vert)
+            setColorFilter(color(R.color.text_secondary))
+            contentDescription = getString(R.string.map_more)
+            setOnClickListener { anchor ->
+                PopupMenu(this@TripsListActivity, anchor).apply {
+                    menu.add(0, MENU_EXPORT, 0, R.string.trips_export_gpx)
+                    menu.add(0, MENU_DELETE, 1, R.string.trips_delete)
+                    setOnMenuItemClickListener { item ->
+                        if (item.itemId == MENU_EXPORT) exportGpx(trip) else confirmDelete(trip)
+                        true
+                    }
+                }.show()
+            }
+        })
+        col.addView(header)
+
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(2) }
+        }
         if (trip.points.size >= 2) {
-            val thumbH = dp(112)
-            val preview = ImageView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, thumbH,
-                ).apply { bottomMargin = dp(10) }
+            val side = dp(84)
+            body.addView(ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(side, side).apply { marginEnd = dp(16) }
                 scaleType = ImageView.ScaleType.FIT_XY
                 contentDescription = getString(R.string.trips_route_preview)
                 clipToOutline = true
@@ -157,63 +208,69 @@ class TripsListActivity : AppCompatActivity() {
                         outline.setRoundRect(0, 0, view.width, view.height, dp(12).toFloat())
                     }
                 }
-                setBackgroundColor(ContextCompat.getColor(this@TripsListActivity, R.color.surface_high))
-            }
-            preview.post {
-                val w = preview.width.coerceAtLeast(dp(240))
-                preview.setImageBitmap(
+                setImageBitmap(
                     TripRouteThumb.render(
                         trip = trip,
-                        widthPx = w,
-                        heightPx = thumbH,
-                        strokeColor = ContextCompat.getColor(this, R.color.accent),
-                        bgColor = ContextCompat.getColor(this, R.color.surface_high),
-                        startColor = ContextCompat.getColor(this, R.color.status_live),
-                        endColor = ContextCompat.getColor(this, R.color.status_error),
+                        widthPx = side,
+                        heightPx = side,
+                        strokeColor = color(R.color.accent_dark),
+                        bgColor = color(R.color.accent_container),
+                        startColor = color(R.color.status_live),
+                        endColor = color(R.color.status_error),
                     ),
                 )
-            }
-            col.addView(preview)
+            })
         }
-
-        col.addView(TextView(this).apply {
-            text = trip.timeRangeText()
-            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_primary))
-            textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        val numbers = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val big = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        big.addView(bigNumber(String.format(Locale.getDefault(), "%.1f", trip.distanceKm), "km").apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { marginEnd = dp(20) }
         })
-
-        val stats = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(10) }
-        }
-        stats.addView(stat(getString(R.string.trip_distance), trip.distanceText()))
-        stats.addView(stat(getString(R.string.trips_stat_time), trip.durationText()))
-        stats.addView(stat(getString(R.string.trips_stat_avg), "${trip.avgKmh} km/h"))
-        stats.addView(stat(getString(R.string.trips_stat_max), "${trip.maxKmh} km/h"))
-        col.addView(stats)
-
-        val actions = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) }
-            gravity = Gravity.END
-        }
-        actions.addView(
-            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.trips_export_gpx)
-                textSize = 13f
-                setOnClickListener { exportGpx(trip) }
-            },
+        val minutes = (trip.movingTimeMs / 60_000L).coerceAtLeast(0)
+        big.addView(
+            if (minutes < 60) bigNumber(minutes.toString(), "min")
+            else bigNumber(String.format(Locale.getDefault(), "%d h %02d", minutes / 60, minutes % 60), ""),
         )
-        col.addView(actions)
+        numbers.addView(big)
+        numbers.addView(TextView(this).apply {
+            text = getString(R.string.trips_avg_max, trip.avgKmh, trip.maxKmh)
+            setTextColor(color(R.color.text_secondary))
+            textSize = 13f
+        })
+        body.addView(numbers)
+        col.addView(body)
 
         card.addView(col)
         return card
     }
+
+    /** "8,4 km": the number big and bold, the unit smaller and grey. */
+    private fun bigNumber(value: String, unit: String): TextView = TextView(this).apply {
+        text = SpannableStringBuilder(value).apply {
+            if (unit.isNotEmpty()) {
+                val start = length
+                append(" ").append(unit)
+                setSpan(RelativeSizeSpan(0.55f), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(
+                    ForegroundColorSpan(color(R.color.text_secondary)),
+                    start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
+        }
+        setTextColor(color(R.color.text_primary))
+        textSize = 28f
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+
+    private fun color(res: Int): Int = ContextCompat.getColor(this, res)
+
+    private fun themeRes(attr: Int): Int =
+        TypedValue().also { theme.resolveAttribute(attr, it, true) }.resourceId
 
     private fun exportGpx(trip: Trip) {
         try {
@@ -239,26 +296,6 @@ class TripsListActivity : AppCompatActivity() {
         }
     }
 
-    private fun stat(label: String, value: String): View {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        box.addView(TextView(this).apply {
-            text = label.uppercase()
-            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_secondary))
-            textSize = 10f
-            gravity = Gravity.START
-        })
-        box.addView(TextView(this).apply {
-            text = value
-            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_primary))
-            textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        return box
-    }
-
     private fun confirmDelete(trip: Trip) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.trips_delete_trip_title)
@@ -275,6 +312,8 @@ class TripsListActivity : AppCompatActivity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val MENU_EXPORT = 1
+        private const val MENU_DELETE = 2
         private val DAY_FMT = SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault())
 
         fun start(ctx: Context) {

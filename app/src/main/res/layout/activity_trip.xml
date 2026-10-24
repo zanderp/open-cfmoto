@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Trip computer: big live speed, a "ride details" list like the official app's, and
+     Start/Reset at the bottom. The history icon opens the saved trips. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/trip_root"
@@ -8,78 +10,77 @@
     android:orientation="vertical"
     tools:context=".TripActivity">
 
-    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp">
+        android:paddingHorizontal="4dp">
 
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:contentDescription="@string/main_trip"
-            android:src="@drawable/ic_speed"
-            android:tint="@color/accent" />
+        <ImageButton
+            android:id="@+id/trip_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
             android:text="@string/trip_trip_computer"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/trip_saved_btn"
-            style="@style/Widget.OpenCfMoto.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:text="@string/trip_saved_trips" />
+            style="@style/Widget.OpenCfMoto.Button.ToolbarIcon"
+            android:contentDescription="@string/trip_saved_trips" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="16dp">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
             android:paddingBottom="16dp">
 
             <!-- Big live speed -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Card.OpenCfMoto"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingVertical="10dp">
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:id="@+id/trip_speed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-condensed"
+                        android:includeFontPadding="false"
                         android:text="@string/margins_0"
                         android:textColor="@color/text_primary"
-                        android:textSize="88sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false"
-                        android:fontFamily="sans-serif-condensed" />
+                        android:textSize="96sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/trip_speed_unit"
@@ -87,164 +88,124 @@
                         android:layout_height="wrap_content"
                         android:text="km/h"
                         android:textColor="@color/text_secondary"
-                        android:textSize="16sp"
-                        android:letterSpacing="0.1" />
+                        android:textSize="16sp" />
 
                     <TextView
                         android:id="@+id/trip_gps"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_search_field"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
                         android:text="@string/trip_waiting_for_gps"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Stats grid -->
-            <LinearLayout
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/trip_details" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:layout_height="wrap_content">
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1">
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <LinearLayout style="@style/StatRow">
 
                         <TextView
-                            style="@style/TripStatLabel"
+                            style="@style/StatRowLabel"
                             android:text="@string/trip_distance" />
 
                         <TextView
                             android:id="@+id/trip_distance"
-                            style="@style/TripStatValue"
+                            style="@style/StatRowValue"
                             android:text="@string/trip_0_00_km" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1">
+                    <View style="@style/RowDivider" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <LinearLayout style="@style/StatRow">
 
                         <TextView
-                            style="@style/TripStatLabel"
+                            style="@style/StatRowLabel"
                             android:text="@string/trip_duration" />
 
                         <TextView
                             android:id="@+id/trip_duration"
-                            style="@style/TripStatValue"
+                            style="@style/StatRowValue"
                             android:text="@string/trip_00_00_00" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                    <View style="@style/RowDivider" />
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <LinearLayout style="@style/StatRow">
 
                         <TextView
-                            style="@style/TripStatLabel"
+                            style="@style/StatRowLabel"
                             android:text="@string/trip_max_speed" />
 
                         <TextView
                             android:id="@+id/trip_max"
-                            style="@style/TripStatValue"
+                            style="@style/StatRowValue"
                             android:text="@string/trip_0_km_h" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1">
+                    <View style="@style/RowDivider" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <LinearLayout style="@style/StatRow">
 
                         <TextView
-                            style="@style/TripStatLabel"
+                            style="@style/StatRowLabel"
                             android:text="@string/trip_avg_speed" />
 
                         <TextView
                             android:id="@+id/trip_avg"
-                            style="@style/TripStatValue"
+                            style="@style/StatRowValue"
                             android:text="@string/trip_0_km_h" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SettingHelp"
                 android:layout_marginTop="12dp"
-                android:text="@string/trip_speed_and_distance_come_from_the_phone_s_gps_the"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:lineSpacingExtra="3dp" />
+                android:paddingHorizontal="4dp"
+                android:text="@string/trip_speed_and_distance_come_from_the_phone_s_gps_the" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Controls -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
         android:paddingBottom="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/trip_start"
             style="@style/Widget.OpenCfMoto.Button.Connect"
             android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="5dp"
-            android:layout_weight="2"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
             android:text="@string/trip_start" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/trip_reset"
-            style="@style/Widget.OpenCfMoto.Button.Tonal"
+            style="@style/Widget.OpenCfMoto.Button.Outlined"
             android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="5dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="@string/trip_reset" />
     </LinearLayout>
