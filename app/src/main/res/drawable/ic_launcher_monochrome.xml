@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon version of the app icon: dash outline and the navigation disc with the arrow cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M37,34H71A9,9 0,0 1,80 43V63A9,9 0,0 1,71 72H37A9,9 0,0 1,28 63V43A9,9 0,0 1,37 34Z"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFF" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,53m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0ZM54,47.5L58.2,58L54,55.4L49.8,58Z" />
+</vector>

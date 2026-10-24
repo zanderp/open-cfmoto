@@ -68,13 +68,10 @@
                     android:paddingVertical="8dp">
 
                     <ImageView
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:background="@drawable/bg_icon_circle"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
                         android:importantForAccessibility="no"
-                        android:padding="14dp"
-                        android:src="@drawable/ic_ride"
-                        android:tint="@color/accent_dark" />
+                        android:src="@mipmap/ic_launcher" />
 
                     <TextView
                         android:layout_width="wrap_content"

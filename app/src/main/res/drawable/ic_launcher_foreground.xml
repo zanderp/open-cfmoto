@@ -1,16 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: the bike dash showing a map with the cyan navigation arrow — the same drawing as the
+     onboarding illustration, simplified to read at icon size. Kept inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.9"
-        android:scaleY="2.9"
-        android:translateX="19.2"
-        android:translateY="19.2">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M19.44,9.03L15.41,5H11v2h3.59l2,2H5c-2.8,0 -5,2.2 -5,5s2.2,5 5,5c2.46,0 4.45,-1.69 4.9,-4h1.65l2.77,-2.77c-0.21,0.54 -0.32,1.14 -0.32,1.77 0,2.8 2.2,5 5,5s5,-2.2 5,-5c0,-2.79 -2.21,-5 -5.01,-4.97zM7.82,15C7.4,16.15 6.28,17 5,17c-1.63,0 -3,-1.37 -3,-3s1.37,-3 3,-3c1.28,0 2.4,0.85 2.82,2L5,13v2h2.82zM19,17c-1.63,0 -3,-1.37 -3,-3s1.37,-3 3,-3 3,1.37 3,3 -1.37,3 -3,3z" />
-    </group>
+
+    <!-- Dash -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,34H71A9,9 0,0 1,80 43V63A9,9 0,0 1,71 72H37A9,9 0,0 1,28 63V43A9,9 0,0 1,37 34Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#1D1F23" />
+    <path
+        android:fillColor="#E6EBF0"
+        android:pathData="M38,39H70A5,5 0,0 1,75 44V62A5,5 0,0 1,70 67H38A5,5 0,0 1,33 62V44A5,5 0,0 1,38 39Z" />
+
+    <!-- Roads -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33,61C44,58 48,47 59,48S70,42 75,43"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46,67L58,39"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Navigation arrow -->
+    <path
+        android:fillColor="#16BEE8"
+        android:pathData="M54,53m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,47.5L58.2,58L54,55.4L49.8,58Z" />
 </vector>
