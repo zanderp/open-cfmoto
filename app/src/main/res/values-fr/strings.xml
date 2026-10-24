@@ -318,7 +318,7 @@
     <string name="dash_end">Fin</string>
     <string name="dash_save">★ Enregistrer</string>
     <string name="dash_marker">＋ Marqueur</string>
-    <string name="dash_you_ve_arrived">Tu es arrivé</string>
+    <string name="dash_you_ve_arrived">Vous êtes arrivé</string>
     <string name="dash_mark_this_spot_or_keep_riding">Marquez cet endroit ou continuez à rouler</string>
     <string name="dash_park_here">Garez-vous ici</string>
     <string name="dash_find_parking">Trouver un parking</string>
@@ -433,16 +433,16 @@
     <!-- Accueil guidé (OnboardingActivity) -->
     <string name="ob_step">Étape %1$d sur %2$d</string>
     <string name="ob_back">Retour</string>
-    <string name="ob_welcome_title">Android Auto sur ta moto</string>
-    <string name="ob_welcome_body">Google Maps, Waze et ta musique sur l\'écran MotoPlay de ta moto. Gratuit, sans boîtier ni abonnement.</string>
+    <string name="ob_welcome_title">Android Auto sur votre moto</string>
+    <string name="ob_welcome_body">Google Maps, Waze et votre musique sur l\'écran MotoPlay de votre moto. Gratuit, sans boîtier ni abonnement.</string>
     <string name="ob_point_nav">La navigation guidée sur le tableau de bord</string>
     <string name="ob_point_buttons">Le pilotage depuis les boutons du guidon</string>
-    <string name="ob_point_trips">Tes trajets enregistrés automatiquement</string>
+    <string name="ob_point_trips">Vos trajets enregistrés automatiquement</string>
     <string name="ob_start">Commencer</string>
     <string name="ob_perms_title">Autorisations</string>
-    <string name="ob_perms_body">Accorde-les maintenant pour ne plus être dérangé pendant tes trajets.</string>
+    <string name="ob_perms_body">Accordez-les maintenant pour ne plus être dérangé pendant vos trajets.</string>
     <string name="ob_perm_location">Localisation</string>
-    <string name="ob_perm_location_desc">Pour rejoindre le Wi‑Fi de la moto et enregistrer tes trajets.</string>
+    <string name="ob_perm_location_desc">Pour rejoindre le Wi‑Fi de la moto et enregistrer vos trajets.</string>
     <string name="ob_perm_notifications">Notifications</string>
     <string name="ob_perm_notifications_desc">Pour rester connecté quand l\'écran est éteint.</string>
     <string name="ob_perm_camera">Appareil photo</string>
@@ -450,7 +450,7 @@
     <string name="ob_perm_nearby">Appareils à proximité</string>
     <string name="ob_perm_nearby_desc">Pour les boutons du guidon, le réveil de la moto et les écrans en Wi‑Fi Direct.</string>
     <string name="ob_perm_mic">Micro (facultatif)</string>
-    <string name="ob_perm_mic_desc">Pour dire « Ok Google » avec ton casque.</string>
+    <string name="ob_perm_mic_desc">Pour dire « Ok Google » avec votre casque.</string>
     <string name="ob_perm_overlay">Relance automatique (facultatif)</string>
     <string name="ob_perm_overlay_desc">Permet de relancer Android Auto tout seul après une coupure.</string>
     <string name="ob_enable">Activer</string>
@@ -459,19 +459,19 @@
     <string name="ob_allow_all">Tout autoriser</string>
     <string name="ob_continue">Continuer</string>
     <string name="ob_skip">Passer pour l\'instant</string>
-    <string name="ob_perms_denied">Certaines autorisations ont été refusées. Ouvre les réglages de l\'app pour les accorder.</string>
+    <string name="ob_perms_denied">Certaines autorisations ont été refusées. Ouvrez les réglages de l\'app pour les accorder.</string>
     <string name="ob_open_settings">Ouvrir les réglages de l\'app</string>
     <string name="ob_aa_title">Android Auto</string>
-    <string name="ob_aa_body">OpenCfMoto utilise l\'appli Android Auto de Google pour afficher la navigation sur ta moto. Réglage à faire une seule fois :</string>
+    <string name="ob_aa_body">OpenCfMoto utilise l\'appli Android Auto de Google pour afficher la navigation sur votre moto. Réglage à faire une seule fois :</string>
     <string name="ob_aa_missing">Android Auto n\'est pas installé sur ce téléphone.</string>
     <string name="ob_aa_install">Installer Android Auto</string>
-    <string name="ob_aa_step1">Ouvre les paramètres d\'Android Auto avec le bouton ci-dessous.</string>
-    <string name="ob_aa_step2">Touche « Version » une dizaine de fois pour activer le mode développeur (une seule fois).</string>
-    <string name="ob_aa_step3">Dans le menu ⋮ en haut à droite, touche « Démarrer le serveur de l\'unité principale ».</string>
+    <string name="ob_aa_step1">Ouvrez les paramètres d\'Android Auto avec le bouton ci-dessous.</string>
+    <string name="ob_aa_step2">Touchez « Version » une dizaine de fois pour activer le mode développeur (une seule fois).</string>
+    <string name="ob_aa_step3">Dans le menu ⋮ en haut à droite, touchez « Démarrer le serveur de l\'unité principale ».</string>
     <string name="ob_aa_open">Ouvrir Android Auto</string>
-    <string name="ob_aa_note">Après un redémarrage du téléphone ou une mise à jour d\'Android Auto, refais l\'étape 3. Ne désinstalle jamais les mises à jour d\'Android Auto.</string>
-    <string name="ob_bike_title">Ta moto</string>
-    <string name="ob_bike_body">Mets le contact : l\'écran MotoPlay affiche un QR code. Scanne-le pour associer ta moto.</string>
+    <string name="ob_aa_note">Après un redémarrage du téléphone ou une mise à jour d\'Android Auto, refaites l\'étape 3. Ne désinstallez jamais les mises à jour d\'Android Auto.</string>
+    <string name="ob_bike_title">Votre moto</string>
+    <string name="ob_bike_body">Mettez le contact : l\'écran MotoPlay affiche un QR code. Scannez-le pour associer votre moto.</string>
     <string name="ob_scan">Scanner le QR code</string>
     <string name="ob_later">Plus tard</string>
 
@@ -493,10 +493,10 @@
 
     <!-- Scanner QR (QrScanActivity) -->
     <string name="qr_title">Scanner le QR code</string>
-    <string name="qr_sheet_title">Vise le QR code du tableau de bord</string>
-    <string name="qr_sheet_hint">Mets le contact pour l\'afficher. Ça ne passe pas ? Essaie celui pour iOS / CarPlay.</string>
+    <string name="qr_sheet_title">Visez le QR code du tableau de bord</string>
+    <string name="qr_sheet_hint">Mettez le contact pour l\'afficher. Ça ne passe pas ? Essayez celui pour iOS / CarPlay.</string>
     <string name="qr_torch">Lampe torche</string>
-    <string name="qr_camera_needed">Autorise l\'appareil photo pour scanner le QR code.</string>
+    <string name="qr_camera_needed">Autorisez l\'appareil photo pour scanner le QR code.</string>
     <string name="qr_allow_camera">Autoriser l\'appareil photo</string>
     <string name="qr_from_photo">Importer le QR code depuis une photo</string>
 
@@ -505,16 +505,16 @@
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_help">Aide</string>
     <string name="set_autoconnect">Connexion automatique</string>
-    <string name="set_autoconnect_desc">Se connecte toute seule quand ta moto est à proximité.</string>
+    <string name="set_autoconnect_desc">Se connecte toute seule quand votre moto est à proximité.</string>
     <string name="set_bt_trigger">Démarrer avec un appareil Bluetooth</string>
-    <string name="set_bt_trigger_desc">Facultatif : se connecte dès que l\'intercom de ton casque ou ta montre se connecte au téléphone.</string>
+    <string name="set_bt_trigger_desc">Facultatif : se connecte dès que l\'intercom de votre casque ou votre montre se connecte au téléphone.</string>
     <string name="set_logtrips">Enregistrer mes trajets</string>
-    <string name="set_logtrips_desc">Garde l\'itinéraire et les statistiques de chaque trajet. Retrouve-les dans Trajets.</string>
+    <string name="set_logtrips_desc">Garde l\'itinéraire et les statistiques de chaque trajet. Retrouvez-les dans Trajets.</string>
     <string name="set_telemetry">Statistiques anonymes</string>
     <string name="set_telemetry_desc">Aide à corriger les plantages. Sans compte, sans trajets, sans mots de passe, sans nom de moto.</string>
     <string name="settings_expert">Réglages experts</string>
-    <string name="settings_expert_desc">Seulement si ta moto pose problème</string>
-    <string name="settings_expert_note">L\'app choisit automatiquement les bonnes valeurs pour ta moto. Ne change ces réglages que si quelque chose ne fonctionne pas.</string>
+    <string name="settings_expert_desc">Seulement si votre moto pose problème</string>
+    <string name="settings_expert_note">L\'app choisit automatiquement les bonnes valeurs pour votre moto. Ne changez ces réglages que si quelque chose ne fonctionne pas.</string>
     <string name="settings_cat_display_desc">Qualité, cadrage, thème de carte, résolution</string>
     <string name="settings_cat_connection_desc">Reprise automatique, Wi‑Fi</string>
     <string name="settings_cat_battery">Batterie</string>
@@ -528,10 +528,10 @@
 
     <!-- Vue du tableau de bord (HudViewActivity) -->
     <string name="hud_empty_title">Pas encore connecté</string>
-    <string name="hud_empty_body">Connecte-toi à ta moto pour voir son écran ici et le piloter depuis ton téléphone.</string>
+    <string name="hud_empty_body">Connectez-vous à votre moto pour voir son écran ici et le piloter depuis votre téléphone.</string>
     <string name="hud_open_map">Voir la carte sans la moto</string>
-    <string name="hud_connect_first">Connecte-toi d\'abord à la moto</string>
-    <string name="hud_fullscreen_hint">Plein écran — fais Retour pour quitter</string>
+    <string name="hud_connect_first">Connectez-vous d\'abord à la moto</string>
+    <string name="hud_fullscreen_hint">Plein écran — faites Retour pour quitter</string>
     <string name="hud_theme_toggle">Jour / nuit</string>
     <string name="hud_controls_toggle">Afficher ou masquer les commandes</string>
     <string name="hud_fullscreen">Plein écran</string>
@@ -588,13 +588,13 @@
     <string name="map_home_saved">Maison enregistrée</string>
     <string name="ctl_title">Commandes</string>
     <string name="ctl_pad_title">Télécommande</string>
-    <string name="ctl_pad_desc">Pilote Android Auto ou la carte depuis ton téléphone, comme avec les boutons de la moto.</string>
+    <string name="ctl_pad_desc">Pilotez Android Auto ou la carte depuis votre téléphone, comme avec les boutons de la moto.</string>
     <string name="ctl_volume">Volume</string>
     <string name="ctl_fullscreen">Télécommande plein écran</string>
     <string name="ctl_exit_fullscreen">Quitter le plein écran</string>
-    <string name="ctl_fullscreen_hint">L\'écran reste allumé. Fais Retour pour quitter.</string>
-    <string name="ctl_start_first">Lance d\'abord Android Auto ou la carte</string>
-    <string name="ctl_type_destination">Tape d\'abord une destination</string>
+    <string name="ctl_fullscreen_hint">L\'écran reste allumé. Faites Retour pour quitter.</string>
+    <string name="ctl_start_first">Lancez d\'abord Android Auto ou la carte</string>
+    <string name="ctl_type_destination">Tapez d\'abord une destination</string>
     <string name="ctl_handlebar_title">Boutons du guidon</string>
     <string name="poi_fuel">Essence</string>
     <string name="poi_cafe">Café</string>
@@ -604,13 +604,13 @@
     <string name="poi_atm">Distributeur</string>
     <string name="poi_hospital">Hôpital</string>
     <string name="poi_viewpoint">Point de vue</string>
-    <string name="ctl_handlebar_desc">Il faut que le téléphone soit couplé à la moto en Bluetooth. Désactive-le pour que les boutons reviennent à la musique.</string>
+    <string name="ctl_handlebar_desc">Le téléphone doit être couplé à la moto en Bluetooth. Désactivez-le pour que les boutons reviennent à la musique.</string>
     <string name="ctl_volume_desc">Volume des instructions et de la musique. Pratique quand les boutons de la moto pilotent Android Auto.</string>
     <string name="qr_photo_short">Importer une photo</string>
     <string name="qr_manual_short">Saisir à la main</string>
     <string name="trip_pause">Pause</string>
-    <string name="trips_no_trips_yet">Aucun trajet pour l\'instant.\nTes balades s\'enregistrent toutes seules quand tu roules.</string>
-    <string name="trips_no_rides_browse_days">Aucun trajet ce jour-là.\nUtilise les flèches pour changer de jour.</string>
+    <string name="trips_no_trips_yet">Aucun trajet pour l\'instant.\nVos balades s\'enregistrent toutes seules quand vous roulez.</string>
+    <string name="trips_no_rides_browse_days">Aucun trajet ce jour-là.\nUtilisez les flèches pour changer de jour.</string>
     <string name="trips_no_rides_summary">Aucun trajet</string>
     <string name="trips_export_gpx">Exporter en GPX</string>
     <string name="trips_delete">Supprimer</string>
@@ -621,7 +621,7 @@
     <string name="trips_route_preview">Aperçu du parcours</string>
     <string name="trips_no_gps_points">Ce trajet n\'a aucun point GPS</string>
     <string name="trip_gps_off">GPS désactivé</string>
-    <string name="trip_turn_on_gps">Active la localisation pour enregistrer</string>
+    <string name="trip_turn_on_gps">Activez la localisation pour enregistrer</string>
     <string name="trip_gps_failed">Impossible de démarrer le GPS</string>
     <string name="trip_stopped">Arrêté</string>
     <string name="trip_acquiring">Recherche du GPS…</string>
@@ -636,8 +636,8 @@
         <item quantity="many">%1$d trajets · %2$.1f km</item>
         <item quantity="other">%1$d trajets · %2$.1f km</item>
     </plurals>
-    <string name="garage_intro">Chaque moto garde ses propres réglages. Touche une moto pour la choisir ou la modifier.</string>
-    <string name="garage_tap_to_choose">Touche pour la choisir ou la modifier</string>
+    <string name="garage_intro">Chaque moto garde ses propres réglages. Touchez une moto pour la choisir ou la modifier.</string>
+    <string name="garage_tap_to_choose">Touchez pour la choisir ou la modifier</string>
     <string name="garage_use_bike">Utiliser cette moto</string>
     <string name="garage_rename">Renommer</string>
     <string name="garage_add_photo">Ajouter une photo</string>
@@ -651,7 +651,7 @@
     <string name="garage_rename_title">Renommer la moto</string>
     <string name="garage_save">Enregistrer</string>
     <string name="garage_remove_title">Supprimer %1$s ?</string>
-    <string name="garage_remove_message">La moto, sa photo et ses réglages seront oubliés. Tu pourras rescanner le QR du tableau de bord plus tard.</string>
+    <string name="garage_remove_message">La moto, sa photo et ses réglages seront oubliés. Vous pourrez rescanner le QR du tableau de bord plus tard.</string>
     <string name="garage_remove">Supprimer</string>
     <string name="garage_add_bike">Ajouter une moto</string>
 </resources>
