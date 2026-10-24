@@ -8,7 +8,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,7 +20,7 @@ class ScreenMarginsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_screen_margins)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.margins_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
