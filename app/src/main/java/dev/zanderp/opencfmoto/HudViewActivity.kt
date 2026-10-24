@@ -39,7 +39,7 @@ class HudViewActivity : AppCompatActivity() {
 
     private lateinit var surface: SurfaceView
     private lateinit var gpxHost: FrameLayout
-    private lateinit var hint: TextView
+    private lateinit var hint: View
     private lateinit var titleView: TextView
     private var attached = false
     private var noSessionToastAt = 0L
@@ -71,6 +71,15 @@ class HudViewActivity : AppCompatActivity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(baseLeftPad + bars.left, baseTopPad + bars.top, baseRightPad + bars.right, v.paddingBottom)
+            insets
+        }
+        val controls = findViewById<View>(R.id.hud_controls)
+        val baseBottomPad = controls.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(controls) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, baseBottomPad + bars.bottom)
             insets
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -111,6 +120,7 @@ class HudViewActivity : AppCompatActivity() {
         findViewById<View>(R.id.hud_map_hub).setOnClickListener {
             GpxActivity.start(this)
         }
+        findViewById<View>(R.id.hud_open_map).setOnClickListener { GpxActivity.start(this) }
         findViewById<View>(R.id.hud_toggle_controls).setOnClickListener { toggleControls() }
         findViewById<View>(R.id.hud_fullscreen).setOnClickListener { setFullscreen(!fullscreen) }
         findViewById<View>(R.id.hud_theme).setOnClickListener { cycleMapTheme() }
@@ -183,10 +193,12 @@ class HudViewActivity : AppCompatActivity() {
             findViewById<View>(R.id.hud_topbar).visibility =
                 if (fullscreen) View.GONE else View.VISIBLE
             findViewById<View>(R.id.hud_map_hub).visibility = View.GONE
+            // The controls only do something once the bike is live; the empty state stands alone.
             findViewById<View>(R.id.hud_controls).visibility =
-                if (fullscreen) View.GONE else View.VISIBLE
-            findViewById<View>(R.id.hud_toggle_controls).visibility = View.VISIBLE
-            titleView.text = "Dash view"
+                if (fullscreen || !live) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.hud_toggle_controls).visibility =
+                if (live) View.VISIBLE else View.GONE
+            titleView.setText(R.string.hud_dash_view)
         }
     }
 
@@ -284,11 +296,12 @@ class HudViewActivity : AppCompatActivity() {
         fullscreen = on
         findViewById<View>(R.id.hud_topbar).visibility = if (on) View.GONE else View.VISIBLE
         if (!gpxPreview) {
-            findViewById<View>(R.id.hud_controls).visibility = if (on) View.GONE else View.VISIBLE
+            val live = AaVideoBridge.pipeline != null
+            findViewById<View>(R.id.hud_controls).visibility = if (on || !live) View.GONE else View.VISIBLE
         }
         if (on) {
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
-            Toast.makeText(this, "Fullscreen — press Back to exit", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_fullscreen_hint, Toast.LENGTH_SHORT).show()
         } else {
             insetsController.show(WindowInsetsCompat.Type.systemBars())
         }
@@ -301,7 +314,7 @@ class HudViewActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - noSessionToastAt > 3000) {
                 noSessionToastAt = now
-                Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -356,12 +369,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun key(code: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -369,12 +382,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun scroll(delta: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }

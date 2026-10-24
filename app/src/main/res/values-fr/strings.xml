@@ -527,4 +527,21 @@
     <string name="settings_cat_clock_desc">Seulement si l\'heure du tableau de bord est fausse</string>
     <string name="setup_bt_trigger_none">Désactivé</string>
     <string name="setup_bt_trigger_set">Appareil : %1$s</string>
+
+    <!-- Vue du tableau de bord (HudViewActivity) -->
+    <string name="hud_empty_title">Pas encore connecté</string>
+    <string name="hud_empty_body">Connecte-toi à ta moto pour voir son écran ici et le piloter depuis ton téléphone.</string>
+    <string name="hud_open_map">Voir la carte sans la moto</string>
+    <string name="hud_connect_first">Connecte-toi d\'abord à la moto</string>
+    <string name="hud_fullscreen_hint">Plein écran — fais Retour pour quitter</string>
+    <string name="hud_theme_toggle">Jour / nuit</string>
+    <string name="hud_controls_toggle">Afficher ou masquer les commandes</string>
+    <string name="hud_fullscreen">Plein écran</string>
+    <string name="hud_voice">Assistant vocal</string>
+    <string name="hud_knob_left">Tourner la molette à gauche</string>
+    <string name="hud_knob_right">Tourner la molette à droite</string>
+    <string name="hud_up">Haut</string>
+    <string name="hud_down">Bas</string>
+    <string name="hud_left">Gauche</string>
+    <string name="hud_right">Droite</string>
 </resources>

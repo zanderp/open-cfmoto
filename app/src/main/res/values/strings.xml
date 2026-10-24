@@ -744,4 +744,21 @@
     <string name="settings_cat_logs_desc">Shared logs, export and import</string>
     <string name="settings_cat_clock">Dash clock (experimental)</string>
     <string name="settings_cat_clock_desc">Only if the time on the dash is wrong</string>
+
+    <!-- Dash view (HudViewActivity) -->
+    <string name="hud_empty_title">Not connected yet</string>
+    <string name="hud_empty_body">Connect to your bike to see its screen here and drive it from your phone.</string>
+    <string name="hud_open_map">Preview the map without the bike</string>
+    <string name="hud_connect_first">Connect to the bike first</string>
+    <string name="hud_fullscreen_hint">Full screen — press Back to exit</string>
+    <string name="hud_theme_toggle">Day / night</string>
+    <string name="hud_controls_toggle">Show or hide the controls</string>
+    <string name="hud_fullscreen">Full screen</string>
+    <string name="hud_voice">Voice assistant</string>
+    <string name="hud_knob_left">Turn the knob left</string>
+    <string name="hud_knob_right">Turn the knob right</string>
+    <string name="hud_up">Up</string>
+    <string name="hud_down">Down</string>
+    <string name="hud_left">Left</string>
+    <string name="hud_right">Right</string>
 </resources>

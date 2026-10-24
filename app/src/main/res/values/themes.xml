@@ -483,6 +483,44 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <!-- Dash view (over live video): round translucent icon button. -->
+    <style name="HudRound">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_hud_round</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/white</item>
+    </style>
+
+    <!-- Dash view: Back / Home pill with icon and label. -->
+    <style name="HudPill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">120dp</item>
+        <item name="android:background">@drawable/bg_hud_pill</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/white</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Dash view: one arrow of the round D-pad. -->
+    <style name="HudDpadKey">
+        <item name="android:layout_width">50dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">13dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/white</item>
+    </style>
+
     <!-- Thin cyan progress bar (onboarding steps). -->
     <style name="Widget.OpenCfMoto.Progress" parent="Widget.Material3.LinearProgressIndicator">
         <item name="indicatorColor">@color/accent</item>
