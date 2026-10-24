@@ -62,9 +62,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/controls_navigate_to"
                     android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -86,7 +84,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_nav_go"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Segment.Phone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -112,9 +110,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/controls_map_theme"
                     android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/theme_desc"
@@ -134,7 +130,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_auto"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
@@ -143,7 +139,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_day"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
@@ -152,7 +148,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_night"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
@@ -188,9 +184,7 @@
                         android:layout_weight="1"
                         android:text="@string/controls_on_screen_pad"
                         android:textColor="@color/text_secondary"
-                        android:textAllCaps="true"
-                        android:textSize="12sp"
-                        android:letterSpacing="0.08" />
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_pad_fullscreen"
@@ -278,7 +272,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_knob_back"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
@@ -287,7 +281,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_dpad_up"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
@@ -296,7 +290,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_knob_fwd"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
@@ -314,7 +308,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_dpad_left"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
@@ -323,7 +317,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_select"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
@@ -332,7 +326,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_dpad_right"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
@@ -355,7 +349,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_dpad_down"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
@@ -378,7 +372,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_back"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
@@ -387,7 +381,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_home"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="4dp"
@@ -396,7 +390,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_assistant"
-                        style="@style/Widget.OpenCfMoto.Segment"
+                        style="@style/Widget.OpenCfMoto.Segment.Phone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
@@ -424,9 +418,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/controls_handlebar_buttons"
                     android:textColor="@color/text_secondary"
-                    android:textAllCaps="true"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_touch_hint"
@@ -459,7 +451,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_customize"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Segment.Phone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"

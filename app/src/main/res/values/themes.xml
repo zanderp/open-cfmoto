@@ -446,6 +446,16 @@
         <item name="android:orientation">horizontal</item>
     </style>
 
+    <!-- Segment on phone screens (the dash keeps the base style): narrow side padding so labels
+         stay on one line, and a 48dp touch height. Layout params stay in each layout. -->
+    <style name="Widget.OpenCfMoto.Segment.Phone">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
     <!-- One option of a choice group (selection painted in code). Narrow side padding so
          French labels like "Équilibré" fit on one line instead of breaking mid-word. -->
     <style name="Widget.OpenCfMoto.Choice" parent="Widget.OpenCfMoto.Segment">

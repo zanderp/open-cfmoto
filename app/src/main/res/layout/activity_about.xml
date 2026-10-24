@@ -85,9 +85,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
                     android:text="@string/about_community_support"
-                    android:textAllCaps="true"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -140,9 +138,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
                     android:text="@string/about_copyright_2"
-                    android:textAllCaps="true"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -166,7 +162,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_about_website"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Segment.Phone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -174,7 +170,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_about_github"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Segment.Phone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -196,9 +192,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
                     android:text="@string/about_license"
-                    android:textAllCaps="true"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -222,7 +216,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_about_license"
-                    style="@style/Widget.OpenCfMoto.Segment"
+                    style="@style/Widget.OpenCfMoto.Segment.Phone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -244,9 +238,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
                     android:text="@string/about_credits_2"
-                    android:textAllCaps="true"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -275,9 +267,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
                     android:text="@string/about_disclaimer_2"
-                    android:textAllCaps="true"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
@@ -294,7 +284,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_about_done"
-            style="@style/Widget.OpenCfMoto.Segment"
+            style="@style/Widget.OpenCfMoto.Segment.Phone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
