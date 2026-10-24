@@ -12,6 +12,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory.backgroundColor
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
 import org.maplibre.android.style.layers.PropertyFactory.fillExtrusionColor
+import org.maplibre.android.style.layers.PropertyFactory.fillExtrusionOpacity
 import org.maplibre.android.style.layers.PropertyFactory.fillOutlineColor
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
 import org.maplibre.android.style.layers.SymbolLayer
@@ -32,7 +33,7 @@ object MapLook {
     private val WOOD = Color.parseColor("#C3E2B9")
     private val WATER = Color.parseColor("#A8D4F5")
     private val BUILDING = Color.parseColor("#E2E0DB")
-    private val BUILDING_3D = Color.parseColor("#DAD8D2")
+    private val BUILDING_3D = Color.parseColor("#E4E2DD")
     private val ROAD = Color.WHITE
     private val ROAD_CASING = Color.parseColor("#D2D5DA")
     private val MOTORWAY = Color.parseColor("#FDD663")
@@ -49,8 +50,11 @@ object MapLook {
                 when (layer) {
                     is BackgroundLayer -> layer.setProperties(backgroundColor(LAND))
                     is FillLayer -> fill(layer)
+                    // Light, see-through blocks: context without hiding the road ahead.
                     is FillExtrusionLayer ->
-                        if (layer.sourceLayer == "building") layer.setProperties(fillExtrusionColor(BUILDING_3D))
+                        if (layer.sourceLayer == "building") {
+                            layer.setProperties(fillExtrusionColor(BUILDING_3D), fillExtrusionOpacity(0.55f))
+                        }
                     is LineLayer -> line(layer)
                     is SymbolLayer ->
                         if (layer.sourceLayer == "poi" && layer.minZoom < POI_MIN_ZOOM) layer.minZoom = POI_MIN_ZOOM

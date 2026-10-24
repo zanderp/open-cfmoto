@@ -381,7 +381,8 @@ class MapLibreDashController(
      * off the OpenMapTiles `building` source-layer if the style doesn't already have one.
      */
     private fun ensureBuildingExtrusion(style: Style) {
-        if (style.getLayer(LAYER_BUILDINGS) != null) return
+        // OpenFreeMap Liberty ships its own "building-3d"; adding ours too drew every block twice.
+        if (style.layers.any { it is FillExtrusionLayer }) return
         // Find a vector source that carries the OpenMapTiles building layer.
         val srcId = style.sources.firstOrNull { it.id == "openmaptiles" }?.id
             ?: style.sources.firstOrNull()?.id ?: return
