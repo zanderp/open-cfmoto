@@ -40,7 +40,7 @@
                     android:layout_height="56dp"
                     android:contentDescription="@string/app_name"
                     android:src="@drawable/ic_ride"
-                    android:tint="@color/brand_orange" />
+                    android:tint="@color/accent" />
 
                 <TextView
                     android:layout_width="wrap_content"

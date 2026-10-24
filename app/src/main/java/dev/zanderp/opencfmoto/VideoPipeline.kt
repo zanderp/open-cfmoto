@@ -490,7 +490,7 @@ class VideoPipeline(
             val pres = Presentation(context, display)
             // VirtualDisplay Presentation contexts often lack the app theme — AppCompat/Material
             // ?attr/… then fail with InflateException "Error inflating class <unknown>".
-            val themed = ContextThemeWrapper(pres.context, R.style.Theme_OpenCfMoto)
+            val themed = ContextThemeWrapper(pres.context, R.style.Theme_OpenCfMoto_Dash)
             val root = LayoutInflater.from(themed).inflate(R.layout.presentation_gpx, null)
             val ui = GpxDashUi(themed, root, log, isAlive = { running }, projected = true)
             if (!ui.bind()) {

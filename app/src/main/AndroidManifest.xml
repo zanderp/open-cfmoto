@@ -83,7 +83,8 @@
         </activity>
         <activity
             android:name=".QrScanActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.OpenCfMoto.Dash" />
         <activity
             android:name=".SetupActivity"
             android:exported="false" />
@@ -111,6 +112,7 @@
         <activity
             android:name=".HudViewActivity"
             android:exported="false"
+            android:theme="@style/Theme.OpenCfMoto.Dash"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity

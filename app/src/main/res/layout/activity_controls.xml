@@ -201,7 +201,7 @@
                         android:minWidth="0dp"
                         android:paddingHorizontal="8dp"
                         android:text="@string/controls_fullscreen"
-                        android:textColor="@color/brand_orange"
+                        android:textColor="@color/accent"
                         android:textSize="13sp" />
                 </LinearLayout>
 

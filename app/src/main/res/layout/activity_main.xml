@@ -23,7 +23,7 @@
             android:layout_height="28dp"
             android:contentDescription="OpenCfMoto"
             android:src="@drawable/ic_ride"
-            android:tint="@color/brand_orange" />
+            android:tint="@color/accent" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -123,7 +123,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:indeterminate="true"
-                            android:indeterminateTint="@color/brand_orange"
+                            android:indeterminateTint="@color/accent"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
@@ -451,7 +451,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="220dp"
                         android:layout_marginTop="4dp"
-                        android:background="@color/bg"
+                        android:background="@color/log_bg"
                         android:fillViewport="true"
                         android:nestedScrollingEnabled="true"
                         android:padding="8dp">

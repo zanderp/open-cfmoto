@@ -1,68 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- A dark "cockpit" theme with a CFMoto-orange accent. Dark is intentional: this runs on a
-         bike in daylight/handlebar context and mirrors a commercial head-unit look. -->
-    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/brand_orange</item>
-        <item name="colorOnPrimary">@color/on_brand</item>
-        <item name="colorPrimaryContainer">@color/brand_orange_dark</item>
-        <item name="colorOnPrimaryContainer">@color/on_brand</item>
+    <!-- Light phone theme modelled on the official rider app: pale grey page, white rounded cards,
+         near-black ink buttons, cyan highlights. Every M3 role is mapped to our tokens so no widget
+         falls back to the stock purple baseline. -->
+    <style name="Base.Theme.OpenCfMoto" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ink</item>
+        <item name="colorOnPrimary">@color/on_ink</item>
+        <item name="colorPrimaryContainer">@color/surface_high</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/surface_high</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorOnTertiary">@color/on_accent</item>
+        <item name="colorTertiaryContainer">@color/accent_container</item>
+        <item name="colorOnTertiaryContainer">@color/accent_dark</item>
 
         <item name="android:colorBackground">@color/bg</item>
+        <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceVariant">@color/surface_high</item>
         <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_high</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/outline</item>
+        <item name="colorSurfaceDim">@color/surface_high</item>
+        <item name="colorSurfaceBright">@color/surface</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_high</item>
+        <item name="colorOutline">@color/outline_strong</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+
+        <item name="colorError">@color/status_error</item>
+        <item name="colorOnError">@color/white</item>
 
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />
 
-    <!-- Primary CTA: tall, rounded, confident. Height grows with font scale. -->
+    <!-- Bike dash (VideoPipeline Presentation) and the phone screens that mirror it: the original
+         dark cockpit look, independent of the phone theme above. -->
+    <style name="Theme.OpenCfMoto.Dash" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/dash_accent</item>
+        <item name="colorOnPrimary">@color/dash_on_accent</item>
+        <item name="colorPrimaryContainer">@color/dash_accent_dark</item>
+        <item name="colorOnPrimaryContainer">@color/dash_on_accent</item>
+
+        <item name="colorSecondary">@color/dash_accent</item>
+        <item name="colorOnSecondary">@color/dash_on_accent</item>
+        <item name="colorSecondaryContainer">@color/dash_surface_high</item>
+        <item name="colorOnSecondaryContainer">@color/dash_text_primary</item>
+        <item name="colorTertiary">@color/dash_accent</item>
+        <item name="colorOnTertiary">@color/dash_on_accent</item>
+        <item name="colorTertiaryContainer">@color/dash_surface_high</item>
+        <item name="colorOnTertiaryContainer">@color/dash_text_primary</item>
+
+        <item name="android:colorBackground">@color/dash_bg</item>
+        <item name="colorOnBackground">@color/dash_text_primary</item>
+        <item name="colorSurface">@color/dash_surface</item>
+        <item name="colorOnSurface">@color/dash_text_primary</item>
+        <item name="colorSurfaceVariant">@color/dash_surface_high</item>
+        <item name="colorOnSurfaceVariant">@color/dash_text_secondary</item>
+        <item name="colorSurfaceDim">@color/dash_bg</item>
+        <item name="colorSurfaceBright">@color/dash_surface_high</item>
+        <item name="colorSurfaceContainerLowest">@color/dash_bg</item>
+        <item name="colorSurfaceContainerLow">@color/dash_surface</item>
+        <item name="colorSurfaceContainer">@color/dash_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/dash_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/dash_surface_high</item>
+        <item name="colorOutline">@color/dash_outline</item>
+        <item name="colorOutlineVariant">@color/dash_outline</item>
+
+        <item name="colorError">@color/status_error</item>
+        <item name="colorOnError">@color/white</item>
+
+        <item name="android:statusBarColor">@color/black</item>
+        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- Primary CTA: solid ink, generous height, softly rounded. Height grows with font scale. -->
     <style name="Widget.OpenCfMoto.Button.Connect" parent="Widget.Material3.Button">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">@dimen/btn_connect_min_height</item>
         <item name="android:textSize">@dimen/btn_connect_text</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
-        <item name="cornerRadius">18dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">@dimen/btn_icon_padding</item>
     </style>
 
-    <!-- Secondary actions: tonal. Icon beside text (not above) so labels stay horizontal. -->
+    <!-- Secondary actions: pale grey fill, ink label. Icon beside text so labels stay horizontal. -->
     <style name="Widget.OpenCfMoto.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="cornerRadius">14dp</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">@dimen/btn_tonal_min_height</item>
         <item name="android:textSize">@dimen/btn_tonal_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">@dimen/btn_icon_padding</item>
         <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/text_primary</item>
     </style>
 
     <!-- Icon-above tile (Scan / Map / Mirror). Uses auto-size so labels never go vertical. -->
     <style name="Widget.OpenCfMoto.Button.Tile" parent="Widget.OpenCfMoto.Button.Tonal">
+        <item name="cornerRadius">@dimen/radius_card</item>
         <item name="android:minHeight">@dimen/btn_tile_min_height</item>
         <item name="android:textSize">@dimen/btn_tile_text</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
         <item name="iconGravity">textTop</item>
         <item name="iconPadding">@dimen/btn_tile_icon_padding</item>
         <item name="autoSizeTextType">uniform</item>
         <item name="autoSizeMinTextSize">@dimen/btn_tile_text_min</item>
         <item name="autoSizeMaxTextSize">@dimen/btn_tile_text</item>
         <item name="autoSizeStepGranularity">1sp</item>
+    </style>
+
+    <!-- White fill with an ink outline (the official "Start" style). -->
+    <style name="Widget.OpenCfMoto.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/btn_tonal_min_height</item>
+        <item name="android:textSize">@dimen/btn_tonal_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="strokeColor">@color/ink</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconTint">@color/text_primary</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">@dimen/btn_icon_padding</item>
+    </style>
+
+    <!-- Cyan highlight CTA, used sparingly (the official "View driving behavior" style). -->
+    <style name="Widget.OpenCfMoto.Button.Accent" parent="Widget.Material3.Button">
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/btn_tonal_min_height</item>
+        <item name="android:textSize">@dimen/btn_tonal_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="iconTint">@color/on_accent</item>
     </style>
 
     <!-- Text/ghost actions for the log toolbar. -->
@@ -88,25 +186,25 @@
         <item name="android:ellipsize">end</item>
     </style>
 
-    <style name="Card.OpenCfMoto" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">22dp</item>
+    <!-- Flat white card on the grey page — no shadow, like the reference app. -->
+    <style name="Card.OpenCfMoto" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardBackgroundColor">@color/surface</item>
-        <item name="contentPadding">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="contentPadding">18dp</item>
     </style>
 
     <style name="Card.OpenCfMoto.Log" parent="Card.OpenCfMoto">
-        <item name="cardCornerRadius">18dp</item>
         <item name="contentPadding">10dp</item>
     </style>
 
-    <!-- Trip computer stat tiles. -->
+    <!-- Trip computer stat tiles: quiet grey label, big bold number. -->
     <style name="TripStatLabel">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <style name="TripStatValue">
@@ -114,7 +212,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">26sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 </resources>

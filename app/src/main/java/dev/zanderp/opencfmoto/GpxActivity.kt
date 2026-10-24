@@ -401,8 +401,8 @@ class GpxActivity : AppCompatActivity() {
 
     /** Paint the segment matching [selected] in brand orange; the rest stay neutral. */
     private fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-        val onColor = ContextCompat.getColor(this, R.color.brand_orange)
-        val onText = ContextCompat.getColor(this, R.color.on_brand)
+        val onColor = ContextCompat.getColor(this, R.color.ink)
+        val onText = ContextCompat.getColor(this, R.color.on_ink)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)
         for ((id, value) in pairs) {

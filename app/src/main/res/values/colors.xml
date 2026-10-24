@@ -3,24 +3,46 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Brand: CFMoto-inspired sport orange on a dark "cockpit" surface. -->
-    <color name="brand_orange">#FF6A2C</color>
-    <color name="brand_orange_dark">#E85A1E</color>
-    <color name="on_brand">#FFFFFF</color>
+    <!-- Phone UI: light, airy look modelled on the official rider app — white cards on a pale
+         grey page, near-black ink for primary actions, cyan for highlights. -->
+    <color name="accent">#16BEE8</color>
+    <color name="accent_dark">#0A9FC6</color>
+    <color name="accent_container">#E3F6FC</color>
+    <color name="on_accent">#FFFFFF</color>
 
-    <!-- Dark surfaces -->
-    <color name="bg">#0E1116</color>
-    <color name="surface">#171B22</color>
-    <color name="surface_high">#1F242E</color>
-    <color name="outline">#2C333F</color>
+    <!-- Primary CTAs (Connect, Route…) are solid ink, not accent. -->
+    <color name="ink">#1D1F23</color>
+    <color name="on_ink">#FFFFFF</color>
+
+    <!-- Light surfaces -->
+    <color name="bg">#F4F5F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_high">#EEF0F3</color>
+    <color name="outline">#E4E7EB</color>
+    <color name="outline_strong">#CDD1D7</color>
 
     <!-- Text -->
-    <color name="text_primary">#F2F5FA</color>
-    <color name="text_secondary">#9AA4B2</color>
+    <color name="text_primary">#15171A</color>
+    <color name="text_secondary">#8A9099</color>
 
-    <!-- Status semantics -->
-    <color name="status_live">#34C759</color>
-    <color name="status_busy">#FFB020</color>
-    <color name="status_error">#FF5A52</color>
-    <color name="status_idle">#8A93A3</color>
+    <!-- Status semantics (tuned for contrast on white) -->
+    <color name="status_live">#1EAE5F</color>
+    <color name="status_busy">#E89B00</color>
+    <color name="status_error">#E5484D</color>
+    <color name="status_idle">#A3A9B2</color>
+
+    <!-- Log console stays dark so the coloured monospace output keeps its contrast. -->
+    <color name="log_bg">#16191E</color>
+
+    <!-- Bike dash (Presentation + phone preview of it): keeps the original dark cockpit look —
+         it is drawn on the motorcycle's screen, not the phone. -->
+    <color name="dash_accent">#FF6A2C</color>
+    <color name="dash_accent_dark">#E85A1E</color>
+    <color name="dash_on_accent">#FFFFFF</color>
+    <color name="dash_bg">#0E1116</color>
+    <color name="dash_surface">#171B22</color>
+    <color name="dash_surface_high">#1F242E</color>
+    <color name="dash_outline">#2C333F</color>
+    <color name="dash_text_primary">#F2F5FA</color>
+    <color name="dash_text_secondary">#9AA4B2</color>
 </resources>
