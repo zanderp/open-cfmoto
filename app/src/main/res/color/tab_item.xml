@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom tabs: selected item in ink, the rest in quiet grey (no pill indicator). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/text_primary" android:state_checked="true" />
+    <item android:color="@color/text_secondary" />
+</selector>

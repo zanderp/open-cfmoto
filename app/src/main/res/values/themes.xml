@@ -186,6 +186,102 @@
         <item name="android:ellipsize">end</item>
     </style>
 
+    <!-- Vehicle-tab shortcut: pale rounded square holding only the icon; the label sits below. -->
+    <style name="Widget.OpenCfMoto.Button.IconTile" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">@dimen/icon_tile_size</item>
+        <item name="android:layout_height">@dimen/icon_tile_size</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">@dimen/radius_card</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">26dp</item>
+        <item name="iconTint">@color/text_primary</item>
+    </style>
+
+    <style name="TileLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Settings-style row inside a white card: label left, grey chevron right. -->
+    <style name="Widget.OpenCfMoto.Button.Row" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="icon">@drawable/ic_chevron_right</item>
+        <item name="iconGravity">end</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/outline_strong</item>
+        <item name="rippleColor">@color/surface_high</item>
+    </style>
+
+    <!-- Hairline between rows of a card, inset to the label. -->
+    <style name="RowDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">18dp</item>
+        <item name="android:background">@color/outline</item>
+    </style>
+
+    <!-- White tab bar, ink for the selected tab, no M3 pill indicator. -->
+    <style name="Widget.OpenCfMoto.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="elevation">0dp</item>
+        <item name="itemIconTint">@color/tab_item</item>
+        <item name="itemTextColor">@color/tab_item</item>
+        <item name="itemActiveIndicatorStyle">@null</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.OpenCfMoto.Tab</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.OpenCfMoto.Tab</item>
+    </style>
+
+    <style name="TextAppearance.OpenCfMoto.Tab" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Large left-aligned page title ("My moto", "Rides"…). -->
+    <style name="PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Quiet grey label above a card. -->
+    <style name="SectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <!-- Flat white card on the grey page — no shadow, like the reference app. -->
     <style name="Card.OpenCfMoto" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">@dimen/radius_card</item>
@@ -193,6 +289,25 @@
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">0dp</item>
         <item name="contentPadding">18dp</item>
+    </style>
+
+    <!-- Card that holds Row buttons edge to edge (rows bring their own padding). -->
+    <style name="Card.OpenCfMoto.Rows" parent="Card.OpenCfMoto">
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <!-- Vehicle-tab hero photo frame. -->
+    <style name="Card.OpenCfMoto.Hero" parent="Card.OpenCfMoto">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardBackgroundColor">@color/surface_high</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <!-- Small rounded photo thumbnail (Garage tab bike card). -->
+    <style name="Card.OpenCfMoto.Thumb" parent="Card.OpenCfMoto">
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardBackgroundColor">@color/surface_high</item>
+        <item name="contentPadding">0dp</item>
     </style>
 
     <style name="Card.OpenCfMoto.Log" parent="Card.OpenCfMoto">

@@ -637,4 +637,17 @@
     <string name="setup_anonymous_telemetry_on">On — anonymous pings &amp; crash reports</string>
     <string name="setup_anonymous_telemetry_off">Off — nothing uploaded</string>
     <string name="setup_anonymous_id">Anonymous id: %1$s</string>
+
+    <!-- Tabbed home (Vehicle / Rides / Garage / Me) -->
+    <string name="tab_vehicle">Vehicle</string>
+    <string name="tab_rides">Rides</string>
+    <string name="tab_me">Me</string>
+    <string name="home_title">My moto</string>
+    <string name="home_add_photo">Tap to add a photo of your bike</string>
+    <string name="rides_navigate_to">Navigate to</string>
+    <string name="rides_map_gpx">Map &amp; GPX</string>
+    <string name="garage_manage_bikes">Manage my bikes</string>
+    <string name="garage_active_bike">Active bike</string>
+    <string name="me_section_app">App</string>
+    <string name="me_section_support">Support</string>
 </resources>

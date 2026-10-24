@@ -7,6 +7,8 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
@@ -18,6 +20,7 @@ import android.text.method.ScrollingMovementMethod
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -29,6 +32,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.text.SimpleDateFormat
@@ -52,6 +56,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bikeView: TextView
     private lateinit var connectBtn: Button
     private lateinit var toggleLogBtn: Button
+    private lateinit var bottomNav: BottomNavigationView
+    private var heroPhotoKey: String? = null
+    private var heroPhoto: Bitmap? = null
     private lateinit var prober: EasyConnProber
     private var bleWakeUp: BleWakeUp? = null
     private val ts = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
@@ -411,7 +418,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+            // No bottom padding: the tab bar pads itself for the navigation bar.
+            v.setPadding(b.left, b.top, b.right, 0)
             insets
         }
 
@@ -432,43 +440,31 @@ class MainActivity : AppCompatActivity() {
         (connectBtn as? MaterialButton)?.setIconResource(R.drawable.ic_power)
         findViewById<android.widget.TextView>(R.id.brand_version).text =
             "v${BuildConfig.VERSION_NAME}"
-        // Scan / Map / Mirror: icon on top (Tile style). maxLines=1 + autoSize keeps labels
-        // horizontal on narrow phones / large system font (Samsung S22 report).
-        fun MaterialButton.asIconTopTile(iconRes: Int) {
-            setIconResource(iconRes)
-            iconGravity = MaterialButton.ICON_GRAVITY_TOP
-            iconPadding = resources.getDimensionPixelSize(R.dimen.btn_tile_icon_padding)
-            maxLines = 1
-            isSingleLine = true
+        // Vehicle-tab shortcuts: an icon-only tile with its label underneath (reference-app look).
+        // Tapping the label acts like the tile, unless the tile is disabled for the current phase.
+        fun bindTile(tileId: Int, labelId: Int, iconRes: Int) {
+            val tile = findViewById<MaterialButton>(tileId)
+            val label = findViewById<TextView>(labelId)
+            tile.setIconResource(iconRes)
+            tile.contentDescription = label.text
+            label.setOnClickListener { if (tile.isEnabled) tile.performClick() }
         }
-        (findViewById<View>(R.id.btn_aa_start) as? MaterialButton)?.asIconTopTile(R.drawable.ic_qr)
-        (findViewById<View>(R.id.btn_gpx) as? MaterialButton)?.asIconTopTile(R.drawable.ic_place)
-        (findViewById<View>(R.id.btn_mirror_start) as? MaterialButton)?.asIconTopTile(R.drawable.ic_cast)
+        bindTile(R.id.btn_gpx, R.id.label_gpx, R.drawable.ic_place)
+        bindTile(R.id.btn_mirror_start, R.id.label_mirror, R.drawable.ic_cast)
+        bindTile(R.id.btn_aa_start, R.id.label_scan, R.drawable.ic_qr)
+        bindTile(R.id.btn_hud_view, R.id.label_hud_view, R.drawable.ic_speed)
+        bindTile(R.id.btn_controls, R.id.label_controls, R.drawable.ic_devices)
+        bindTile(R.id.btn_trip, R.id.label_trip, R.drawable.ic_tab_route)
         (findViewById<View>(R.id.btn_aa_stop) as? MaterialButton)?.setIconResource(R.drawable.ic_stop)
-        (findViewById<View>(R.id.btn_hud_view) as? MaterialButton)?.apply {
-            setIconResource(R.drawable.ic_cast)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            maxLines = 1
-        }
-        (findViewById<View>(R.id.btn_controls) as? MaterialButton)?.apply {
-            setIconResource(R.drawable.ic_devices)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            maxLines = 1
-        }
-        // Footer 2×2 — icon + label (same pattern as Dash view / Controls).
-        fun MaterialButton.asFooterLink(iconRes: Int) {
-            setIconResource(iconRes)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            iconPadding = (6 * resources.displayMetrics.density).toInt()
-            iconSize = (18 * resources.displayMetrics.density).toInt()
-            setIconTintResource(R.color.text_secondary)
-            maxLines = 1
-            isSingleLine = true
-        }
-        (findViewById<View>(R.id.btn_setup) as? MaterialButton)?.asFooterLink(R.drawable.ic_settings)
-        (findViewById<View>(R.id.btn_devices) as? MaterialButton)?.asFooterLink(R.drawable.ic_devices)
-        (findViewById<View>(R.id.btn_trip) as? MaterialButton)?.asFooterLink(R.drawable.ic_ride)
-        (toggleLogBtn as? MaterialButton)?.asFooterLink(R.drawable.ic_logs)
+
+        // Bottom tabs (menu inflated here for the same reason as the icons above).
+        bottomNav = findViewById(R.id.bottom_nav)
+        bottomNav.inflateMenu(R.menu.main_tabs)
+        bottomNav.isItemActiveIndicatorEnabled = false
+        bottomNav.setOnItemSelectedListener { item -> showTab(item.itemId); true }
+        val tab = savedInstanceState?.getInt(STATE_TAB, R.id.tab_vehicle) ?: R.id.tab_vehicle
+        bottomNav.selectedItemId = tab
+        showTab(tab)
 
         // All components (bike PXC, Android Auto receiver, video pipeline — including those
         // running in the foreground service) log through LogBus; mirror it into the view.
@@ -573,6 +569,8 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val field = findViewById<android.widget.EditText>(R.id.et_destination)
                     ?: return@runOnUiThread
+                // The search box lives on the Rides tab; it can't take focus while hidden.
+                bottomNav.selectedItemId = R.id.tab_rides
                 try {
                     startActivity(
                         Intent(this, MainActivity::class.java)
@@ -630,6 +628,15 @@ class MainActivity : AppCompatActivity() {
             }
         })
         findViewById<View>(R.id.btn_devices).setOnClickListener { GarageActivity.start(this) }
+        findViewById<View>(R.id.hero).setOnClickListener { GarageActivity.start(this) }
+        findViewById<View>(R.id.btn_home_setup).setOnClickListener { SetupActivity.start(this) }
+        findViewById<View>(R.id.row_map).setOnClickListener { onMapPressed() }
+        findViewById<View>(R.id.row_saved_trips).setOnClickListener { TripsListActivity.start(this) }
+        findViewById<View>(R.id.row_trip_computer).setOnClickListener { TripActivity.start(this) }
+        findViewById<View>(R.id.row_button_mapping).setOnClickListener {
+            startActivity(Intent(this, ButtonMappingActivity::class.java))
+        }
+        findViewById<View>(R.id.row_screen_margins).setOnClickListener { ScreenMarginsActivity.start(this) }
 
         findViewById<View>(R.id.btn_trip).setOnClickListener { TripActivity.start(this) }
 
@@ -923,19 +930,87 @@ class MainActivity : AppCompatActivity() {
         // Map / Mirror stay available while live so the rider can switch dash content.
         setEnabled(R.id.btn_mirror_start, !busy || live)
         setEnabled(R.id.btn_gpx, !busy || live)
+        setEnabled(R.id.row_map, !busy || live)
         setEnabled(R.id.btn_aa_stop, busy || live)
     }
 
     private fun setEnabled(id: Int, enabled: Boolean) {
         findViewById<View>(id)?.let {
             it.isEnabled = enabled
-            it.alpha = if (enabled) 1f else 0.4f
+            // Vehicle-tab tiles dim together with their label (the column tagged "tile").
+            val dimmed = (it.parent as? View)?.takeIf { p -> p.tag == "tile" } ?: it
+            dimmed.alpha = if (enabled) 1f else 0.4f
         }
     }
 
     /** Show which bike (if any) is remembered, under the status header. */
     private fun refreshBikeLabel() {
         bikeView.text = bikeLabelText()
+        refreshHero()
+    }
+
+    /** Show one tab page; the Vehicle tab gets the soft gradient backdrop, the others plain grey. */
+    private fun showTab(itemId: Int) {
+        val pages = mapOf(
+            R.id.tab_vehicle to R.id.page_vehicle,
+            R.id.tab_rides to R.id.page_rides,
+            R.id.tab_garage to R.id.page_garage,
+            R.id.tab_me to R.id.page_me,
+        )
+        val shown = if (itemId in pages) itemId else R.id.tab_vehicle
+        for ((tab, page) in pages) {
+            findViewById<View>(page).visibility = if (tab == shown) View.VISIBLE else View.GONE
+        }
+        findViewById<View>(R.id.main).setBackgroundResource(
+            if (shown == R.id.tab_vehicle) R.drawable.bg_home_gradient else R.color.bg,
+        )
+    }
+
+    /**
+     * Vehicle-tab hero and Garage-tab card: the active bike's name and Garage photo (or a
+     * silhouette inviting one). The decoded photo is cached by path + mtime, since the Garage
+     * overwrites the same file when the photo changes.
+     */
+    private fun refreshHero() {
+        val bike = BikeMemory.selected(this)
+        val path = bike?.photoPath
+        val key = path?.let { "$it@${File(it).lastModified()}" }
+        if (key != heroPhotoKey) {
+            heroPhotoKey = key
+            heroPhoto = path?.let { runCatching { BitmapFactory.decodeFile(it) }.getOrNull() }
+        }
+        val photo = heroPhoto
+        val hasPhoto = photo != null
+        findViewById<TextView>(R.id.hero_name).text = bike?.name.orEmpty()
+        findViewById<View>(R.id.hero_name).visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.hero_placeholder).visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.hero_hint).visibility = if (hasPhoto) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.hero_photo_card).visibility = if (hasPhoto) View.VISIBLE else View.GONE
+        findViewById<ImageView>(R.id.hero_photo).setImageBitmap(photo)
+
+        findViewById<TextView>(R.id.garage_bike_name).text = bike?.name ?: getString(R.string.garage_garage)
+        findViewById<TextView>(R.id.garage_bike_detail).text = getString(
+            if (bike != null) R.string.garage_manage_bikes else R.string.main_no_bike_paired,
+        )
+        findViewById<ImageView>(R.id.garage_bike_photo).apply {
+            if (photo != null) {
+                setImageBitmap(photo)
+                clearColorFilter()
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setPadding(0, 0, 0, 0)
+            } else {
+                setImageResource(R.drawable.ic_ride)
+                setColorFilter(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                val pad = (14 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::bottomNav.isInitialized) outState.putInt(STATE_TAB, bottomNav.selectedItemId)
     }
 
     /**
@@ -1760,6 +1835,8 @@ class MainActivity : AppCompatActivity() {
         /** When set with [EXTRA_START_GPX], join the bike even if not already live. */
         const val EXTRA_GPX_TO_BIKE = "gpx_to_bike"
         private const val REQ_BT_FOR_AA = 4
+        /** Saved bottom-tab selection across recreation. */
+        private const val STATE_TAB = "tab"
         /** Latched once an auto-connect attempt actually starts, so it fires only once per process. */
         @Volatile private var autoConnectStarted = false
         /** So the "idle/not-in-range" reason is logged once, not on every onResume retry. */

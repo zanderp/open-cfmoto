@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vehicle tab backdrop: soft grey-teal wash at the top fading into the page grey, like the
+     reference app's "My moto" screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="#E6ECEE"
+        android:centerY="0.42"
+        android:endColor="@color/bg"
+        android:startColor="#CBD6DA"
+        android:type="linear" />
+</shape>

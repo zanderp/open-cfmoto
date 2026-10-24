@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translucent white pill for the connection status on the Vehicle tab. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#B3FFFFFF" />
+    <corners android:radius="999dp" />
+</shape>

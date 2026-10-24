@@ -286,8 +286,8 @@
     <string name="setup_import">Importer…</string>
     <string name="setup_supported_bikes">Motos prises en charge</string>
     <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">© 2026 Alexandru · OpenCfMoto · AGPL‑3.0</string>
-    <string name="trip_trip_computer">Ordinateur de voyage</string>
-    <string name="trip_saved_trips">Voyages enregistrés</string>
+    <string name="trip_trip_computer">Ordinateur de bord</string>
+    <string name="trip_saved_trips">Trajets enregistrés</string>
     <string name="trip_waiting_for_gps">En attente du GPS…</string>
     <string name="trip_distance">Distance</string>
     <string name="trip_duration">Durée</string>
@@ -416,4 +416,17 @@
     <string name="setup_anonymous_telemetry_on">Activé — pings &amp; crash anonymes</string>
     <string name="setup_anonymous_telemetry_off">Désactivé — rien n’est envoyé</string>
     <string name="setup_anonymous_id">Id anonyme : %1$s</string>
+
+    <!-- Accueil à onglets (Véhicule / Trajets / Garage / Moi) -->
+    <string name="tab_vehicle">Véhicule</string>
+    <string name="tab_rides">Trajets</string>
+    <string name="tab_me">Moi</string>
+    <string name="home_title">Ma moto</string>
+    <string name="home_add_photo">Touchez pour ajouter une photo de votre moto</string>
+    <string name="rides_navigate_to">Naviguer vers</string>
+    <string name="rides_map_gpx">Carte et GPX</string>
+    <string name="garage_manage_bikes">Gérer mes motos</string>
+    <string name="garage_active_bike">Moto active</string>
+    <string name="me_section_app">Application</string>
+    <string name="me_section_support">Assistance</string>
 </resources>
