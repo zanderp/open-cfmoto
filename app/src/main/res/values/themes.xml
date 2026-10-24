@@ -574,6 +574,21 @@
         <item name="iconTint">@color/text_primary</item>
     </style>
 
+    <!-- Small grey secondary link (scanner fallbacks): readable, but out of the way. -->
+    <style name="Widget.OpenCfMoto.Button.Link" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="rippleColor">@color/surface_high</item>
+    </style>
+
     <!-- Square ink "search" button at the end of a search pill. -->
     <style name="Widget.OpenCfMoto.Button.SearchGo" parent="Widget.Material3.Button">
         <item name="android:layout_width">44dp</item>

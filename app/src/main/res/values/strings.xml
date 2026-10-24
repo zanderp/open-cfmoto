@@ -713,10 +713,8 @@
 
     <!-- QR scanner (QrScanActivity) -->
     <string name="qr_title">Scan the QR code</string>
-    <string name="qr_sheet_title">Scan the QR code on your dash</string>
-    <string name="qr_sheet_hint">Switch the ignition on and point the camera at the MotoPlay QR code. If it won\'t scan, try the iOS / CarPlay QR code.</string>
-    <string name="qr_import_photo">Import a photo of the QR code</string>
-    <string name="qr_enter_wifi">Enter the Wi‑Fi details by hand</string>
+    <string name="qr_sheet_title">Point at the QR code on your dash</string>
+    <string name="qr_sheet_hint">Switch the ignition on to show it. Won\'t scan? Try the iOS / CarPlay one.</string>
     <string name="qr_torch">Flashlight</string>
     <string name="qr_camera_needed">Allow the camera to scan the QR code.</string>
     <string name="qr_allow_camera">Allow the camera</string>
@@ -809,4 +807,6 @@
     <string name="poi_viewpoint">Viewpoint</string>
     <string name="ctl_handlebar_desc">Needs the phone paired to the bike over Bluetooth. Turn it off to give the buttons back to your music.</string>
     <string name="ctl_volume_desc">Volume of the voice guidance and music. Handy when the bike\'s buttons drive Android Auto.</string>
+    <string name="qr_photo_short">Import a photo</string>
+    <string name="qr_manual_short">Enter by hand</string>
 </resources>

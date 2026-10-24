@@ -493,10 +493,8 @@
 
     <!-- Scanner QR (QrScanActivity) -->
     <string name="qr_title">Scanner le QR code</string>
-    <string name="qr_sheet_title">Scanne le QR code de ton tableau de bord</string>
-    <string name="qr_sheet_hint">Mets le contact et vise le QR code MotoPlay. S\'il ne passe pas, essaie le QR code iOS / CarPlay.</string>
-    <string name="qr_import_photo">Importer une photo du QR code</string>
-    <string name="qr_enter_wifi">Saisir le Wi‑Fi à la main</string>
+    <string name="qr_sheet_title">Vise le QR code du tableau de bord</string>
+    <string name="qr_sheet_hint">Mets le contact pour l\'afficher. Ça ne passe pas ? Essaie celui pour iOS / CarPlay.</string>
     <string name="qr_torch">Lampe torche</string>
     <string name="qr_camera_needed">Autorise l\'appareil photo pour scanner le QR code.</string>
     <string name="qr_allow_camera">Autoriser l\'appareil photo</string>
@@ -608,4 +606,6 @@
     <string name="poi_viewpoint">Point de vue</string>
     <string name="ctl_handlebar_desc">Il faut que le téléphone soit couplé à la moto en Bluetooth. Désactive-le pour que les boutons reviennent à la musique.</string>
     <string name="ctl_volume_desc">Volume des instructions et de la musique. Pratique quand les boutons de la moto pilotent Android Auto.</string>
+    <string name="qr_photo_short">Importer une photo</string>
+    <string name="qr_manual_short">Saisir à la main</string>
 </resources>

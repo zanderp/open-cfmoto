@@ -92,60 +92,71 @@
                 android:text="@string/qr_3x" />
         </LinearLayout>
 
+        <!-- Slim sheet: one instruction, then the two fallbacks as small links on one line. -->
         <LinearLayout
             android:id="@+id/qr_sheet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_sheet"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="22dp"
-            android:paddingBottom="12dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="4dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
+                android:gravity="center"
                 android:text="@string/qr_sheet_title"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="2dp"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
                 android:text="@string/qr_sheet_hint"
                 android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/qr_grant_camera"
                 style="@style/Widget.OpenCfMoto.Button.Connect"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/qr_allow_camera"
                 android:visibility="gone" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_qr_photo"
-                style="@style/Widget.OpenCfMoto.Button.Outlined"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/qr_import_photo" />
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_manual_wifi"
-                style="@style/Widget.OpenCfMoto.Button.Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/qr_enter_wifi"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_qr_photo"
+                    style="@style/Widget.OpenCfMoto.Button.Link"
+                    android:text="@string/qr_photo_short" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:text="·"
+                    android:textColor="@color/outline_strong"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_manual_wifi"
+                    style="@style/Widget.OpenCfMoto.Button.Link"
+                    android:text="@string/qr_manual_short" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
