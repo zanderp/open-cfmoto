@@ -1,296 +1,295 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Button mapping (expert): handlebar status, the gesture list, the optional Bluetooth remote,
+     cluster presets and saved places, each in its own card under a plain label. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mapping_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    tools:context=".ButtonMappingActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageButton
+            android:id="@+id/mapping_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
             android:text="@string/buttons_button_mapping"
             android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/buttons_choose_what_each_handlebar_gesture_does_in_andro"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_bt_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="?attr/selectableItemBackground"
-            android:paddingVertical="6dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
-            android:text="@string/buttons_bt_status_placeholder" />
-
-        <TextView
-            android:id="@+id/tv_presence"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_teach_handlebar"
-            style="@style/Widget.OpenCfMoto.Segment.Phone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/buttons_teach_handlebar" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_remote_pad"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/buttons_remote_pad_desc"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/remote_pad_on"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/gpx_on" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/remote_pad_off"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/res_off" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_teach_remote"
-                    style="@style/Widget.OpenCfMoto.Segment.Phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/buttons_teach_remote" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ===== Cluster preset ===== -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_your_left_switch_cluster"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/buttons_cfmoto_ships_a_few_different_left_pods_pick_the_"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tv_cluster_active"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:text="@string/buttons_no_preset_shipped_defaults_your_custom_map" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cluster_preset"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/buttons_apply_preset" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_cluster_clear"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/buttons_clear_preset" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ===== Gestures ===== -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_gestures"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:id="@+id/mapping_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="vertical" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_reset"
-                    style="@style/Widget.OpenCfMoto.Segment.Phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/buttons_reset_to_defaults" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ===== Saved places ===== -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_saved_places"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/buttons_map_a_gesture_to_navigate_to_saved_place_and_a_p"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:id="@+id/places_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="vertical" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ===== Overlay permission (only shown when a nav action is mapped and it's off) ===== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_overlay"
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buttons_allow_navigate_from_handlebars"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/buttons_starting_navigation_from_a_handlebar_button_whil"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_overlay"
-                    style="@style/Widget.OpenCfMoto.Segment.Phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/buttons_enable_display_over_other_apps" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
     </LinearLayout>
-</ScrollView>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/SettingDesc"
+                android:layout_marginTop="0dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/buttons_choose_what_each_handlebar_gesture_does_in_andro" />
+
+            <!-- Handlebar status -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_bt_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:drawableStart="@drawable/ic_bluetooth"
+                        android:drawablePadding="12dp"
+                        android:drawableTint="@color/text_primary"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="12dp"
+                        android:text="@string/buttons_bt_status_placeholder"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tv_presence"
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="0dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingBottom="12dp"
+                        android:textSize="13sp" />
+
+                    <View style="@style/RowDivider" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_teach_handlebar"
+                        style="@style/Widget.OpenCfMoto.Button.Row"
+                        android:text="@string/buttons_teach_handlebar" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Gestures -->
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/buttons_gestures" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/mapping_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <View style="@style/RowDivider" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_reset"
+                        style="@style/Widget.OpenCfMoto.Button.Row"
+                        android:text="@string/buttons_reset_to_defaults" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Bluetooth remote -->
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/buttons_remote_pad" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/buttons_remote_pad_desc" />
+
+                    <LinearLayout style="@style/ChoiceRow">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/remote_pad_on"
+                            style="@style/Widget.OpenCfMoto.Choice"
+                            android:text="@string/gpx_on" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/remote_pad_off"
+                            style="@style/Widget.OpenCfMoto.Choice"
+                            android:text="@string/res_off" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_teach_remote"
+                        style="@style/Widget.OpenCfMoto.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/buttons_teach_remote" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Cluster preset -->
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/buttons_your_left_switch_cluster" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/buttons_cfmoto_ships_a_few_different_left_pods_pick_the_" />
+
+                    <TextView
+                        android:id="@+id/tv_cluster_active"
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/buttons_no_preset_shipped_defaults_your_custom_map"
+                        android:textColor="@color/text_primary" />
+
+                    <LinearLayout style="@style/ChoiceRow">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cluster_preset"
+                            style="@style/Widget.OpenCfMoto.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:text="@string/buttons_apply_preset" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cluster_clear"
+                            style="@style/Widget.OpenCfMoto.Button.Outlined"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:text="@string/buttons_clear_preset" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Saved places -->
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/buttons_saved_places" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/buttons_map_a_gesture_to_navigate_to_saved_place_and_a_p" />
+
+                    <LinearLayout
+                        android:id="@+id/places_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Overlay permission (only shown when a nav action is mapped and it's off) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_overlay"
+                style="@style/Card.OpenCfMoto.Note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/SettingTitle"
+                        android:text="@string/buttons_allow_navigate_from_handlebars" />
+
+                    <TextView
+                        style="@style/SettingDesc"
+                        android:text="@string/buttons_starting_navigation_from_a_handlebar_button_whil" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_overlay"
+                        style="@style/Widget.OpenCfMoto.Button.Connect"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/buttons_enable_display_over_other_apps" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -31,7 +31,26 @@ enum class ButtonAction(val id: String, val label: String) {
         NAV_1 -> SavedPlaces.actionLabel(context, 0)
         NAV_2 -> SavedPlaces.actionLabel(context, 1)
         NAV_3 -> SavedPlaces.actionLabel(context, 2)
-        else -> label
+        else -> localizedLabel(context)
+    }
+
+    /** [label] in the phone's language, for the UI ([label] itself stays English for the logs). */
+    private fun localizedLabel(context: Context): String {
+        val res = when (this) {
+            NONE -> R.string.a_none
+            KNOB_FORWARD -> R.string.a_knob_fwd
+            KNOB_BACK -> R.string.a_knob_back
+            SELECT -> R.string.a_select
+            BACK -> R.string.a_back
+            HOME -> R.string.a_home
+            ASSISTANT -> R.string.a_assistant
+            DPAD_UP -> R.string.a_up
+            DPAD_DOWN -> R.string.a_down
+            DPAD_LEFT -> R.string.a_left
+            DPAD_RIGHT -> R.string.a_right
+            NAV_1, NAV_2, NAV_3 -> return displayLabel(context)
+        }
+        return context.getString(res)
     }
 
     companion object {

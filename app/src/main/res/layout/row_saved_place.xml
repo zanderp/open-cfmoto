@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One saved place: a name and an address, as two soft grey fields. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,8 +10,11 @@
         android:id="@+id/et_place_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_search_field"
         android:hint="@string/row_saved_place_name_e_g_home"
         android:inputType="textCapWords"
+        android:minHeight="48dp"
+        android:paddingHorizontal="14dp"
         android:textColor="@color/text_primary"
         android:textColorHint="@color/text_secondary"
         android:textSize="15sp" />
@@ -19,8 +23,12 @@
         android:id="@+id/et_place_query"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_search_field"
         android:hint="@string/row_saved_place_address_or_place"
         android:inputType="textPostalAddress"
+        android:minHeight="48dp"
+        android:paddingHorizontal="14dp"
         android:textColor="@color/text_primary"
         android:textColorHint="@color/text_secondary"
         android:textSize="15sp" />

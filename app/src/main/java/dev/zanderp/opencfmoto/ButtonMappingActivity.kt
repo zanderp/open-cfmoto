@@ -39,6 +39,7 @@ class ButtonMappingActivity : AppCompatActivity() {
             insets
         }
 
+        findViewById<View>(R.id.mapping_back).setOnClickListener { finish() }
         buildGestureRows()
         buildPlaceRows()
 
@@ -57,7 +58,7 @@ class ButtonMappingActivity : AppCompatActivity() {
                 startActivity(NavLauncher.overlayPermissionIntent(this))
             } catch (e: Exception) {
                 LogBus.log("couldn't open the overlay permission screen ($e)")
-                Toast.makeText(this, "Open Settings → Apps → OpenCfMoto → Display over other apps",
+                Toast.makeText(this, R.string.bm_overlay_manual,
                     Toast.LENGTH_LONG).show()
             }
         }
@@ -85,8 +86,8 @@ class ButtonMappingActivity : AppCompatActivity() {
         for (gesture in ButtonGesture.entries) {
             val row = inflater.inflate(R.layout.row_button_mapping, container, false)
             row.tag = gesture
-            row.findViewById<TextView>(R.id.tv_gesture).text = gesture.label
-            row.findViewById<TextView>(R.id.tv_hint).text = gesture.hint
+            row.findViewById<TextView>(R.id.tv_gesture).setText(gestureLabel(gesture))
+            row.findViewById<TextView>(R.id.tv_hint).setText(gestureHint(gesture))
             row.setOnClickListener { pickAction(gesture) }
             container.addView(row)
         }
@@ -97,18 +98,18 @@ class ButtonMappingActivity : AppCompatActivity() {
         val labels = actions.map { it.displayLabel(this) }.toTypedArray()
         val current = actions.indexOf(ButtonMap.get(this, gesture))
         MaterialAlertDialogBuilder(this)
-            .setTitle(gesture.label)
+            .setTitle(gestureLabel(gesture))
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 val action = actions[which]
                 ButtonMap.set(this, gesture, action)
                 LogBus.log("→ button mapping: ${gesture.label} = ${action.label}")
                 if (action.isNav && !SavedPlaces.isSet(this, action.navSlot)) {
-                    Toast.makeText(this, "Set that place's address below", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.bm_set_place_address, Toast.LENGTH_SHORT).show()
                 }
                 dialog.dismiss()
                 refresh()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.dash_cancel, null)
             .show()
     }
 
@@ -126,8 +127,8 @@ class ButtonMappingActivity : AppCompatActivity() {
             val query = row.findViewById<EditText>(R.id.et_place_query)
             name.setText(SavedPlaces.name(this, slot))
             query.setText(SavedPlaces.query(this, slot))
-            name.hint = "Name (e.g. Home)"
-            query.hint = "Address or place"
+            name.setHint(R.string.row_saved_place_name_e_g_home)
+            query.setHint(R.string.row_saved_place_address_or_place)
             placeNames += name
             placeQueries += query
             container.addView(row)
@@ -165,12 +166,12 @@ class ButtonMappingActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btn_reset).isEnabled = !ButtonMap.isAllDefault(this)
         val active = ButtonClusterPreset.active(this)
         findViewById<TextView>(R.id.tv_cluster_active).text =
-            if (active != null) "Active: ${active.title}"
-            else "No preset — shipped defaults / your custom map"
+            if (active != null) getString(R.string.bm_cluster_active, active.title)
+            else getString(R.string.bm_cluster_none)
         findViewById<MaterialButton>(R.id.btn_cluster_clear).isEnabled = active != null
-        findViewById<TextView>(R.id.tv_bt_status).text = BluetoothHelper.status(this).shortLine()
+        findViewById<TextView>(R.id.tv_bt_status).text = bluetoothLine()
         findViewById<TextView>(R.id.tv_presence).text =
-            "Handlebar sources: ${ButtonPresencePrefs.summarize(this)}"
+            getString(R.string.bm_presence, presenceLine())
         highlightOnOff(R.id.remote_pad_on, R.id.remote_pad_off, RemotePad.enabled(this))
     }
 
@@ -190,21 +191,20 @@ class ButtonMappingActivity : AppCompatActivity() {
         refresh()
         Toast.makeText(
             this,
-            if (on) "Remote pad on — HID keys map to handlebar gestures"
-            else "Remote pad off",
+            getString(if (on) R.string.bm_remote_on else R.string.bm_remote_off),
             Toast.LENGTH_SHORT,
         ).show()
     }
 
     private fun teachRemote() {
         if (!RemotePad.enabled(this)) {
-            Toast.makeText(this, "Turn remote pad on first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.bm_remote_first, Toast.LENGTH_SHORT).show()
             return
         }
         val gestures = ButtonGesture.entries
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.buttons_teach_remote_pick)
-            .setItems(gestures.map { it.label }.toTypedArray()) { _, which ->
+            .setItems(gestures.map { getString(gestureLabel(it)) }.toTypedArray()) { _, which ->
                 waitForRemoteKey(gestures[which])
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -214,7 +214,7 @@ class ButtonMappingActivity : AppCompatActivity() {
     private fun waitForRemoteKey(gesture: ButtonGesture) {
         val dlg = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.buttons_teach_remote_wait)
-            .setMessage(gesture.label)
+            .setMessage(gestureLabel(gesture))
             .setNegativeButton(android.R.string.cancel) { _, _ -> RemotePad.teachListener = null }
             .setOnDismissListener { RemotePad.teachListener = null }
             .create()
@@ -229,7 +229,7 @@ class ButtonMappingActivity : AppCompatActivity() {
                     getString(
                         R.string.buttons_teach_remote_ok,
                         KeyEvent.keyCodeToString(ev.keyCode),
-                        gesture.label,
+                        getString(gestureLabel(gesture)),
                     ),
                     Toast.LENGTH_SHORT,
                 ).show()
@@ -238,6 +238,58 @@ class ButtonMappingActivity : AppCompatActivity() {
             true
         }
         dlg.show()
+    }
+
+    /** Gesture name in the phone's language ([ButtonGesture.label] stays English for the logs). */
+    private fun gestureLabel(g: ButtonGesture): Int = when (g) {
+        ButtonGesture.NAV_BACK -> R.string.g_nav_back
+        ButtonGesture.NAV_FWD -> R.string.g_nav_fwd
+        ButtonGesture.SELECT_PRESS -> R.string.g_select
+        ButtonGesture.NAV_BACK_LONG -> R.string.g_nav_back_long
+        ButtonGesture.NAV_FWD_LONG -> R.string.g_nav_fwd_long
+        ButtonGesture.SELECT_LONG -> R.string.g_select_long
+        ButtonGesture.NAV_BACK_DOUBLE -> R.string.g_nav_back_double
+        ButtonGesture.NAV_FWD_DOUBLE -> R.string.g_nav_fwd_double
+        ButtonGesture.SELECT_DOUBLE -> R.string.g_select_double
+    }
+
+    private fun gestureHint(g: ButtonGesture): Int = when (g) {
+        ButtonGesture.NAV_BACK -> R.string.g_nav_back_hint
+        ButtonGesture.NAV_FWD -> R.string.g_nav_fwd_hint
+        ButtonGesture.SELECT_PRESS -> R.string.g_select_hint
+        ButtonGesture.NAV_BACK_LONG -> R.string.g_nav_back_long_hint
+        ButtonGesture.NAV_FWD_LONG -> R.string.g_nav_fwd_long_hint
+        ButtonGesture.SELECT_LONG -> R.string.g_select_long_hint
+        ButtonGesture.NAV_BACK_DOUBLE -> R.string.g_nav_back_double_hint
+        ButtonGesture.NAV_FWD_DOUBLE -> R.string.g_nav_fwd_double_hint
+        ButtonGesture.SELECT_DOUBLE -> R.string.g_select_double_hint
+    }
+
+    /** Translated twin of [BluetoothHelper.Status.shortLine]. */
+    private fun bluetoothLine(): String {
+        val s = BluetoothHelper.status(this)
+        return when {
+            !s.supported -> getString(R.string.bt_unavailable)
+            !s.enabled -> getString(R.string.bt_off_tap)
+            s.connected -> getString(R.string.bt_connected_to, s.deviceName ?: getString(R.string.bt_audio_device))
+            else -> getString(R.string.bt_no_device)
+        }
+    }
+
+    /** Translated twin of [ButtonPresencePrefs.summarize] (which stays English for the logs). */
+    private fun presenceLine(): String {
+        fun label(p: ButtonPresence) = getString(
+            when (p) {
+                ButtonPresence.UNKNOWN -> R.string.presence_untested
+                ButtonPresence.PRESENT -> R.string.presence_works
+                ButtonPresence.ABSENT -> R.string.presence_absent
+            },
+        )
+        return getString(
+            R.string.presence_line,
+            label(ButtonPresencePrefs.volumeRocker(this)),
+            label(ButtonPresencePrefs.trackKeys(this)),
+        )
     }
 
     private fun highlightOnOff(onId: Int, offId: Int, on: Boolean) {
@@ -264,14 +316,14 @@ class ButtonMappingActivity : AppCompatActivity() {
                 LogBus.log("→ teach handlebar: volume rocker PRESENT")
                 MediaButtonBridge.instance?.refreshVolumePresencePolicy()
                 refresh()
-                Toast.makeText(this, "▲/▼ marked present — volume pin stays on", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.bm_presence_present, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.buttons_teach_volume_absent) { _, _ ->
                 ButtonPresencePrefs.setVolumeRocker(this, ButtonPresence.ABSENT)
                 LogBus.log("→ teach handlebar: volume rocker ABSENT")
                 MediaButtonBridge.instance?.refreshVolumePresencePolicy()
                 refresh()
-                Toast.makeText(this, "▲/▼ absent — phone volume no longer pinned", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.bm_presence_absent, Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton(R.string.buttons_teach_reset) { _, _ ->
                 ButtonPresencePrefs.setVolumeRocker(this, ButtonPresence.UNKNOWN)
@@ -279,7 +331,7 @@ class ButtonMappingActivity : AppCompatActivity() {
                 LogBus.log("→ teach handlebar: presence reset to UNKNOWN")
                 MediaButtonBridge.instance?.refreshVolumePresencePolicy()
                 refresh()
-                Toast.makeText(this, "Presence reset — will auto-probe again", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.bm_presence_reset, Toast.LENGTH_SHORT).show()
             }
             .show()
     }
@@ -288,13 +340,13 @@ class ButtonMappingActivity : AppCompatActivity() {
         val presets = ButtonClusterPreset.entries
         val labels = presets.map { it.title }.toTypedArray()
         MaterialAlertDialogBuilder(this)
-            .setTitle("Left switch cluster")
+            .setTitle(R.string.bm_cluster_title)
             .setItems(labels) { _, which ->
                 val preset = presets[which]
                 MaterialAlertDialogBuilder(this)
                     .setTitle(preset.title)
                     .setMessage(preset.summary + "\n\nReplace the current mapping for this bike? Saved places are kept.")
-                    .setPositiveButton("Apply") { _, _ ->
+                    .setPositiveButton(R.string.bm_apply) { _, _ ->
                         preset.apply(this)
                         LogBus.log("→ button mapping preset: ${preset.title}")
                         refresh()
@@ -302,49 +354,42 @@ class ButtonMappingActivity : AppCompatActivity() {
                         // (800MT etc. keep touch + bars together — never force Disable touchscreen).
                         Toast.makeText(
                             this,
-                            "Applied: ${preset.title} (handlebar → AA on)",
+                            getString(R.string.bm_applied, preset.title),
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(R.string.dash_cancel, null)
                     .show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.dash_cancel, null)
             .show()
     }
 
     private fun confirmClearPreset() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Clear cluster preset?")
-            .setMessage(
-                "Removes the active cluster tag and restores shipped gesture defaults. " +
-                    "Saved places stay. Some bikes work fine with no preset — just tweak rows below if needed."
-            )
-            .setPositiveButton("Clear") { _, _ ->
+            .setTitle(R.string.bm_clear_title)
+            .setMessage(R.string.bm_clear_message)
+            .setPositiveButton(R.string.bm_clear) { _, _ ->
                 ButtonClusterPreset.clear(this)
                 LogBus.log("→ button mapping preset cleared")
                 refresh()
-                Toast.makeText(this, "Preset cleared", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.bm_cleared, Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.dash_cancel, null)
             .show()
     }
 
     private fun confirmReset() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Reset to defaults?")
-            .setMessage(
-                "Every gesture goes back to the shipped defaults: ◀/▶ = knob, " +
-                    "★ = Select, ★ hold = Home, ◀◀/▶▶ = D-pad ←→, ★★ = Back.\n\n" +
-                    "Does not change which cluster preset is active. Use Clear preset to drop the tag."
-            )
-            .setPositiveButton("Reset") { _, _ ->
+            .setTitle(R.string.bm_reset_title)
+            .setMessage(R.string.bm_reset_message)
+            .setPositiveButton(R.string.bm_reset) { _, _ ->
                 ButtonMap.resetAll(this)
                 LogBus.log("→ button mapping reset to defaults")
                 refresh()
-                Toast.makeText(this, "Reset to defaults", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.bm_reset_done, Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.dash_cancel, null)
             .show()
     }
 }
