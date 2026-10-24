@@ -104,16 +104,16 @@ class GpxActivity : AppCompatActivity() {
         contentResolver.openInputStream(uri)?.use { input ->
             FileOutputStream(dest).use { output -> input.copyTo(output) }
         } ?: run {
-            Toast.makeText(this, "Could not read file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gpx_read_failed, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         val track = runCatching { GpxParser.parse(dest) }.getOrElse {
-            Toast.makeText(this, "Invalid GPX: ${it.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.gpx_invalid, it.message), Toast.LENGTH_LONG).show()
             dest.delete()
             return@registerForActivityResult
         }
         if (track.points.isEmpty() && track.waypoints.isEmpty()) {
-            Toast.makeText(this, "GPX has no track points or waypoints", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.gpx_empty_track, Toast.LENGTH_LONG).show()
             dest.delete()
             return@registerForActivityResult
         }
@@ -124,7 +124,7 @@ class GpxActivity : AppCompatActivity() {
         val nav = GpxNav(track)
         fileLabel.text = buildString {
             append(displayName)
-            append("  ·  ${track.points.size} pts · ${track.waypoints.size} wpt")
+            append("  ·  ").append(getString(R.string.gpx_points_waypoints, track.points.size, track.waypoints.size))
             if (nav.totalM > 0) {
                 append(" · ").append(GpxNav.formatDistance(nav.totalM, MapPrefs.units(this@GpxActivity)))
             }
@@ -145,7 +145,7 @@ class GpxActivity : AppCompatActivity() {
         )
         refreshLists()
         LogBus.log("→ GPX loaded: $displayName (${track.points.size} points)")
-        Toast.makeText(this, "GPX loaded — tap Open GPX on map", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, R.string.gpx_loaded_hint, Toast.LENGTH_LONG).show()
     }
 
     private val importMapLauncher = registerForActivityResult(
@@ -156,7 +156,7 @@ class GpxActivity : AppCompatActivity() {
             contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
         }.getOrNull()
         if (text.isNullOrBlank()) {
-            Toast.makeText(this, "Could not read file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gpx_read_failed, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         val result = MapDataBackup.importJson(this, text)

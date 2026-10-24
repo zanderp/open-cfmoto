@@ -81,11 +81,11 @@ class MainActivity : AppCompatActivity() {
         log("QR raw: $raw")
         val qr = QrData.parse(raw)
         if (qr == null) {
-            val hint = QrData.parseFailureHint(raw)
-            log("QR parse FAILED — missing ssid/pwd?" + (hint?.let { " ($it)" } ?: ""))
+            val mismatch = QrData.parseFailure(raw)
+            log("QR parse FAILED — missing ssid/pwd?" + (mismatch?.let { " (${it.english})" } ?: ""))
             Toast.makeText(
                 this,
-                hint ?: getString(R.string.main_invalid_qr),
+                mismatch?.res ?: R.string.main_invalid_qr,
                 Toast.LENGTH_LONG,
             ).show()
             return@registerForActivityResult
@@ -344,13 +344,10 @@ class MainActivity : AppCompatActivity() {
         try {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(R.string.main_crash_title)
-                .setMessage(
-                    "OpenCfMoto closed unexpectedly last time. The log and crash report were saved — " +
-                        "open Logs and tap Share Logs so we can see what happened.",
-                )
-                .setPositiveButton("Share Logs") { _, _ -> shareLog() }
-                .setNegativeButton("Keep logs") { _, _ -> }
-                .setNeutralButton("Dismiss") { _, _ -> CrashGuard.clearCrash(this) }
+                .setMessage(R.string.main_crash_body)
+                .setPositiveButton(R.string.main_crash_share) { _, _ -> shareLog() }
+                .setNegativeButton(R.string.main_crash_keep) { _, _ -> }
+                .setNeutralButton(R.string.main_dismiss) { _, _ -> CrashGuard.clearCrash(this) }
                 .show()
         } catch (e: Exception) {
             log("crash recovery UI failed: $e")
@@ -383,16 +380,8 @@ class MainActivity : AppCompatActivity() {
                         log("screen-capture armed (FGS up after ${tries * 100}ms) — pick Entire screen or a single app (Android 14+)")
                         androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
-                            .setMessage(
-                                "Entire screen — best for riding. " +
-                                    "Uses Setup ▸ Screen fit and Setup ▸ Mirror orientation " +
-                                    "(Match dash rotates the phone so the TFT fills).\n\n" +
-                                    "Single app — that app must stay on screen; Android sends no frames " +
-                                    "in the background. Prefer GPX / Tracks or Android Auto for pocket use.\n\n" +
-                                    "Bike touch does not drive mirrored apps. Continue connects and " +
-                                    "sends OpenCfMoto to the background.",
-                            )
-                            .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
+                            .setMessage(R.string.main_mirror_ready_body)
+                            .setPositiveButton(R.string.ob_continue) { _, _ -> startMirrorLink() }
                             .setCancelable(false)
                             .show()
                     } catch (e: Exception) {
@@ -616,11 +605,7 @@ class MainActivity : AppCompatActivity() {
                     (getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)
                         ?.vibrate(40)
                 } catch (_: Exception) {}
-                Toast.makeText(
-                    this,
-                    "Bike search open — type here. Results appear on the dash.",
-                    Toast.LENGTH_LONG,
-                ).show()
+                Toast.makeText(this, R.string.main_bike_search_open, Toast.LENGTH_LONG).show()
             }
         }
         // Live suggestions on the dash while typing on the phone.
@@ -886,9 +871,40 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Update the big status header + Connect button label from a [ConnectionState] transition. */
+    /**
+     * Status details are published in English (they also go to the log and to telemetry, and the
+     * rival / VPN prompts match on them); show the known ones in the phone's language.
+     */
+    private fun localizedDetail(detail: String): String {
+        val res = when (detail.replace('‑', '-')) {
+            "will resume when the bike is back" -> R.string.conn_d_resume_when_back
+            "tap to resume" -> R.string.conn_d_tap_to_resume
+            "Map switch failed — Stop, then Map" -> R.string.conn_d_map_switch_failed
+            "prober start failed", "prober restart failed" -> R.string.conn_d_link_failed
+            "reconnecting" -> R.string.conn_d_reconnecting
+            "waiting for bike Wi-Fi" -> R.string.conn_d_waiting_wifi
+            "VPN kill-switch blocking bike Wi-Fi" -> R.string.conn_d_vpn
+            "close the official CFMoto app, then reconnect" -> R.string.conn_d_rival
+            "lost bike link" -> R.string.conn_d_lost_link
+            "hotspot scan failed" -> R.string.conn_d_hotspot_failed
+            "Wi-Fi Direct failed" -> R.string.conn_d_p2p_failed
+            "phone Wi-Fi is off" -> R.string.conn_d_wifi_off
+            "Yunmo link dropped" -> R.string.conn_d_yunmo_dropped
+            else -> {
+                val attempt = detail.removePrefix("attempt ").toIntOrNull()
+                return if (detail.startsWith("attempt ") && attempt != null) {
+                    getString(R.string.conn_d_attempt, attempt)
+                } else {
+                    detail
+                }
+            }
+        }
+        return getString(res)
+    }
+
     private fun renderStatus(phase: Phase, detail: String) {
         statusView.text = getString(phase.labelRes)
-        bikeView.text = if (detail.isNotBlank()) detail else bikeLabelText()
+        bikeView.text = if (detail.isNotBlank()) localizedDetail(detail) else bikeLabelText()
         if (phase == Phase.ERROR && detail.isNotBlank() && !isHusConnectNoise(detail)) {
             try {
                 AnonymousTelemetry.reportError(this, detail)
@@ -1051,26 +1067,21 @@ class MainActivity : AppCompatActivity() {
         val installed = RivalClient.isInstalled(this)
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.main_rival_title)
-            .setMessage(
-                "The official CFMoto/EasyConnect app is running and holding the bike's link ports, so " +
-                    "the dash stays blank. Close it, then reconnect.\n\n" +
-                    "\"Close & retry\" tries to stop it for you; if the dash is still blank, use " +
-                    "\"App settings\" and tap Force stop."
-            )
-            .setPositiveButton("Close & retry") { _, _ ->
+            .setMessage(R.string.main_rival_body)
+            .setPositiveButton(R.string.main_rival_close_retry) { _, _ ->
                 val killed = RivalClient.closeBestEffort(this)
                 log(if (killed) "→ asked Android to close the official CFMoto app; retrying…"
                     else "→ couldn't auto-close the official CFMoto app — open its settings to Force stop.")
                 connectBtn.postDelayed({ reconnectSavedBike() }, 1500)
             }
-            .setNeutralButton("App settings") { _, _ ->
+            .setNeutralButton(R.string.setup_app_settings) { _, _ ->
                 if (!RivalClient.openAppInfo(this)) {
                     Toast.makeText(this, R.string.main_settings_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.main_dismiss, null)
             .setCancelable(true)
-            .apply { if (!installed) setMessage("Something is holding the bike's link ports (10920-10922). Close any other CFMoto/EasyConnect app and reconnect.") }
+            .apply { if (!installed) setMessage(R.string.main_rival_other_body) }
             .show()
     }
 
@@ -1080,28 +1091,20 @@ class MainActivity : AppCompatActivity() {
      */
     private fun promptVpnKillSwitch() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("VPN is blocking the bike")
-            .setMessage(
-                "Android Auto reached the phone, but a VPN kill-switch is blocking the bike Wi‑Fi " +
-                    "(Network.bindSocket → EPERM).\n\n" +
-                    "Fix (any one):\n" +
-                    "• Turn the VPN off for this ride\n" +
-                    "• Disable Always-on VPN → \"Block connections without VPN\"\n" +
-                    "• Allow LAN / local network in the VPN app (PCAPdroid, AdGuard, etc.)\n\n" +
-                    "Then tap Connect again."
-            )
-            .setPositiveButton("VPN settings") { _, _ ->
+            .setTitle(R.string.main_vpn_title)
+            .setMessage(R.string.main_vpn_body)
+            .setPositiveButton(R.string.main_vpn_settings) { _, _ ->
                 try {
                     startActivity(Intent("android.net.vpn.SETTINGS"))
                 } catch (_: Exception) {
                     try {
                         startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                     } catch (_: Exception) {
-                        Toast.makeText(this, "Open Settings ▸ Network ▸ VPN", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, R.string.main_vpn_manual, Toast.LENGTH_LONG).show()
                     }
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.main_dismiss, null)
             .setCancelable(true)
             .show()
     }
@@ -1603,11 +1606,7 @@ class MainActivity : AppCompatActivity() {
         val ms = BikeLink.prober?.msSinceLastFrame() ?: Long.MAX_VALUE
         if (mirroring && ms < 15_000L) {
             log("→ Mirror: already mirroring (last frame ${ms}ms ago) — ignore duplicate tap")
-            Toast.makeText(
-                this,
-                "Already mirroring — wait for the dash, or tap Stop first",
-                Toast.LENGTH_SHORT,
-            ).show()
+            Toast.makeText(this, R.string.main_already_mirroring, Toast.LENGTH_SHORT).show()
             return
         }
         log("→ Mirror: cast phone screen to dash")
@@ -1663,7 +1662,7 @@ class MainActivity : AppCompatActivity() {
                 else putExtra(Intent.EXTRA_STREAM, uris[0])
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            startActivity(Intent.createChooser(send, "Share log"))
+            startActivity(Intent.createChooser(send, getString(R.string.main_share_log_chooser)))
             log("log saved: ${file.absolutePath} (${file.length()} bytes)")
         } catch (e: Exception) {
             log("share failed: $e")
@@ -1697,17 +1696,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun showUpdateDialog(release: UpdateChecker.Release) {
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Update ${release.version}")
+            .setTitle(getString(R.string.main_update_title, release.version))
             .setMessage(ReleaseNotes.toSpanned(release.notes))
-            .setPositiveButton("Download") { _, _ ->
+            .setPositiveButton(R.string.main_update_download) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
                 } catch (_: Exception) {
                     Toast.makeText(this, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Skip") { _, _ -> UpdateChecker.skip(this, release.version) }
-            .setNeutralButton("Later", null)
+            .setNegativeButton(R.string.main_update_skip) { _, _ -> UpdateChecker.skip(this, release.version) }
+            .setNeutralButton(R.string.ob_later, null)
             .show()
         // Headings/bullets/bold come from [ReleaseNotes]; make markdown links tappable too.
         dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =

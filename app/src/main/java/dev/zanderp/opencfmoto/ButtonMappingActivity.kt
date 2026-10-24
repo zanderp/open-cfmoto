@@ -169,7 +169,7 @@ class ButtonMappingActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btn_reset).isEnabled = !ButtonMap.isAllDefault(this)
         val active = ButtonClusterPreset.active(this)
         findViewById<TextView>(R.id.tv_cluster_active).text =
-            if (active != null) getString(R.string.bm_cluster_active, active.title)
+            if (active != null) getString(R.string.bm_cluster_active, getString(active.titleRes))
             else getString(R.string.bm_cluster_none)
         findViewById<MaterialButton>(R.id.btn_cluster_clear).isEnabled = active != null
         findViewById<TextView>(R.id.tv_bt_status).text = bluetoothLine()
@@ -341,14 +341,14 @@ class ButtonMappingActivity : AppCompatActivity() {
 
     private fun pickClusterPreset() {
         val presets = ButtonClusterPreset.entries
-        val labels = presets.map { it.title }.toTypedArray()
+        val labels = presets.map { getString(it.titleRes) }.toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.bm_cluster_title)
             .setItems(labels) { _, which ->
                 val preset = presets[which]
                 MaterialAlertDialogBuilder(this)
-                    .setTitle(preset.title)
-                    .setMessage(preset.summary + "\n\nReplace the current mapping for this bike? Saved places are kept.")
+                    .setTitle(preset.titleRes)
+                    .setMessage(getString(R.string.bm_cluster_confirm, getString(preset.summaryRes)))
                     .setPositiveButton(R.string.bm_apply) { _, _ ->
                         preset.apply(this)
                         LogBus.log("→ button mapping preset: ${preset.title}")
@@ -357,7 +357,7 @@ class ButtonMappingActivity : AppCompatActivity() {
                         // (800MT etc. keep touch + bars together — never force Disable touchscreen).
                         Toast.makeText(
                             this,
-                            getString(R.string.bm_applied, preset.title),
+                            getString(R.string.bm_applied, getString(preset.titleRes)),
                             Toast.LENGTH_SHORT,
                         ).show()
                     }

@@ -215,7 +215,7 @@ class HudViewActivity : AppCompatActivity() {
         } catch (e: Exception) {
             gpxPreview = false
             LogBus.log("[HUD] inflate map chrome failed: $e")
-            Toast.makeText(this, "Map UI failed to open", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
         gpxHost.addView(
@@ -239,7 +239,7 @@ class HudViewActivity : AppCompatActivity() {
             gpxPreview = false
             try { ui.release() } catch (_: Exception) {}
             gpxHost.removeAllViews()
-            Toast.makeText(this, "Could not load map — try again from Map hub", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
         gpxUi = ui
