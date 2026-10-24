@@ -24,7 +24,6 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -414,7 +413,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.applyToHolder(this)
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -482,7 +481,10 @@ class MainActivity : AppCompatActivity() {
         }
         maybeShowCrashRecovery()
         // Soft dep check after auto-connect has had time to start — never race Connect.
-        logView.postDelayed({ DependencyPrompt.showOnLaunchIfNeeded(this) }, 2500)
+        // Not on first launch: the guided setup covers it.
+        logView.postDelayed({
+            if (SetupActivity.hasSeen(this)) DependencyPrompt.showOnLaunchIfNeeded(this)
+        }, 2500)
         // Opening the home screen must not resume a killed NAV_TO (looks like "Arrived at X").
         val startingGpx = intent?.getBooleanExtra(EXTRA_START_GPX, false) == true
         val projecting = ConnectionState.phase == Phase.STREAMING ||
@@ -510,7 +512,9 @@ class MainActivity : AppCompatActivity() {
 
         // Android 13+: request notification permission up front so the mediaProjection
         // foreground-service notification can be posted (some setups gate the FGS on it).
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+        // On first launch the guided setup asks for it with everything else.
+        if (SetupActivity.hasSeen(this) &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -666,10 +670,11 @@ class MainActivity : AppCompatActivity() {
 
         // First launch: walk the user through the one-time prerequisites.
         try {
-            if (!SetupActivity.hasSeen(this)) SetupActivity.start(this)
+            if (!SetupActivity.hasSeen(this)) OnboardingActivity.start(this)
             else maybeAutoConnect()
             maybeResumeFromParked(intent)
             maybeStartFromBtTrigger(intent)
+            maybeStartScanFromOnboarding(intent)
         } catch (e: Exception) {
             log("startup failed (UI still up): $e")
             CrashGuard.persistSession(this)
@@ -686,10 +691,18 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         maybeResumeFromParked(intent)
         maybeStartFromBtTrigger(intent)
+        maybeStartScanFromOnboarding(intent)
         if (intent.getBooleanExtra(EXTRA_START_GPX, false)) {
             intent.removeExtra(EXTRA_START_GPX)
             beginGpxProjection()
         }
+    }
+
+    /** The guided setup ended with "Scan the QR code": open the scanner straight away. */
+    private fun maybeStartScanFromOnboarding(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_START_SCAN, false) != true) return
+        intent.removeExtra(EXTRA_START_SCAN)
+        startAaScan()
     }
 
     override fun onResume() {
@@ -1831,6 +1844,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_START_GPX = "start_gpx"
+        /** Set by [OnboardingActivity] when the rider chose to scan the dash QR right away. */
+        const val EXTRA_START_SCAN = "start_scan"
         const val EXTRA_BT_TRIGGER = "bt_trigger"
         /** When set with [EXTRA_START_GPX], join the bike even if not already live. */
         const val EXTRA_GPX_TO_BIKE = "gpx_to_bike"

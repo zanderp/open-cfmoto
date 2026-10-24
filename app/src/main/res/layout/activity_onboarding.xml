@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Guided first run: four pages in one frame (OnboardingActivity.show() switches them), a step
+     indicator on top and one big ink action at the bottom. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/onboarding_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    tools:context=".OnboardingActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageButton
+            android:id="@+id/ob_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/ob_step"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            tools:text="Étape 1 sur 4" />
+
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/ob_progress"
+        style="@style/Widget.OpenCfMoto.Progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:max="100" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- ========================= 1. Welcome ========================= -->
+        <ScrollView
+            android:id="@+id/ob_page_welcome"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="16dp">
+
+                <ImageView
+                    android:layout_width="260dp"
+                    android:layout_height="216dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ill_dash_phone" />
+
+                <TextView
+                    style="@style/PageTitle"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/ob_welcome_title" />
+
+                <TextView
+                    style="@style/PageBody"
+                    android:text="@string/ob_welcome_body" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/ob_point_nav"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:drawableStart="@drawable/ic_check"
+                            android:drawableTint="@color/accent" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/ob_point_buttons"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:drawableStart="@drawable/ic_check"
+                            android:drawableTint="@color/accent" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:drawablePadding="12dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/ob_point_trips"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:drawableStart="@drawable/ic_check"
+                            android:drawableTint="@color/accent" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ========================= 2. Permissions ========================= -->
+        <ScrollView
+            android:id="@+id/ob_page_perms"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    style="@style/PageTitle"
+                    android:text="@string/ob_perms_title" />
+
+                <TextView
+                    style="@style/PageBody"
+                    android:text="@string/ob_perms_body" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/perm_row_location"
+                            style="@style/PermRow">
+
+                            <ImageView
+                                style="@style/PermIcon"
+                                android:src="@drawable/ic_place" />
+
+                            <LinearLayout style="@style/PermText">
+
+                                <TextView
+                                    style="@style/PermTitle"
+                                    android:text="@string/ob_perm_location" />
+
+                                <TextView
+                                    style="@style/PermDesc"
+                                    android:text="@string/ob_perm_location_desc" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/perm_state_location"
+                                style="@style/PermState" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/perm_row_notifications"
+                            style="@style/PermRow">
+
+                            <ImageView
+                                style="@style/PermIcon"
+                                android:src="@drawable/ic_bell" />
+
+                            <LinearLayout style="@style/PermText">
+
+                                <TextView
+                                    style="@style/PermTitle"
+                                    android:text="@string/ob_perm_notifications" />
+
+                                <TextView
+                                    style="@style/PermDesc"
+                                    android:text="@string/ob_perm_notifications_desc" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/perm_state_notifications"
+                                style="@style/PermState" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/perm_divider_notifications"
+                            style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/perm_row_camera"
+                            style="@style/PermRow">
+
+                            <ImageView
+                                style="@style/PermIcon"
+                                android:src="@drawable/ic_camera" />
+
+                            <LinearLayout style="@style/PermText">
+
+                                <TextView
+                                    style="@style/PermTitle"
+                                    android:text="@string/ob_perm_camera" />
+
+                                <TextView
+                                    style="@style/PermDesc"
+                                    android:text="@string/ob_perm_camera_desc" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/perm_state_camera"
+                                style="@style/PermState" />
+                        </LinearLayout>
+
+                        <View
+                            android:id="@+id/perm_divider_nearby"
+                            style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/perm_row_nearby"
+                            style="@style/PermRow">
+
+                            <ImageView
+                                style="@style/PermIcon"
+                                android:src="@drawable/ic_bluetooth" />
+
+                            <LinearLayout style="@style/PermText">
+
+                                <TextView
+                                    style="@style/PermTitle"
+                                    android:text="@string/ob_perm_nearby" />
+
+                                <TextView
+                                    style="@style/PermDesc"
+                                    android:text="@string/ob_perm_nearby_desc" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/perm_state_nearby"
+                                style="@style/PermState" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/perm_row_mic"
+                            style="@style/PermRow">
+
+                            <ImageView
+                                style="@style/PermIcon"
+                                android:src="@drawable/ic_mic" />
+
+                            <LinearLayout style="@style/PermText">
+
+                                <TextView
+                                    style="@style/PermTitle"
+                                    android:text="@string/ob_perm_mic" />
+
+                                <TextView
+                                    style="@style/PermDesc"
+                                    android:text="@string/ob_perm_mic_desc" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/perm_state_mic"
+                                style="@style/PermState" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Special access, granted from a system screen rather than a prompt. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/perm_row_overlay"
+                        style="@style/PermRow">
+
+                        <ImageView
+                            style="@style/PermIcon"
+                            android:src="@drawable/ic_layers" />
+
+                        <LinearLayout style="@style/PermText">
+
+                            <TextView
+                                style="@style/PermTitle"
+                                android:text="@string/ob_perm_overlay" />
+
+                            <TextView
+                                style="@style/PermDesc"
+                                android:text="@string/ob_perm_overlay_desc" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/perm_state_overlay"
+                            style="@style/PermState" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/ob_perm_denied"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/ob_perms_denied"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ob_open_settings"
+                    style="@style/Widget.OpenCfMoto.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ob_open_settings"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ========================= 3. Android Auto ========================= -->
+        <ScrollView
+            android:id="@+id/ob_page_aa"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="24dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    style="@style/PageTitle"
+                    android:text="@string/ob_aa_title" />
+
+                <TextView
+                    style="@style/PageBody"
+                    android:text="@string/ob_aa_body" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/ob_aa_missing"
+                    style="@style/Card.OpenCfMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ob_aa_missing"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ob_aa_install"
+                            style="@style/Widget.OpenCfMoto.Button.Connect"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/ob_aa_install" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/ob_aa_steps"
+                    style="@style/Card.OpenCfMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/StepNumber"
+                                android:text="1" />
+
+                            <TextView
+                                style="@style/StepText"
+                                android:text="@string/ob_aa_step1" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/StepNumber"
+                                android:text="2" />
+
+                            <TextView
+                                style="@style/StepText"
+                                android:text="@string/ob_aa_step2" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/StepNumber"
+                                android:text="3" />
+
+                            <TextView
+                                style="@style/StepText"
+                                android:text="@string/ob_aa_step3" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ob_aa_open"
+                            style="@style/Widget.OpenCfMoto.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="@string/ob_aa_open" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/ob_aa_note"
+                        android:textColor="@color/accent_dark"
+                        android:textSize="14sp" />
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ========================= 4. Bike ========================= -->
+        <ScrollView
+            android:id="@+id/ob_page_bike"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="40dp"
+                android:paddingBottom="16dp">
+
+                <FrameLayout
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:background="@drawable/bg_avatar_circle">
+
+                    <ImageView
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_qr"
+                        android:tint="@color/text_primary" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/PageTitle"
+                    android:layout_marginTop="28dp"
+                    android:gravity="center_horizontal"
+                    android:text="@string/ob_bike_title" />
+
+                <TextView
+                    style="@style/PageBody"
+                    android:gravity="center_horizontal"
+                    android:text="@string/ob_bike_body" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ob_primary"
+            style="@style/Widget.OpenCfMoto.Button.Connect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ob_start" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ob_secondary"
+            style="@style/Widget.OpenCfMoto.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/ob_later"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

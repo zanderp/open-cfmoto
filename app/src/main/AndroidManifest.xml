@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Android 12+ only shows the precise-location prompt when coarse is requested alongside. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Wi‑Fi Direct (P2P) join for dashes that are Group Owners (e.g. CL‑C450). -->
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
@@ -85,6 +87,9 @@
             android:name=".QrScanActivity"
             android:exported="false"
             android:theme="@style/Theme.OpenCfMoto.Dash" />
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false" />
         <activity
             android:name=".SetupActivity"
             android:exported="false" />

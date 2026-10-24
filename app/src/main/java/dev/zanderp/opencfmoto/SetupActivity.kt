@@ -660,22 +660,7 @@ class SetupActivity : AppCompatActivity() {
         resumeBtn.isEnabled = !resumeOk
     }
 
-    /** Deep-link to the "Display over other apps" screen for this app (overlay = seamless auto-resume). */
-    private fun requestOverlayPermission() {
-        if (SetupHelper.canAutoResume(this)) return
-        try {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.fromParts("package", packageName, null)))
-            Toast.makeText(this, getString(R.string.setup_overlay_for_seamless_resume),
-                Toast.LENGTH_LONG).show()
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_overlay_permission_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    private fun requestOverlayPermission() = SetupHelper.requestOverlayPermission(this)
 
     private fun tick(ok: Boolean): String = if (ok) "\u2713" else "\u2022"
 
@@ -699,48 +684,11 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
-    private fun openAppSettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", packageName, null)))
-        } catch (_: Exception) {
-            Toast.makeText(this, getString(R.string.main_settings_failed), Toast.LENGTH_SHORT).show()
-        }
-    }
+    private fun openAppSettings() = SetupHelper.openAppSettings(this)
 
-    private fun openAndroidAuto() {
-        if (SetupHelper.isAndroidAutoInstalled(this)) {
-            openAndroidAutoSettings()
-            return
-        }
-        val market = Intent(Intent.ACTION_VIEW,
-            Uri.parse("market://details?id=${SetupHelper.GEARHEAD_PACKAGE}"))
-        try {
-            startActivity(market)
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=${SetupHelper.GEARHEAD_PACKAGE}")))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_play_store_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    private fun openAndroidAuto() = SetupHelper.openAndroidAuto(this)
 
-    private fun openAndroidAutoSettings() {
-        try {
-            startActivity(Intent("android.settings.ANDROID_AUTO_SETTINGS")
-                .setPackage(SetupHelper.GEARHEAD_PACKAGE))
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_MAIN).setClassName(
-                    SetupHelper.GEARHEAD_PACKAGE,
-                    "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity"))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_android_auto_settings_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    private fun openAndroidAutoSettings() = SetupHelper.openAndroidAutoSettings(this)
 
     companion object {
         private const val REQ_PERMS = 42

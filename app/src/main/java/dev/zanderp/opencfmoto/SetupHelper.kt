@@ -1,10 +1,14 @@
 package dev.zanderp.opencfmoto
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 
 /**
@@ -59,6 +63,107 @@ object SetupHelper {
     }
 
     fun permissionsGranted(ctx: Context): Boolean = missingPermissions(ctx).isEmpty()
+
+    /** Bluetooth (handlebar buttons, BLE wake, clock) and nearby Wi‑Fi (Wi‑Fi Direct dashes). */
+    fun nearbyPermissions(): List<String> = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Manifest.permission.BLUETOOTH_CONNECT)
+            add(Manifest.permission.BLUETOOTH_SCAN)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            add(Manifest.permission.NEARBY_WIFI_DEVICES)
+        }
+    }
+
+    /**
+     * Everything the guided first run asks for in one prompt, so riders aren't interrupted later.
+     * Coarse location rides along with fine: Android 12+ ignores a fine-only request.
+     */
+    fun onboardingPermissions(): List<String> = buildList {
+        add(Manifest.permission.ACCESS_FINE_LOCATION)
+        add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        addAll(requiredPermissions())
+        addAll(nearbyPermissions())
+        add(Manifest.permission.RECORD_AUDIO)
+    }.distinct()
+
+    fun isGranted(ctx: Context, permission: String): Boolean =
+        ContextCompat.checkSelfPermission(ctx, permission) == PackageManager.PERMISSION_GRANTED
+
+    /** Android Auto settings if installed, else its Play Store page. */
+    fun openAndroidAuto(activity: Activity) {
+        if (isAndroidAutoInstalled(activity)) {
+            openAndroidAutoSettings(activity)
+            return
+        }
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$GEARHEAD_PACKAGE"))
+        try {
+            activity.startActivity(market)
+        } catch (_: Exception) {
+            try {
+                activity.startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=$GEARHEAD_PACKAGE"),
+                    ),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(activity, R.string.setup_play_store_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun openAndroidAutoSettings(activity: Activity) {
+        try {
+            activity.startActivity(
+                Intent("android.settings.ANDROID_AUTO_SETTINGS").setPackage(GEARHEAD_PACKAGE),
+            )
+        } catch (_: Exception) {
+            try {
+                activity.startActivity(
+                    Intent(Intent.ACTION_MAIN).setClassName(
+                        GEARHEAD_PACKAGE,
+                        "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity",
+                    ),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(activity, R.string.setup_android_auto_settings_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun openAppSettings(activity: Activity) {
+        try {
+            activity.startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", activity.packageName, null),
+                ),
+            )
+        } catch (_: Exception) {
+            Toast.makeText(activity, R.string.main_settings_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Deep-link to "Display over other apps" for this app (overlay = seamless auto-resume). */
+    fun requestOverlayPermission(activity: Activity) {
+        if (canAutoResume(activity)) return
+        try {
+            activity.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.fromParts("package", activity.packageName, null),
+                ),
+            )
+            Toast.makeText(activity, R.string.setup_overlay_for_seamless_resume, Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            try {
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+            } catch (_: Exception) {
+                Toast.makeText(activity, R.string.setup_overlay_permission_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     /**
      * "Display over other apps" (overlay) is granted. Not required for normal use, but it exempts the
