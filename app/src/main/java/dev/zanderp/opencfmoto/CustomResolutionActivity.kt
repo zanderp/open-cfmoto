@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -20,7 +19,8 @@ import com.google.android.material.button.MaterialButton
 /**
  * Match-panel-aspect page: Android Auto reflows to the dash panel's aspect via AAP margins, then the
  * compositor crops to the usable area. Default is Auto (learned panel size / profile); Manual lets
- * the rider type a size; Off restores letterbox/crop. Applies on the next connect.
+ * the rider type a size; Off restores letterbox/crop. Saved as the rider goes (choice on tap, size
+ * fields on leaving the page); applies on the next connect.
  */
 class CustomResolutionActivity : AppCompatActivity() {
 
@@ -28,6 +28,7 @@ class CustomResolutionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_custom_resolution)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.custom_res_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -42,18 +43,20 @@ class CustomResolutionActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.match_auto).setOnClickListener {
             mode = MatchAspectMode.AUTO
+            save()
             refresh()
         }
         findViewById<MaterialButton>(R.id.match_off).setOnClickListener {
             mode = MatchAspectMode.OFF
+            save()
             refresh()
         }
         findViewById<MaterialButton>(R.id.match_manual).setOnClickListener {
             mode = MatchAspectMode.MANUAL
+            save()
             refresh()
         }
-        findViewById<MaterialButton>(R.id.btn_custom_res_save).setOnClickListener { save() }
-        findViewById<MaterialButton>(R.id.btn_custom_res_done).setOnClickListener { save(); finish() }
+        findViewById<View>(R.id.custom_res_back).setOnClickListener { finish() }
 
         listOf(R.id.match_w, R.id.match_h).forEach { id ->
             findViewById<EditText>(id).addTextChangedListener(SimpleWatcher { refreshMatchNote() })
@@ -61,18 +64,21 @@ class CustomResolutionActivity : AppCompatActivity() {
         refresh()
     }
 
+    override fun onPause() {
+        super.onPause()
+        save()
+    }
+
     private fun readInt(id: Int, def: Int): Int =
         findViewById<EditText>(id).text.toString().trim().toIntOrNull() ?: def
 
     private fun save() {
         val (mw0, mh0) = VideoPrefs.aspectTarget(this)
-        VideoPrefs.setMatchAspect(
-            this,
-            mode,
-            readInt(R.id.match_w, mw0),
-            readInt(R.id.match_h, mh0),
-        )
-        Toast.makeText(this, "Saved (applies next connect)", Toast.LENGTH_SHORT).show()
+        val w = readInt(R.id.match_w, mw0)
+        val h = readInt(R.id.match_h, mh0)
+        // Leaving the page untouched writes nothing, so the size keeps following the detected panel.
+        if (mode == VideoPrefs.matchAspectMode(this) && w == mw0 && h == mh0) return
+        VideoPrefs.setMatchAspect(this, mode, w, h)
     }
 
     private fun refresh() {
@@ -138,11 +144,14 @@ class CustomResolutionActivity : AppCompatActivity() {
         val onText = ContextCompat.getColor(this, R.color.on_ink)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)
+        val selectedLabel = getString(R.string.settings_selected)
         for ((id, value) in pairs) {
             val btn = findViewById<MaterialButton>(id)
             val on = value == selected
             btn.backgroundTintList = ColorStateList.valueOf(if (on) onColor else offColor)
             btn.setTextColor(if (on) onText else offText)
+            btn.isSelected = on
+            ViewCompat.setStateDescription(btn, if (on) selectedLabel else null)
         }
     }
 

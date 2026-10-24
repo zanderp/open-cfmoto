@@ -6,6 +6,7 @@ package dev.zanderp.opencfmoto
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +31,8 @@ class ScreenMarginsActivity : AppCompatActivity() {
 
         AppSettings.applyToHolder(this)
         ScreenMargins.load(this)
+        val (panelW, panelH) = VideoPrefs.detectedPanelSize(this) ?: (800 to 480)
+        findViewById<MarginsPreviewView>(R.id.margins_preview).setPanel(panelW, panelH)
 
         bind(R.id.seek_margin_top, R.id.tv_margin_top) { ScreenMargins.top }
         bind(R.id.seek_margin_bottom, R.id.tv_margin_bottom) { ScreenMargins.bottom }
@@ -42,7 +45,7 @@ class ScreenMarginsActivity : AppCompatActivity() {
             syncFromPrefs()
             refreshSummary()
         }
-        findViewById<MaterialButton>(R.id.btn_margins_done).setOnClickListener { finish() }
+        findViewById<View>(R.id.margins_back).setOnClickListener { finish() }
     }
 
     private fun bind(seekId: Int, valueId: Int, current: () -> Int) {
@@ -50,10 +53,10 @@ class ScreenMarginsActivity : AppCompatActivity() {
         val value = findViewById<TextView>(valueId)
         seek.max = ScreenMargins.MAX
         seek.progress = current()
-        value.text = current().toString()
+        value.text = px(current())
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                value.text = progress.toString()
+                value.text = px(progress)
                 if (!fromUser || syncing) return
                 persist()
             }
@@ -78,7 +81,7 @@ class ScreenMarginsActivity : AppCompatActivity() {
         try {
             fun apply(seekId: Int, valueId: Int, v: Int) {
                 findViewById<SeekBar>(seekId).progress = v
-                findViewById<TextView>(valueId).text = v.toString()
+                findViewById<TextView>(valueId).text = px(v)
             }
             apply(R.id.seek_margin_top, R.id.tv_margin_top, ScreenMargins.top)
             apply(R.id.seek_margin_bottom, R.id.tv_margin_bottom, ScreenMargins.bottom)
@@ -89,7 +92,15 @@ class ScreenMarginsActivity : AppCompatActivity() {
         }
     }
 
+    private fun px(value: Int) = getString(R.string.margins_px, value)
+
     private fun refreshSummary() {
+        findViewById<MarginsPreviewView>(R.id.margins_preview).setMargins(
+            ScreenMargins.top,
+            ScreenMargins.bottom,
+            ScreenMargins.left,
+            ScreenMargins.right,
+        )
         findViewById<TextView>(R.id.tv_margins_summary).text = when {
             !ScreenMargins.any -> getString(R.string.margins_summary_none)
             !ScreenMargins.customised -> getString(

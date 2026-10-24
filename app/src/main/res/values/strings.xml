@@ -901,4 +901,9 @@
     <string name="presence_works">works</string>
     <string name="presence_absent">absent</string>
     <string name="presence_line">▲/▼ %1$s · ◀/▶ %2$s</string>
+    <string name="margins_px">%1$d px</string>
+    <string name="res_panel_size_title">Dash screen size</string>
+    <string name="res_applies_next_connect">Saved automatically. Applies on the next connection.</string>
+    <string name="about_version_fmt">Version %1$s · build %2$d</string>
+    <string name="about_link_failed">Couldn\'t open the link</string>
 </resources>
