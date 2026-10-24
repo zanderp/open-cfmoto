@@ -292,8 +292,9 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <!-- Onboarding permission row: icon disc, title + reason, granted state; whole row tappable. -->
-    <style name="PermRow">
+    <!-- Icon row (onboarding permissions, Settings hub): icon disc, title + one line, trailing state
+         or chevron; the whole row is tappable. -->
+    <style name="IconRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">72dp</item>
@@ -306,7 +307,7 @@
         <item name="android:paddingVertical">12dp</item>
     </style>
 
-    <style name="PermIcon">
+    <style name="IconRowIcon">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:background">@drawable/bg_icon_circle</item>
@@ -315,7 +316,7 @@
         <item name="android:tint">@color/text_primary</item>
     </style>
 
-    <style name="PermText">
+    <style name="IconRowText">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -323,7 +324,7 @@
         <item name="android:orientation">vertical</item>
     </style>
 
-    <style name="PermTitle">
+    <style name="IconRowTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -331,7 +332,7 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="PermDesc">
+    <style name="IconRowDesc">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
@@ -366,6 +367,120 @@
         <item name="android:lineSpacingExtra">2dp</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="IconRowChevron">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="android:tint">@color/outline_strong</item>
+    </style>
+
+    <!-- Settings sub-pages: one block per setting inside a white card, hairlines between. -->
+    <style name="SettingBlock">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:paddingVertical">16dp</item>
+    </style>
+
+    <style name="SettingTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="SettingDesc">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Longer explanation under a control. -->
+    <style name="SettingHelp">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Yes/no setting: text on the left, switch on the right; tapping the row toggles it. -->
+    <style name="SwitchRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:paddingVertical">14dp</item>
+    </style>
+
+    <style name="SwitchRowText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- A row of choices; the negative margins line the outer buttons up with the text. -->
+    <style name="ChoiceRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">-3dp</item>
+        <item name="android:layout_marginEnd">-3dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- One option of a choice group (selection painted in code). Narrow side padding so
+         French labels like "Équilibré" fit on one line instead of breaking mid-word. -->
+    <style name="Widget.OpenCfMoto.Choice" parent="Widget.OpenCfMoto.Segment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">3dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
+    <style name="ChoiceGroupLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Scanner zoom step (1× 2× 3×) inside the translucent pill; selection painted in code. -->
+    <style name="Widget.OpenCfMoto.ZoomChip" parent="Widget.Material3.Button">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">@color/white</item>
     </style>
 
     <!-- Thin cyan progress bar (onboarding steps). -->

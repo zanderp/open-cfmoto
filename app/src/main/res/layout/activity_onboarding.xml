@@ -172,20 +172,20 @@
 
                         <LinearLayout
                             android:id="@+id/perm_row_location"
-                            style="@style/PermRow">
+                            style="@style/IconRow">
 
                             <ImageView
-                                style="@style/PermIcon"
+                                style="@style/IconRowIcon"
                                 android:src="@drawable/ic_place" />
 
-                            <LinearLayout style="@style/PermText">
+                            <LinearLayout style="@style/IconRowText">
 
                                 <TextView
-                                    style="@style/PermTitle"
+                                    style="@style/IconRowTitle"
                                     android:text="@string/ob_perm_location" />
 
                                 <TextView
-                                    style="@style/PermDesc"
+                                    style="@style/IconRowDesc"
                                     android:text="@string/ob_perm_location_desc" />
                             </LinearLayout>
 
@@ -198,20 +198,20 @@
 
                         <LinearLayout
                             android:id="@+id/perm_row_notifications"
-                            style="@style/PermRow">
+                            style="@style/IconRow">
 
                             <ImageView
-                                style="@style/PermIcon"
+                                style="@style/IconRowIcon"
                                 android:src="@drawable/ic_bell" />
 
-                            <LinearLayout style="@style/PermText">
+                            <LinearLayout style="@style/IconRowText">
 
                                 <TextView
-                                    style="@style/PermTitle"
+                                    style="@style/IconRowTitle"
                                     android:text="@string/ob_perm_notifications" />
 
                                 <TextView
-                                    style="@style/PermDesc"
+                                    style="@style/IconRowDesc"
                                     android:text="@string/ob_perm_notifications_desc" />
                             </LinearLayout>
 
@@ -226,20 +226,20 @@
 
                         <LinearLayout
                             android:id="@+id/perm_row_camera"
-                            style="@style/PermRow">
+                            style="@style/IconRow">
 
                             <ImageView
-                                style="@style/PermIcon"
+                                style="@style/IconRowIcon"
                                 android:src="@drawable/ic_camera" />
 
-                            <LinearLayout style="@style/PermText">
+                            <LinearLayout style="@style/IconRowText">
 
                                 <TextView
-                                    style="@style/PermTitle"
+                                    style="@style/IconRowTitle"
                                     android:text="@string/ob_perm_camera" />
 
                                 <TextView
-                                    style="@style/PermDesc"
+                                    style="@style/IconRowDesc"
                                     android:text="@string/ob_perm_camera_desc" />
                             </LinearLayout>
 
@@ -254,20 +254,20 @@
 
                         <LinearLayout
                             android:id="@+id/perm_row_nearby"
-                            style="@style/PermRow">
+                            style="@style/IconRow">
 
                             <ImageView
-                                style="@style/PermIcon"
+                                style="@style/IconRowIcon"
                                 android:src="@drawable/ic_bluetooth" />
 
-                            <LinearLayout style="@style/PermText">
+                            <LinearLayout style="@style/IconRowText">
 
                                 <TextView
-                                    style="@style/PermTitle"
+                                    style="@style/IconRowTitle"
                                     android:text="@string/ob_perm_nearby" />
 
                                 <TextView
-                                    style="@style/PermDesc"
+                                    style="@style/IconRowDesc"
                                     android:text="@string/ob_perm_nearby_desc" />
                             </LinearLayout>
 
@@ -280,20 +280,20 @@
 
                         <LinearLayout
                             android:id="@+id/perm_row_mic"
-                            style="@style/PermRow">
+                            style="@style/IconRow">
 
                             <ImageView
-                                style="@style/PermIcon"
+                                style="@style/IconRowIcon"
                                 android:src="@drawable/ic_mic" />
 
-                            <LinearLayout style="@style/PermText">
+                            <LinearLayout style="@style/IconRowText">
 
                                 <TextView
-                                    style="@style/PermTitle"
+                                    style="@style/IconRowTitle"
                                     android:text="@string/ob_perm_mic" />
 
                                 <TextView
-                                    style="@style/PermDesc"
+                                    style="@style/IconRowDesc"
                                     android:text="@string/ob_perm_mic_desc" />
                             </LinearLayout>
 
@@ -313,20 +313,20 @@
 
                     <LinearLayout
                         android:id="@+id/perm_row_overlay"
-                        style="@style/PermRow">
+                        style="@style/IconRow">
 
                         <ImageView
-                            style="@style/PermIcon"
+                            style="@style/IconRowIcon"
                             android:src="@drawable/ic_layers" />
 
-                        <LinearLayout style="@style/PermText">
+                        <LinearLayout style="@style/IconRowText">
 
                             <TextView
-                                style="@style/PermTitle"
+                                style="@style/IconRowTitle"
                                 android:text="@string/ob_perm_overlay" />
 
                             <TextView
-                                style="@style/PermDesc"
+                                style="@style/IconRowDesc"
                                 android:text="@string/ob_perm_overlay_desc" />
                         </LinearLayout>
 

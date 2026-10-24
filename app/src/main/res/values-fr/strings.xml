@@ -64,8 +64,8 @@
     <string name="controls_low">Faible</string>
     <string name="controls_prev">⟲ Précédent</string>
     <string name="controls_next">Suivant ⟳</string>
-    <string name="controls_back">Dos</string>
-    <string name="controls_home">Maison</string>
+    <string name="controls_back">Retour</string>
+    <string name="controls_home">Accueil</string>
     <string name="controls_voice">Voix</string>
     <string name="controls_handlebar_buttons">Boutons du guidon</string>
     <string name="controls_your_dash_is_a_touchscreen_just_tap_the_screen_t">Votre tableau de bord est un écran tactile : appuyez simplement sur l\'écran pour naviguer. La commande par bouton du guidon est destinée aux tableaux de bord non tactiles (par exemple 450SR) ; sur cette moto, il ne peut pas déplacer le menu et met uniquement votre musique en pause.</string>
@@ -83,7 +83,7 @@
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Chaque moto conserve son propre nom, photo, ajustement de l\'écran, résolution, mode d\'alimentation et mappage des boutons. Appuyez sur une moto pour l\'activer ou la modifier.</string>
     <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Pas encore de motos.\nScannez le QR de votre tableau de bord ou saisissez le nom Wi‑Fi + le mot de passe (TRK).</string>
     <string name="garage_scan_new_bike">Scanner une nouvelle moto</string>
-    <string name="garage_enter_wi_fi_manually">Accédez au Wi‑Fi manuellement</string>
+    <string name="garage_enter_wi_fi_manually">Saisir le Wi‑Fi manuellement</string>
     <string name="gpx_map">Carte</string>
     <string name="gpx_free_ride_gpx_search_poi_on_the_dash_search_stay">Free ride, GPX, recherche et POI sur le tableau de bord. La recherche reste dans cette application (pas dans Google Maps).</string>
     <string name="gpx_ride">Monter</string>
@@ -154,7 +154,7 @@
     <string name="hud_start_android_auto_and_connect_to_your_bike_to_s">Démarrez Android Auto et connectez-vous à votre moto pour voir le tableau de bord ici.\n\nOu appuyez sur Carte pour un aperçu du téléphone sans la moto.</string>
     <string name="hud_str">✕</string>
     <string name="hud_dash_view">Vue du tableau de bord</string>
-    <string name="hud_hub">Moyeu</string>
+    <string name="hud_hub">Carte</string>
     <string name="hud_str_2">🌗</string>
     <string name="hud_str_3">⛶</string>
     <string name="hud_str_4">⟲</string>
@@ -474,4 +474,57 @@
     <string name="ob_bike_body">Mets le contact : l\'écran MotoPlay affiche un QR code. Scanne-le pour associer ta moto.</string>
     <string name="ob_scan">Scanner le QR code</string>
     <string name="ob_later">Plus tard</string>
+
+    <!-- Paramètres (SetupActivity) -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_guided_setup">Configuration guidée</string>
+    <string name="settings_guided_ready">Tout est prêt</string>
+    <plurals name="settings_guided_todo">
+        <item quantity="one">%d élément à régler</item>
+        <item quantity="many">%d éléments à régler</item>
+        <item quantity="other">%d éléments à régler</item>
+    </plurals>
+    <string name="settings_cat_connection">Connexion</string>
+    <string name="settings_cat_display">Affichage sur la moto</string>
+    <string name="settings_cat_bike">Ma moto et guidon</string>
+    <string name="settings_cat_bike_desc">Modèle, boutons du guidon, Bluetooth</string>
+    <string name="settings_cat_supported_desc">Les tableaux de bord compatibles</string>
+    <string name="settings_selected">Sélectionné</string>
+
+    <!-- Scanner QR (QrScanActivity) -->
+    <string name="qr_title">Scanner le QR code</string>
+    <string name="qr_sheet_title">Scanne le QR code de ton tableau de bord</string>
+    <string name="qr_sheet_hint">Mets le contact et vise le QR code MotoPlay. S\'il ne passe pas, essaie le QR code iOS / CarPlay.</string>
+    <string name="qr_import_photo">Importer une photo du QR code</string>
+    <string name="qr_enter_wifi">Saisir le Wi‑Fi à la main</string>
+    <string name="qr_torch">Lampe torche</string>
+    <string name="qr_camera_needed">Autorise l\'appareil photo pour scanner le QR code.</string>
+    <string name="qr_allow_camera">Autoriser l\'appareil photo</string>
+    <string name="qr_from_photo">Importer le QR code depuis une photo</string>
+
+    <!-- Paramètres : page principale courte + réglages experts -->
+    <string name="settings_general">Général</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_help">Aide</string>
+    <string name="set_autoconnect">Connexion automatique</string>
+    <string name="set_autoconnect_desc">Se connecte toute seule quand ta moto est à proximité.</string>
+    <string name="set_bt_trigger">Démarrer avec un appareil Bluetooth</string>
+    <string name="set_bt_trigger_desc">Facultatif : se connecte dès que l\'intercom de ton casque ou ta montre se connecte au téléphone.</string>
+    <string name="set_logtrips">Enregistrer mes trajets</string>
+    <string name="set_logtrips_desc">Garde l\'itinéraire et les statistiques de chaque trajet. Retrouve-les dans Trajets.</string>
+    <string name="set_telemetry">Statistiques anonymes</string>
+    <string name="set_telemetry_desc">Aide à corriger les plantages. Sans compte, sans trajets, sans mots de passe, sans nom de moto.</string>
+    <string name="settings_expert">Réglages experts</string>
+    <string name="settings_expert_desc">Seulement si ta moto pose problème</string>
+    <string name="settings_expert_note">L\'app choisit automatiquement les bonnes valeurs pour ta moto. Ne change ces réglages que si quelque chose ne fonctionne pas.</string>
+    <string name="settings_cat_display_desc">Qualité, cadrage, thème de carte, résolution</string>
+    <string name="settings_cat_connection_desc">Reprise automatique, Wi‑Fi</string>
+    <string name="settings_cat_battery">Batterie</string>
+    <string name="settings_cat_battery_desc">Mode d\'énergie</string>
+    <string name="settings_cat_logs">Journaux et sauvegarde</string>
+    <string name="settings_cat_logs_desc">Journaux partagés, export et import</string>
+    <string name="settings_cat_clock">Horloge du tableau de bord (expérimental)</string>
+    <string name="settings_cat_clock_desc">Seulement si l\'heure du tableau de bord est fausse</string>
+    <string name="setup_bt_trigger_none">Désactivé</string>
+    <string name="setup_bt_trigger_set">Appareil : %1$s</string>
 </resources>

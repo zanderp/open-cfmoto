@@ -85,8 +85,7 @@
         </activity>
         <activity
             android:name=".QrScanActivity"
-            android:exported="false"
-            android:theme="@style/Theme.OpenCfMoto.Dash" />
+            android:exported="false" />
         <activity
             android:name=".OnboardingActivity"
             android:exported="false" />

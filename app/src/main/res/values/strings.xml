@@ -695,4 +695,53 @@
     <string name="ob_bike_body">Switch the ignition on: the MotoPlay screen shows a QR code. Scan it to pair your bike.</string>
     <string name="ob_scan">Scan the QR code</string>
     <string name="ob_later">Later</string>
+
+    <!-- Settings hub (SetupActivity) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_guided_setup">Guided setup</string>
+    <string name="settings_guided_ready">All set</string>
+    <plurals name="settings_guided_todo">
+        <item quantity="one">%d item to finish</item>
+        <item quantity="other">%d items to finish</item>
+    </plurals>
+    <string name="settings_cat_connection">Connection</string>
+    <string name="settings_cat_display">Display on the bike</string>
+    <string name="settings_cat_bike">My bike &amp; handlebar</string>
+    <string name="settings_cat_bike_desc">Bike model, handlebar buttons, Bluetooth</string>
+    <string name="settings_cat_supported_desc">Which dashes work with the app</string>
+    <string name="settings_selected">Selected</string>
+
+    <!-- QR scanner (QrScanActivity) -->
+    <string name="qr_title">Scan the QR code</string>
+    <string name="qr_sheet_title">Scan the QR code on your dash</string>
+    <string name="qr_sheet_hint">Switch the ignition on and point the camera at the MotoPlay QR code. If it won\'t scan, try the iOS / CarPlay QR code.</string>
+    <string name="qr_import_photo">Import a photo of the QR code</string>
+    <string name="qr_enter_wifi">Enter the Wi‑Fi details by hand</string>
+    <string name="qr_torch">Flashlight</string>
+    <string name="qr_camera_needed">Allow the camera to scan the QR code.</string>
+    <string name="qr_allow_camera">Allow the camera</string>
+
+    <!-- Settings: short main page + expert page -->
+    <string name="settings_general">General</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_help">Help</string>
+    <string name="set_autoconnect">Connect automatically</string>
+    <string name="set_autoconnect_desc">Connects by itself when your bike is nearby.</string>
+    <string name="set_bt_trigger">Start with a Bluetooth device</string>
+    <string name="set_bt_trigger_desc">Optional: connect as soon as your helmet intercom or watch connects to the phone.</string>
+    <string name="set_logtrips">Record my rides</string>
+    <string name="set_logtrips_desc">Keeps the route and stats of each ride. Find them under Rides.</string>
+    <string name="set_telemetry">Anonymous statistics</string>
+    <string name="set_telemetry_desc">Helps fix crashes. No account, no routes, no passwords, no bike name.</string>
+    <string name="settings_expert">Expert settings</string>
+    <string name="settings_expert_desc">Only if your bike has a problem</string>
+    <string name="settings_expert_note">The app picks the right values for your bike automatically. Only change these if something doesn\'t work.</string>
+    <string name="settings_cat_display_desc">Quality, fit, map theme, resolution</string>
+    <string name="settings_cat_connection_desc">Recovery, Wi‑Fi</string>
+    <string name="settings_cat_battery">Battery</string>
+    <string name="settings_cat_battery_desc">Power mode</string>
+    <string name="settings_cat_logs">Logs &amp; backup</string>
+    <string name="settings_cat_logs_desc">Shared logs, export and import</string>
+    <string name="settings_cat_clock">Dash clock (experimental)</string>
+    <string name="settings_cat_clock_desc">Only if the time on the dash is wrong</string>
 </resources>
