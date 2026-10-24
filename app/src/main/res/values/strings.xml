@@ -114,7 +114,7 @@
     <string name="garage_garage">Garage</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Each bike keeps its own name, photo, screen fit, resolution, power mode and button mapping. Tap a bike to make it active or edit it.</string>
     <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">No bikes yet.\nScan your dash QR, or enter Wi‑Fi name + password (TRK).</string>
-    <string name="garage_scan_new_bike">Scan new bike</string>
+    <string name="garage_scan_new_bike">Add a bike</string>
     <string name="garage_enter_wi_fi_manually">Enter Wi‑Fi manually</string>
     <string name="gpx_map">Map</string>
     <string name="gpx_free_ride_gpx_search_poi_on_the_dash_search_stay">Free ride, GPX, search &amp; POI on the dash. Search stays in this app (not Google Maps).</string>
@@ -693,7 +693,7 @@
     <string name="ob_aa_note">After a phone restart or an Android Auto update, do step 3 again. Never uninstall Android Auto updates.</string>
     <string name="ob_bike_title">Your bike</string>
     <string name="ob_bike_body">Switch the ignition on: the MotoPlay screen shows a QR code. Scan it to pair your bike.</string>
-    <string name="ob_scan">Scan the QR code</string>
+    <string name="ob_scan">Connect my bike</string>
     <string name="ob_later">Later</string>
 
     <!-- Settings hub (SetupActivity) -->
@@ -906,4 +906,24 @@
     <string name="res_applies_next_connect">Saved automatically. Applies on the next connection.</string>
     <string name="about_version_fmt">Version %1$s · build %2$d</string>
     <string name="about_link_failed">Couldn\'t open the link</string>
+    <string name="qr_choose_title">Connect the bike</string>
+    <string name="qr_choose_heading">Turn the ignition on</string>
+    <string name="qr_choose_body">The bike\'s screen shows a QR code. How do you want to read it?</string>
+    <string name="qr_opt_scan">Scan the QR code</string>
+    <string name="qr_opt_scan_desc">With the phone\'s camera (recommended)</string>
+    <string name="qr_opt_photo_desc">A photo or screenshot of the QR code</string>
+    <string name="qr_opt_manual">Enter the Wi‑Fi by hand</string>
+    <string name="qr_opt_manual_desc">The bike\'s Wi‑Fi name and password</string>
+    <string name="qr_aim_hint">Fit the QR code inside the frame</string>
+    <string name="qr_ios_hint">Won\'t scan? Try the iOS / CarPlay one.</string>
+    <string name="qr_photo_no_qr">No QR code found in this photo</string>
+    <string name="qr_photo_failed">Couldn\'t read this photo</string>
+    <string name="qr_camera_failed">Couldn\'t start the camera</string>
+    <string name="mw_title">Enter bike Wi‑Fi</string>
+    <string name="mw_body">For dashes that show SSID + password instead of a QR (e.g. Benelli TRK). Use the exact network name from the bike screen.</string>
+    <string name="mw_ssid">Wi‑Fi name (SSID)</string>
+    <string name="mw_password">Password</string>
+    <string name="mw_name">Bike name (optional)</string>
+    <string name="mw_add">Add bike</string>
+    <string name="mw_required">SSID and password are required</string>
 </resources>

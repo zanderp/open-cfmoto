@@ -13,11 +13,9 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import android.widget.Button
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -27,6 +25,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -35,20 +34,36 @@ import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
+/**
+ * Connects a bike in two steps. First a light page to choose how to read the dash QR — scan it,
+ * import a photo of it, or type the Wi-Fi by hand. The camera page only opens (and the camera only
+ * starts) after "Scan"; back from it returns to the choices. Every path hands the raw QR back as
+ * [RESULT_QR].
+ */
 class QrScanActivity : AppCompatActivity() {
     companion object {
         const val RESULT_QR = "qr_url"
+        private const val STATE_CAMERA = "camera_page"
     }
 
     private val analyzerExecutor = Executors.newSingleThreadExecutor()
     private val scanner = BarcodeScanning.getClient()
     private val handled = AtomicBoolean(false)
+    private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var torchOn = false
     /** startCamera() already ran (it binds asynchronously; don't bind twice from onResume). */
     private var cameraStarted = false
     /** Camera permission was asked in this screen, so a refusal now means "open settings". */
     private var askedCamera = false
+
+    private lateinit var choosePage: View
+    private lateinit var cameraPage: View
+
+    /** Back on the camera page returns to the choices instead of leaving. */
+    private val backToChoices = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = showChoices()
+    }
 
     private val photoPicker = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -64,40 +79,48 @@ class QrScanActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Light status icons over the camera, dark navigation icons over the white sheet.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-        )
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_qr_scan)
+        choosePage = findViewById(R.id.qr_choose_page)
+        cameraPage = findViewById(R.id.qr_camera_page)
         val topBar = findViewById<View>(R.id.qr_top_bar)
-        val sheet = findViewById<View>(R.id.qr_sheet)
+        val bottom = findViewById<View>(R.id.qr_bottom)
         val topPad = topBar.paddingTop
-        val bottomPad = sheet.paddingBottom
+        val bottomPad = bottom.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.qr_root)) { _, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            choosePage.setPadding(b.left, b.top, b.right, b.bottom)
             topBar.setPadding(topBar.paddingLeft, topPad + b.top, topBar.paddingRight, topBar.paddingBottom)
-            sheet.setPadding(sheet.paddingLeft, sheet.paddingTop, sheet.paddingRight, bottomPad + b.bottom)
+            bottom.setPadding(bottom.paddingLeft, bottom.paddingTop, bottom.paddingRight, bottomPad + b.bottom)
             insets
         }
-        // Keep the viewfinder centred in the camera area above the sheet.
+        // Keep the viewfinder centred in the camera area above the help text and zoom.
         val frame = findViewById<ScanFrameView>(R.id.scan_frame)
-        findViewById<View>(R.id.qr_bottom).addOnLayoutChangeListener { v, _, top, _, _, _, _, _, _ ->
+        bottom.addOnLayoutChangeListener { v, _, top, _, _, _, _, _, _ ->
             frame.bottomInset = (v.parent as View).height - top
         }
+        onBackPressedDispatcher.addCallback(this, backToChoices)
 
-        findViewById<View>(R.id.qr_back).setOnClickListener { finish() }
-        findViewById<ImageButton>(R.id.qr_torch).setOnClickListener { toggleTorch() }
-        findViewById<Button>(R.id.btn_qr_photo).setOnClickListener {
+        // Step 1: the choices.
+        findViewById<View>(R.id.qr_choose_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.qr_opt_scan).setOnClickListener { showCamera() }
+        findViewById<View>(R.id.btn_qr_photo).setOnClickListener {
             photoPicker.launch("image/*")
         }
-        findViewById<Button>(R.id.btn_manual_wifi).setOnClickListener {
+        findViewById<View>(R.id.btn_manual_wifi).setOnClickListener {
             ManualWifiPairing.show(this) { raw, _ ->
                 if (!handled.compareAndSet(false, true)) return@show
                 setResult(RESULT_OK, Intent().putExtra(RESULT_QR, raw))
                 finish()
             }
         }
+
+        // Step 2: the camera.
+        findViewById<View>(R.id.qr_back).setOnClickListener { showChoices() }
+        findViewById<ImageButton>(R.id.qr_torch).setOnClickListener { toggleTorch() }
+        findViewById<View>(R.id.btn_zoom_1x).setOnClickListener { setZoom(1f) }
+        findViewById<View>(R.id.btn_zoom_2x).setOnClickListener { setZoom(2f) }
+        findViewById<View>(R.id.btn_zoom_3x).setOnClickListener { setZoom(3f) }
         findViewById<View>(R.id.qr_grant_camera).setOnClickListener {
             if (askedCamera && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
                 SetupHelper.openAppSettings(this)
@@ -106,18 +129,23 @@ class QrScanActivity : AppCompatActivity() {
                 cameraPermission.launch(Manifest.permission.CAMERA)
             }
         }
-        if (SetupHelper.isGranted(this, Manifest.permission.CAMERA)) {
-            startCamera()
-        } else {
-            askedCamera = true
-            cameraPermission.launch(Manifest.permission.CAMERA)
-        }
+
+        if (savedInstanceState?.getBoolean(STATE_CAMERA) == true) showCamera()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CAMERA, cameraPage.visibility == View.VISIBLE)
     }
 
     override fun onResume() {
         super.onResume()
         // Back from app settings with the camera now allowed.
-        if (!cameraStarted && SetupHelper.isGranted(this, Manifest.permission.CAMERA)) startCamera()
+        if (cameraPage.visibility == View.VISIBLE && !cameraStarted &&
+            SetupHelper.isGranted(this, Manifest.permission.CAMERA)
+        ) {
+            startCamera()
+        }
     }
 
     override fun onDestroy() {
@@ -126,22 +154,57 @@ class QrScanActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** No camera: say why in the sheet and offer to allow it (photo / manual entry still work). */
+    /** Step 2: full-screen camera with white system icons; asks for the camera first if needed. */
+    private fun showCamera() {
+        choosePage.visibility = View.GONE
+        cameraPage.visibility = View.VISIBLE
+        backToChoices.isEnabled = true
+        setLightSystemBars(false)
+        if (SetupHelper.isGranted(this, Manifest.permission.CAMERA)) {
+            startCamera()
+        } else {
+            askedCamera = true
+            cameraPermission.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    /** Step 1: the choices. The camera is released so it never runs behind this page. */
+    private fun showChoices() {
+        stopCamera()
+        cameraPage.visibility = View.GONE
+        choosePage.visibility = View.VISIBLE
+        backToChoices.isEnabled = false
+        setLightSystemBars(true)
+    }
+
+    private fun setLightSystemBars(light: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+
+    /** No camera: say why and offer to allow it (the choices page still has photo / manual). */
     private fun showCameraNeeded() {
         findViewById<TextView>(R.id.hint).setText(R.string.qr_camera_needed)
+        findViewById<View>(R.id.qr_hint_more).visibility = View.GONE
         findViewById<View>(R.id.qr_grant_camera).visibility = View.VISIBLE
-        findViewById<View>(R.id.qr_zoom).visibility = View.INVISIBLE
+        findViewById<View>(R.id.qr_zoom).visibility = View.GONE
     }
 
     private fun startCamera() {
         cameraStarted = true
-        findViewById<TextView>(R.id.hint).setText(R.string.qr_sheet_hint)
+        findViewById<TextView>(R.id.hint).setText(R.string.qr_aim_hint)
+        findViewById<View>(R.id.qr_hint_more).visibility = View.VISIBLE
         findViewById<View>(R.id.qr_grant_camera).visibility = View.GONE
         findViewById<View>(R.id.qr_zoom).visibility = View.VISIBLE
         val previewView = findViewById<PreviewView>(R.id.preview_view)
         val providerFuture = ProcessCameraProvider.getInstance(this)
         providerFuture.addListener({
-            val provider = providerFuture.get()
+            // Left the camera page while the provider was loading.
+            if (!cameraStarted) return@addListener
+            val cameraProvider = providerFuture.get()
+            provider = cameraProvider
             val preview = Preview.Builder().build().also {
                 it.surfaceProvider = previewView.surfaceProvider
             }
@@ -150,24 +213,29 @@ class QrScanActivity : AppCompatActivity() {
                 .build()
             analysis.setAnalyzer(analyzerExecutor) { proxy -> analyze(proxy) }
             try {
-                provider.unbindAll()
-                camera = provider.bindToLifecycle(
+                cameraProvider.unbindAll()
+                camera = cameraProvider.bindToLifecycle(
                     this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis,
                 )
-                setupZoomButtons()
+                highlightZoom(1f)
                 findViewById<View>(R.id.qr_torch).visibility =
                     if (camera?.cameraInfo?.hasFlashUnit() == true) View.VISIBLE else View.INVISIBLE
             } catch (e: Exception) {
-                findViewById<TextView>(R.id.hint).text = "Camera bind failed: ${e.message}"
+                LogBus.log("[qr] camera bind failed: ${e.message}")
+                findViewById<TextView>(R.id.hint).setText(R.string.qr_camera_failed)
             }
         }, ContextCompat.getMainExecutor(this))
     }
 
-    private fun setupZoomButtons() {
-        findViewById<Button>(R.id.btn_zoom_1x).setOnClickListener { setZoom(1f) }
-        findViewById<Button>(R.id.btn_zoom_2x).setOnClickListener { setZoom(2f) }
-        findViewById<Button>(R.id.btn_zoom_3x).setOnClickListener { setZoom(3f) }
-        highlightZoom(1f)
+    private fun stopCamera() {
+        cameraStarted = false
+        provider?.unbindAll()
+        camera = null
+        torchOn = false
+        findViewById<ImageButton>(R.id.qr_torch).apply {
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            visibility = View.INVISIBLE
+        }
     }
 
     private fun setZoom(ratio: Float) {
@@ -224,16 +292,18 @@ class QrScanActivity : AppCompatActivity() {
                         deliver(qr)
                     } else {
                         handled.set(false)
-                        Toast.makeText(this, getString(R.string.main_invalid_qr), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, R.string.qr_photo_no_qr, Toast.LENGTH_LONG).show()
                     }
                 }
                 .addOnFailureListener {
                     handled.set(false)
-                    Toast.makeText(this, it.message ?: "QR photo failed", Toast.LENGTH_LONG).show()
+                    LogBus.log("[qr] photo decode failed: ${it.message}")
+                    Toast.makeText(this, R.string.qr_photo_failed, Toast.LENGTH_LONG).show()
                 }
         } catch (e: Exception) {
             handled.set(false)
-            Toast.makeText(this, e.message ?: "QR photo failed", Toast.LENGTH_LONG).show()
+            LogBus.log("[qr] photo open failed: ${e.message}")
+            Toast.makeText(this, R.string.qr_photo_failed, Toast.LENGTH_LONG).show()
         }
     }
 

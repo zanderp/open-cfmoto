@@ -82,7 +82,7 @@
     <string name="garage_garage">Garage</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Chaque moto conserve son propre nom, photo, ajustement de l\'écran, résolution, mode d\'alimentation et mappage des boutons. Appuyez sur une moto pour l\'activer ou la modifier.</string>
     <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Pas encore de motos.\nScannez le QR de votre tableau de bord ou saisissez le nom Wi‑Fi + le mot de passe (TRK).</string>
-    <string name="garage_scan_new_bike">Scanner une nouvelle moto</string>
+    <string name="garage_scan_new_bike">Ajouter une moto</string>
     <string name="garage_enter_wi_fi_manually">Saisir le Wi‑Fi manuellement</string>
     <string name="gpx_map">Carte</string>
     <string name="gpx_free_ride_gpx_search_poi_on_the_dash_search_stay">Free ride, GPX, recherche et POI sur le tableau de bord. La recherche reste dans cette application (pas dans Google Maps).</string>
@@ -472,7 +472,7 @@
     <string name="ob_aa_note">Après un redémarrage du téléphone ou une mise à jour d\'Android Auto, refaites l\'étape 3. Ne désinstallez jamais les mises à jour d\'Android Auto.</string>
     <string name="ob_bike_title">Votre moto</string>
     <string name="ob_bike_body">Mettez le contact : l\'écran MotoPlay affiche un QR code. Scannez-le pour associer votre moto.</string>
-    <string name="ob_scan">Scanner le QR code</string>
+    <string name="ob_scan">Connecter ma moto</string>
     <string name="ob_later">Plus tard</string>
 
     <!-- Paramètres (SetupActivity) -->
@@ -732,4 +732,24 @@
     <string name="res_aa_coded_margins">Android Auto %1$d × %2$d → marges %3$d × %4$d, image utile %5$d × %6$d (format %7$s). L\'image remplit l\'écran ; « Ajustement de l\'écran » n\'a plus d\'effet tant que ces marges s\'appliquent.</string>
     <string name="about_version_fmt">Version %1$s · build %2$d</string>
     <string name="about_link_failed">Impossible d\'ouvrir le lien</string>
+    <string name="qr_choose_title">Connecter la moto</string>
+    <string name="qr_choose_heading">Mettez le contact</string>
+    <string name="qr_choose_body">L\'écran de la moto affiche un QR code. Comment voulez-vous le lire ?</string>
+    <string name="qr_opt_scan">Scanner le QR code</string>
+    <string name="qr_opt_scan_desc">Avec l\'appareil photo du téléphone (recommandé)</string>
+    <string name="qr_opt_photo_desc">Une photo ou une capture d\'écran du QR code</string>
+    <string name="qr_opt_manual">Saisir le Wi‑Fi à la main</string>
+    <string name="qr_opt_manual_desc">Le nom et le mot de passe Wi‑Fi de la moto</string>
+    <string name="qr_aim_hint">Placez le QR code dans le cadre</string>
+    <string name="qr_ios_hint">Ça ne passe pas ? Essayez celui pour iOS / CarPlay.</string>
+    <string name="qr_photo_no_qr">Aucun QR code trouvé sur cette photo</string>
+    <string name="qr_photo_failed">Impossible de lire cette photo</string>
+    <string name="qr_camera_failed">Impossible de démarrer l\'appareil photo</string>
+    <string name="mw_title">Wi‑Fi de la moto</string>
+    <string name="mw_body">Pour les tableaux de bord qui affichent un nom de réseau et un mot de passe au lieu d\'un QR code (ex. Benelli TRK). Recopiez exactement le nom affiché par la moto.</string>
+    <string name="mw_ssid">Nom du Wi‑Fi (SSID)</string>
+    <string name="mw_password">Mot de passe</string>
+    <string name="mw_name">Nom de la moto (facultatif)</string>
+    <string name="mw_add">Ajouter la moto</string>
+    <string name="mw_required">Le nom du Wi‑Fi et le mot de passe sont obligatoires</string>
 </resources>

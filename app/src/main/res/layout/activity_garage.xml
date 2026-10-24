@@ -89,11 +89,5 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/garage_scan_new_bike" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/garage_manual"
-            style="@style/Widget.OpenCfMoto.Button.Link"
-            android:layout_marginTop="2dp"
-            android:text="@string/garage_enter_wi_fi_manually" />
     </LinearLayout>
 </LinearLayout>

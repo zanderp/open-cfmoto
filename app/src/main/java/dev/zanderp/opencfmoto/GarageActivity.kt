@@ -91,14 +91,6 @@ class GarageActivity : AppCompatActivity() {
                 scanLauncher.launch(Intent(this@GarageActivity, QrScanActivity::class.java))
             }
         }
-        findViewById<View>(R.id.garage_manual).setOnClickListener {
-            ManualWifiPairing.show(this) { raw, qr ->
-                BikeMemory.save(this, raw, qr)
-                Toast.makeText(this, getString(R.string.garage_added, BikeMemory.lastBikeName(this).orEmpty()), Toast.LENGTH_SHORT)
-                    .show()
-                refresh()
-            }
-        }
     }
 
     override fun onResume() {

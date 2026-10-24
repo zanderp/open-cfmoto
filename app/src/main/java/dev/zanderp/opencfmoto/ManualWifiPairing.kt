@@ -27,9 +27,9 @@ object ManualWifiPairing {
             setPadding(pad, dp(8), pad, 0)
         }
 
-        fun field(hint: String, password: Boolean = false): EditText {
+        fun field(hint: Int, password: Boolean = false): EditText {
             val til = TextInputLayout(activity).apply {
-                this.hint = hint
+                this.hint = activity.getString(hint)
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -48,19 +48,16 @@ object ManualWifiPairing {
             return et
         }
 
-        val ssid = field("Wi‑Fi name (SSID)")
-        val pwd = field("Password", password = true)
-        val name = field("Bike name (optional)")
+        val ssid = field(R.string.mw_ssid)
+        val pwd = field(R.string.mw_password, password = true)
+        val name = field(R.string.mw_name)
 
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Enter bike Wi‑Fi")
-            .setMessage(
-                "For dashes that show SSID + password instead of a QR (e.g. Benelli TRK). " +
-                    "Use the exact network name from the bike screen.",
-            )
+            .setTitle(R.string.mw_title)
+            .setMessage(R.string.mw_body)
             .setView(col)
-            .setPositiveButton("Add bike", null)
-            .setNegativeButton("Cancel", null)
+            .setPositiveButton(R.string.mw_add, null)
+            .setNegativeButton(android.R.string.cancel, null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -70,8 +67,7 @@ object ManualWifiPairing {
                     displayName = name.text?.toString(),
                 )
                 if (built == null) {
-                    Toast.makeText(activity, "SSID and password are required", Toast.LENGTH_SHORT)
-                        .show()
+                    Toast.makeText(activity, R.string.mw_required, Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 dialog.dismiss()
