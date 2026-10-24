@@ -21,6 +21,22 @@ import kotlin.math.sqrt
 object NominatimSearch {
     data class PoiChip(val label: String, val query: String)
 
+    /** Chip label in the phone's language (falls back to the English [PoiChip.label]). */
+    fun chipLabel(ctx: android.content.Context, chip: PoiChip): String {
+        val res = when (chip.query) {
+            "amenity=fuel" -> R.string.poi_fuel
+            "amenity=cafe" -> R.string.poi_cafe
+            "amenity=restaurant" -> R.string.poi_food
+            "amenity=parking" -> R.string.poi_parking
+            "tourism=hotel" -> R.string.poi_hotel
+            "amenity=atm" -> R.string.poi_atm
+            "amenity=hospital" -> R.string.poi_hospital
+            "tourism=viewpoint" -> R.string.poi_viewpoint
+            else -> return chip.label
+        }
+        return ctx.getString(res)
+    }
+
     val POI_CHIPS = listOf(
         PoiChip("Fuel", "amenity=fuel"),
         PoiChip("Cafe", "amenity=cafe"),

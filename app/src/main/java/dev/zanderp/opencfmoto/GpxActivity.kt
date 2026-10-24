@@ -135,7 +135,9 @@ class GpxActivity : AppCompatActivity() {
         corridorBtn.isEnabled = track.points.isNotEmpty()
         offlineTrackBtn.isEnabled = track.points.isNotEmpty() && !offlineBusy
         corridorPois = emptyList()
-        progressLabel.text = "GPX ready — Open on map, or Project to bike when connected."
+        // The ride / preview / download actions only make sense once a track is loaded.
+        findViewById<View>(R.id.map_gpx_actions).visibility = View.VISIBLE
+        progressLabel.text = ""
         progressBar.isVisible = false
         MapPlaces.pushHistory(
             this,
@@ -288,7 +290,7 @@ class GpxActivity : AppCompatActivity() {
         for (chip in NominatimSearch.POI_CHIPS) {
             chips.addView(
                 Chip(this).apply {
-                    text = chip.label
+                    text = NominatimSearch.chipLabel(this@GpxActivity, chip)
                     isClickable = true
                     isCheckable = false
                     setOnClickListener { runPoi(chip) }
@@ -501,6 +503,11 @@ class GpxActivity : AppCompatActivity() {
             getString(R.string.gpx_roadside_poi_ready, corridorPois.size)
         }
         val parked = MapPlaces.parked(this)
+        // "Go home" / "back to my bike" only show once there's a place to go to.
+        goParkedBtn.isVisible = parked != null
+        findViewById<View>(R.id.map_parked_divider).isVisible = parked != null
+        findViewById<View>(R.id.gpx_go_home_hub).isVisible = MapPlaces.home(this) != null
+        findViewById<View>(R.id.map_home_divider).isVisible = MapPlaces.home(this) != null
         goParkedBtn.isEnabled = parked != null
         goParkedBtn.text = if (parked != null) {
             getString(R.string.gpx_navigate_to_parked_name, parked.name)
@@ -1043,7 +1050,11 @@ class GpxActivity : AppCompatActivity() {
         favBox.removeAllViews()
         val favs = MapPlaces.favorites(this)
         val marks = MapPlaces.markers(this)
-        if (favs.isEmpty() && marks.isEmpty()) {
+        // Empty lists stay out of the way: their section only appears once it has something.
+        val hasFavs = favs.isNotEmpty() || marks.isNotEmpty()
+        findViewById<View>(R.id.map_fav_label).isVisible = hasFavs
+        findViewById<View>(R.id.map_fav_card).isVisible = hasFavs
+        if (!hasFavs) {
             favBox.addView(emptyLabel(R.string.gpx_no_favorites_yet))
         } else {
             for (p in favs) favBox.addView(placeRow(p, showFav = false, showMarker = true, showGo = true, unfav = true))
@@ -1055,6 +1066,8 @@ class GpxActivity : AppCompatActivity() {
         // Parked lives under the parking hub controls, not as a sticky history row.
         val hist = MapPlaces.history(this)
             .filter { it.category != "mode" && it.category != "parking" }
+        findViewById<View>(R.id.map_recent_label).isVisible = hist.isNotEmpty()
+        findViewById<View>(R.id.map_recent_card).isVisible = hist.isNotEmpty()
         if (hist.isEmpty()) {
             historyBox.addView(emptyLabel(R.string.gpx_no_history_yet))
         } else {

@@ -130,7 +130,7 @@
     <string name="gpx_choose_gpx_file">Choose GPX file…</string>
     <string name="gpx_no_file_selected">No file selected</string>
     <string name="gpx_download_offline_maps">Download this track\'s map</string>
-    <string name="gpx_open_gpx_on_map">Preview the track on the phone</string>
+    <string name="gpx_open_gpx_on_map">Preview on the phone</string>
     <string name="gpx_project_gpx">Ride this track</string>
     <string name="gpx_map_settings">Map settings</string>
     <string name="gpx_units">Units</string>
@@ -799,4 +799,14 @@
     <string name="ctl_start_first">Start Android Auto or the map first</string>
     <string name="ctl_type_destination">Type a destination first</string>
     <string name="ctl_handlebar_title">Handlebar buttons</string>
+    <string name="poi_fuel">Fuel</string>
+    <string name="poi_cafe">Café</string>
+    <string name="poi_food">Food</string>
+    <string name="poi_parking">Parking</string>
+    <string name="poi_hotel">Hotel</string>
+    <string name="poi_atm">ATM</string>
+    <string name="poi_hospital">Hospital</string>
+    <string name="poi_viewpoint">Viewpoint</string>
+    <string name="ctl_handlebar_desc">Needs the phone paired to the bike over Bluetooth. Turn it off to give the buttons back to your music.</string>
+    <string name="ctl_volume_desc">Volume of the voice guidance and music. Handy when the bike\'s buttons drive Android Auto.</string>
 </resources>

@@ -200,14 +200,18 @@
                             style="@style/Widget.OpenCfMoto.Button.Row"
                             android:text="@string/gpx_navigate_home" />
 
-                        <View style="@style/RowDivider" />
+                        <View
+                            android:id="@+id/map_home_divider"
+                            style="@style/RowDivider" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/gpx_go_parked"
                             style="@style/Widget.OpenCfMoto.Button.Row"
                             android:text="@string/gpx_navigate_to_parked_bike" />
 
-                        <View style="@style/RowDivider" />
+                        <View
+                            android:id="@+id/map_parked_divider"
+                            style="@style/RowDivider" />
 
                         <LinearLayout
                             style="@style/SettingBlock"
@@ -238,10 +242,12 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
+                    android:id="@+id/map_fav_label"
                     style="@style/SectionLabel"
                     android:text="@string/map_favorites" />
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/map_fav_card"
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -255,10 +261,12 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
+                    android:id="@+id/map_recent_label"
                     style="@style/SectionLabel"
                     android:text="@string/map_recent" />
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/map_recent_card"
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -316,6 +324,14 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
 
+                        <!-- Track actions: shown once a GPX file is loaded. -->
+                        <LinearLayout
+                            android:id="@+id/map_gpx_actions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
                         <LinearLayout style="@style/ChoiceRow">
 
                             <com.google.android.material.button.MaterialButton
@@ -348,6 +364,7 @@
                             android:text="@string/gpx_download_offline_maps"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

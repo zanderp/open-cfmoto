@@ -237,6 +237,7 @@
 
                     <LinearLayout
                         android:id="@+id/pad_row_nav"
+                        android:baselineAligned="false"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="-4dp"
@@ -304,7 +305,7 @@
                             android:id="@+id/tv_volume_hint"
                             style="@style/SettingHelp"
                             android:layout_marginTop="2dp"
-                            android:text="@string/controls_phone_media_volume_nav_voice_music_use_this_when" />
+                            android:text="@string/ctl_volume_desc" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -350,7 +351,7 @@
                         <TextView
                             style="@style/SettingHelp"
                             android:layout_marginTop="4dp"
-                            android:text="@string/controls_requires_the_phone_paired_to_the_bike_over_bluet" />
+                            android:text="@string/ctl_handlebar_desc" />
                     </LinearLayout>
 
                     <View style="@style/RowDivider" />

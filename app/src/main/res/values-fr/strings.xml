@@ -98,7 +98,7 @@
     <string name="gpx_choose_gpx_file">Choisir un fichier GPX…</string>
     <string name="gpx_no_file_selected">Aucun fichier sélectionné</string>
     <string name="gpx_download_offline_maps">Télécharger la carte de cette trace</string>
-    <string name="gpx_open_gpx_on_map">Voir la trace sur le téléphone</string>
+    <string name="gpx_open_gpx_on_map">Voir sur le téléphone</string>
     <string name="gpx_project_gpx">Rouler cette trace</string>
     <string name="gpx_map_settings">Paramètres de la carte</string>
     <string name="gpx_units">Unités</string>
@@ -598,4 +598,14 @@
     <string name="ctl_start_first">Lance d\'abord Android Auto ou la carte</string>
     <string name="ctl_type_destination">Tape d\'abord une destination</string>
     <string name="ctl_handlebar_title">Boutons du guidon</string>
+    <string name="poi_fuel">Essence</string>
+    <string name="poi_cafe">Café</string>
+    <string name="poi_food">Restaurant</string>
+    <string name="poi_parking">Parking</string>
+    <string name="poi_hotel">Hôtel</string>
+    <string name="poi_atm">Distributeur</string>
+    <string name="poi_hospital">Hôpital</string>
+    <string name="poi_viewpoint">Point de vue</string>
+    <string name="ctl_handlebar_desc">Il faut que le téléphone soit couplé à la moto en Bluetooth. Désactive-le pour que les boutons reviennent à la musique.</string>
+    <string name="ctl_volume_desc">Volume des instructions et de la musique. Pratique quand les boutons de la moto pilotent Android Auto.</string>
 </resources>

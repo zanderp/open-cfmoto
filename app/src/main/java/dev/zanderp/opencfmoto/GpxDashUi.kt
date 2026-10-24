@@ -1106,7 +1106,7 @@ class GpxDashUi(
         for (chip in NominatimSearch.POI_CHIPS) {
             searchChips.addView(
                 TextView(context).apply {
-                    text = chip.label
+                    text = NominatimSearch.chipLabel(context, chip)
                     setTextColor(0xFF3C4043.toInt())
                     textSize = 14f
                     setPadding(36, 18, 36, 18)

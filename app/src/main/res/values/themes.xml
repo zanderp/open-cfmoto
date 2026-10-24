@@ -550,24 +550,27 @@
         <item name="android:tint">@color/text_primary</item>
     </style>
 
-    <!-- Icon is set in code (ControlsActivity), next to the label. -->
+    <!-- Back / Home / Voice tile: icon above the label so all three fit side by side. The icon
+         is set in code (ControlsActivity). -->
     <style name="Widget.OpenCfMoto.Button.PadPill" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginHorizontal">4dp</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">68dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:textSize">14sp</item>
-        <item name="cornerRadius">26dp</item>
-        <item name="iconGravity">textStart</item>
-        <item name="iconPadding">6dp</item>
-        <item name="iconSize">20dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">22dp</item>
         <item name="iconTint">@color/text_primary</item>
     </style>
 
