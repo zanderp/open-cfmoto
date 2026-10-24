@@ -523,6 +523,12 @@
     <string name="dash_str">－</string>
     <string name="dash_str_2">＋</string>
     <string name="dash_close">Close</string>
+    <string name="dashset_group_route">Route</string>
+    <string name="dashset_group_guidance">Guidance</string>
+    <string name="dashset_group_display">Display</string>
+    <string name="dashset_circuit_length">Twisty loop length</string>
+    <string name="dashset_yes">Yes</string>
+    <string name="dashset_no">No</string>
     <string name="row_saved_place_name_e_g_home">Name (e.g. Home)</string>
     <string name="row_saved_place_address_or_place">Address or place</string>
     <string name="dash_cancel">Cancel</string>

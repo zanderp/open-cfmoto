@@ -1,438 +1,312 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- In-dash Settings segments (Menu → Settings). Matches Map hub Segment styling. -->
+<!-- Dash menu settings: grouped dark cards (route, guidance, display) with compact
+     segmented choices; selection colour is painted in GpxDashUi.highlight. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="14dp"
-        android:paddingBottom="8dp"
-        android:text="@string/dashset_settings"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        style="@style/DashSectionLabel"
+        android:text="@string/dashset_group_route" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/gpx_units"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+    <LinearLayout style="@style/DashGroup">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        <LinearLayout style="@style/DashSettingBlock">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_units_metric"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_metric" />
+            <TextView
+                style="@style/DashSettingTitle"
+                android:text="@string/gpx_route_mode" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_units_imperial"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_imperial" />
+            <LinearLayout style="@style/DashChoiceRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_route_fast"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_fast" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_route_fun"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_fun" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/DashSettingDivider" />
+
+        <LinearLayout style="@style/DashSettingRow">
+
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/gpx_avoid_tolls" />
+
+            <LinearLayout style="@style/DashToggleRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_avoid_tolls_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_avoid_tolls_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/DashSettingDivider" />
+
+        <LinearLayout style="@style/DashSettingRow">
+
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/gpx_avoid_highways" />
+
+            <LinearLayout style="@style/DashToggleRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_avoid_hwy_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_avoid_hwy_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/DashSettingDivider" />
+
+        <LinearLayout style="@style/DashSettingBlock">
+
+            <TextView
+                style="@style/DashSettingTitle"
+                android:text="@string/dashset_circuit_length" />
+
+            <LinearLayout style="@style/DashChoiceRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_circuit_30"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_30" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_circuit_60"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_60" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_circuit_100"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_100" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_theme"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        style="@style/DashSectionLabel"
+        android:text="@string/dashset_group_guidance" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+    <LinearLayout style="@style/DashGroup">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_theme_auto"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/controls_auto" />
+        <LinearLayout style="@style/DashSettingRow">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_theme_day"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:text="@string/controls_day" />
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/gpx_voice_prompts" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_theme_night"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/controls_night" />
+            <LinearLayout style="@style/DashToggleRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_voice_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_voice_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/DashSettingDivider" />
+
+        <LinearLayout style="@style/DashSettingRow">
+
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/gpx_next_stop_details" />
+
+            <LinearLayout style="@style/DashToggleRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_next_stop_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_next_stop_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View style="@style/DashSettingDivider" />
+
+        <LinearLayout style="@style/DashSettingRow">
+
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/dashset_auto_finish" />
+
+            <LinearLayout style="@style/DashToggleRow">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_auto_finish_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_auto_finish_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/controls_voice"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        style="@style/DashSectionLabel"
+        android:text="@string/dashset_group_display" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+    <LinearLayout style="@style/DashGroup">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_voice_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
+        <LinearLayout style="@style/DashSettingBlock">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_voice_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
+            <TextView
+                style="@style/DashSettingTitle"
+                android:text="@string/gpx_units" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_next_stop"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+            <LinearLayout style="@style/DashChoiceRow">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_units_metric"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_metric" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_next_stop_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_units_imperial"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_imperial" />
+            </LinearLayout>
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_next_stop_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
+        <View style="@style/DashSettingDivider" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_auto_finish"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        <LinearLayout style="@style/DashSettingBlock">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+            <TextView
+                style="@style/DashSettingTitle"
+                android:text="@string/dashset_theme" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_auto_finish_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
+            <LinearLayout style="@style/DashChoiceRow">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_auto_finish_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_theme_auto"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/controls_auto" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_chrome"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_theme_day"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/controls_day" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_theme_night"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/controls_night" />
+            </LinearLayout>
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_chrome_dark"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_dark" />
+        <View style="@style/DashSettingDivider" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_chrome_black"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_black" />
+        <LinearLayout style="@style/DashSettingRow">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_chrome_slate"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_slate" />
+            <TextView
+                style="@style/DashSettingTitle.Inline"
+                android:text="@string/gpx_3d_buildings" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_chrome_forest"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_forest" />
-    </LinearLayout>
+            <LinearLayout style="@style/DashToggleRow">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_3d"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_buildings_on"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_yes" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_buildings_off"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashset_no" />
+            </LinearLayout>
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_buildings_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
+        <View style="@style/DashSettingDivider" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_buildings_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
+        <LinearLayout style="@style/DashSettingBlock">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/gpx_route_mode"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+            <TextView
+                style="@style/DashSettingTitle"
+                android:text="@string/gpx_dash_chrome" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+            <LinearLayout style="@style/DashChoiceRow">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_route_fast"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_fast" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_chrome_dark"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_dark" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_route_fun"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_fun" />
-    </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_chrome_black"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_black" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/gpx_avoid_tolls"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_chrome_slate"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_slate" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_avoid_tolls_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_avoid_tolls_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/gpx_avoid_highways"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_avoid_hwy_on"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/gpx_on" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_avoid_hwy_off"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/res_off" />
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/dashset_legacy_scenic_length_unused_circuit_is_there_and"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_circuit_30"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:text="@string/dashset_30" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_circuit_60"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:text="@string/dashset_60" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/gpx_circuit_100"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:text="@string/dashset_100" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/gpx_chrome_forest"
+                    style="@style/Widget.OpenCfMoto.DashSegment"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gpx_forest" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Legacy cycle-button IDs kept gone so leftover findViewById refs stay safe. -->

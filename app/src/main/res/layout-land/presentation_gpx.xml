@@ -902,13 +902,14 @@
         </ScrollView>
     </LinearLayout>
 
-    <!-- Tools + settings sheet -->
+    <!-- Tools + settings sheet: header with close, grouped action rows, then settings. Dark on
+         purpose (bike dash); the handlebar focus order lives in GpxDashUi.collectFocusables. -->
     <ScrollView
         android:id="@+id/gpx_menu_panel"
-        android:layout_width="280dp"
+        android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="end"
-        android:background="#F0141A20"
+        android:background="@color/dash_bg"
         android:fillViewport="true"
         android:visibility="gone">
 
@@ -916,151 +917,146 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingBottom="8dp"
-                android:text="@string/gpx_ride"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/gpx_end"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/dash_end_navigation"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_park"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/dash_park_here"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_go_home"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/dash_go_home"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_set_home"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/gpx_set_home_here"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_recalc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/dash_recenter_recalc"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_record"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/dash_record_ride"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_create_circuit"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/gpx_circuit"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="14dp"
-                android:paddingBottom="8dp"
-                android:text="@string/gpx_map"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/gpx_follow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/dash_follow"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_north"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/dash_heading_up"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
-
-            <Button
-                android:id="@+id/gpx_mute"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/controls_voice"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
+            android:paddingHorizontal="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="8dp">
+
+                <TextView
+                    style="@style/DashSheetTitle"
+                    android:text="@string/dash_menu" />
 
                 <Button
-                    android:id="@+id/gpx_zoom_out"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/dash_str"
-                    android:textSize="18sp" 
-                    android:minHeight="48dp"/>
+                    android:id="@+id/gpx_menu_close"
+                    style="@style/Widget.OpenCfMoto.DashIconButton"
+                    android:contentDescription="@string/dash_close"
+                    app:icon="@drawable/ic_dash_close" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/DashSectionLabel"
+                android:text="@string/gpx_ride" />
+
+            <LinearLayout style="@style/DashGroup">
 
                 <Button
-                    android:id="@+id/gpx_zoom_in"
-                    android:layout_width="0dp"
+                    android:id="@+id/gpx_end"
+                    style="@style/Widget.OpenCfMoto.DashRow.Danger"
+                    android:text="@string/dash_end_navigation"
+                    app:icon="@drawable/ic_dash_close" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_recalc"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_recenter_recalc"
+                    app:icon="@drawable/ic_rotate_cw" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_go_home"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_go_home"
+                    app:icon="@drawable/ic_home" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_park"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_park_here"
+                    app:icon="@drawable/ic_dash_parking" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_set_home"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/gpx_set_home_here"
+                    app:icon="@drawable/ic_place" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_record"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_record_ride"
+                    app:icon="@drawable/ic_dot" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_create_circuit"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/gpx_circuit"
+                    app:icon="@drawable/ic_tab_route" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/DashSectionLabel"
+                android:text="@string/gpx_map" />
+
+            <LinearLayout style="@style/DashGroup">
+
+                <Button
+                    android:id="@+id/gpx_follow"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_follow"
+                    app:icon="@drawable/ic_fab_gps" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_north"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/dash_heading_up"
+                    app:icon="@drawable/ic_fab_compass" />
+
+                <View style="@style/DashRowDivider" />
+
+                <Button
+                    android:id="@+id/gpx_mute"
+                    style="@style/Widget.OpenCfMoto.DashRow"
+                    android:text="@string/controls_voice"
+                    app:icon="@drawable/ic_fab_voice" />
+
+                <View style="@style/DashRowDivider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/dash_str_2"
-                    android:textSize="18sp" 
-                    android:minHeight="48dp"/>
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/gpx_zoom_out"
+                        style="@style/Widget.OpenCfMoto.DashRow.Icon"
+                        android:contentDescription="@string/dash_zoom_out"
+                        app:icon="@drawable/ic_fab_minus" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginVertical="10dp"
+                        android:background="@color/dash_outline" />
+
+                    <Button
+                        android:id="@+id/gpx_zoom_in"
+                        style="@style/Widget.OpenCfMoto.DashRow.Icon"
+                        android:contentDescription="@string/dash_zoom_in"
+                        app:icon="@drawable/ic_fab_plus" />
+                </LinearLayout>
             </LinearLayout>
 
             <include layout="@layout/include_gpx_dash_settings" />
-
-            <Button
-                android:id="@+id/gpx_menu_close"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/dash_close"
-                android:textAllCaps="false" 
-                    android:minHeight="48dp"/>
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

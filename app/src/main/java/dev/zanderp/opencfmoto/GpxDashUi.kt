@@ -471,9 +471,9 @@ class GpxDashUi(
             adaptChromeLayout(navigating)
         }
         fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-            val onColor = ContextCompat.getColor(context, R.color.dash_accent)
+            val onColor = ContextCompat.getColor(context, R.color.dash_nav_accent)
             val onText = ContextCompat.getColor(context, R.color.dash_on_accent)
-            val offColor = ContextCompat.getColor(context, R.color.dash_surface_high)
+            val offColor = ContextCompat.getColor(context, R.color.dash_outline)
             val offText = ContextCompat.getColor(context, R.color.dash_text_primary)
             for ((id, value) in pairs) {
                 val btn = root.findViewById<MaterialButton>(id) ?: continue
@@ -550,8 +550,12 @@ class GpxDashUi(
             muteBtn.text = tr(if (voiceOn) R.string.dash_voice_on else R.string.dash_voice_muted)
             followBtn.text = tr(if (follow) R.string.dash_follow_on else R.string.dash_free_pan)
             northBtn.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
-            recordBtn.text =
-                tr(if (TripLogger.current?.recording == true) R.string.dash_stop_recording else R.string.dash_record_ride)
+            val recording = TripLogger.current?.recording == true
+            recordBtn.text = tr(if (recording) R.string.dash_stop_recording else R.string.dash_record_ride)
+            // Red dot while a ride is being recorded, like a camera's REC light.
+            (recordBtn as? MaterialButton)?.iconTint = ColorStateList.valueOf(
+                ContextCompat.getColor(context, if (recording) R.color.dash_end else R.color.dash_text_secondary),
+            )
             // Auto-log (Setup ▸ Log trips) already runs while this UI is live; the button is a
             // manual override for riders who turned that setting off.
             root.findViewById<Button>(R.id.gpx_create_circuit)?.text = tr(R.string.dash_circuit)

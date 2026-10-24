@@ -339,6 +339,12 @@
     <string name="dash_follow">Suivre</string>
     <string name="dash_heading_up">Cap en haut</string>
     <string name="dash_close">Fermer</string>
+    <string name="dashset_group_route">Itinéraire</string>
+    <string name="dashset_group_guidance">Guidage</string>
+    <string name="dashset_group_display">Affichage</string>
+    <string name="dashset_circuit_length">Longueur de la boucle sinueuse</string>
+    <string name="dashset_yes">Oui</string>
+    <string name="dashset_no">Non</string>
     <string name="row_saved_place_name_e_g_home">Nom (ex. Maison)</string>
     <string name="row_saved_place_address_or_place">Adresse ou lieu</string>
     <string name="dash_cancel">Annuler</string>
