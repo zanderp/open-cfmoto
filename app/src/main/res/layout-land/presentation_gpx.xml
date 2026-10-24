@@ -280,7 +280,7 @@
                     android:layout_marginTop="4dp"
                     android:includeFontPadding="false"
                     android:text="—"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/dash_eta"
                     android:textSize="32sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -391,19 +391,13 @@
 
             <Button
                 android:id="@+id/gpx_end_bar"
+                style="@style/Widget.OpenCfMoto.DashEnd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_end_pill"
-                android:minWidth="0dp"
-                android:paddingHorizontal="22dp"
-                android:text="@string/dash_end"
-                android:textAllCaps="false"
-                android:textColor="#FF8A80"
-                android:textSize="17sp"
-                android:textStyle="bold" 
-                    android:minHeight="48dp"/>
+                android:layout_marginStart="12dp"
+                android:minHeight="48dp"
+                android:text="@string/dash_end" />
         </LinearLayout>
 
         <TextView

@@ -45,4 +45,6 @@
     <color name="dash_outline">#2C333F</color>
     <color name="dash_text_primary">#F2F5FA</color>
     <color name="dash_text_secondary">#9AA4B2</color>
+    <color name="dash_end">#D93025</color>
+    <color name="dash_eta">#5CD68A</color>
 </resources>

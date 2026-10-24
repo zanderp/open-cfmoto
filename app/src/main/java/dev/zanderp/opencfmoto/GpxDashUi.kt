@@ -134,6 +134,9 @@ class GpxDashUi(
             insets
         }
         ViewCompat.requestApplyInsets(root)
+        root.findViewById<View>(R.id.gpx_hud_bottom)?.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) root.post { placeGauge() }
+        }
         val mapHost = root.findViewById<FrameLayout>(R.id.gpx_map_host)
         val dashLocal = DashMapEngine(context, mapHost).also { dash = it }
         dashLocal.setBuildings3d(buildings3d)
@@ -2536,6 +2539,27 @@ class GpxDashUi(
         // Bottom bar always: TIME · ARRIVE · LEFT · ALT (speed/limit live on the gauge).
         altCol?.visibility = View.VISIBLE
 
+        // End sits beside the metrics in landscape (one compact row) and on the row under them in
+        // portrait (four stats + End never fit a narrow phone). HudViewActivity keeps its views
+        // across rotations (configChanges), so move the button rather than rely on layout-land.
+        val endBar = root.findViewById<View>(R.id.gpx_end_bar)
+        val metricsRow = bottom.getChildAt(0) as? LinearLayout
+        val statusRow = bottom.getChildAt(1) as? LinearLayout
+        val endHost = if (land) metricsRow else statusRow
+        if (endBar != null && endHost != null && endBar.parent !== endHost) {
+            (endBar.parent as? ViewGroup)?.removeView(endBar)
+            endHost.addView(
+                endBar,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    marginStart = (12 * d).toInt()
+                },
+            )
+        }
+
         // Keep search pill + search sheet clear of the punch-hole / status bar.
         searchPill?.let {
             lpOf(it).apply {
@@ -2551,10 +2575,13 @@ class GpxDashUi(
 
         if (land) {
             // Bike projection: denser chrome so FABs/speed don't cover TIME/ARRIVE/LEFT.
-            val metricSp = if (projected) 26f else 32f
-            val leftSp = if (projected) 30f else 38f
-            val cueSp = if (projected) 18f else 22f
-            val cueDistSp = if (projected) 30f else 36f
+            // Phones: scale with the screen height so a small 360dp-tall phone gets compact
+            // cards and a tablet gets bigger ones, instead of one fixed size for all.
+            val k = (root.resources.configuration.screenHeightDp / 400f).coerceIn(0.85f, 1.3f)
+            val metricSp = if (projected) 26f else 24f * k
+            val leftSp = if (projected) 30f else 28f * k
+            val cueSp = if (projected) 18f else 19f * k
+            val cueDistSp = if (projected) 30f else 30f * k
             val fabEnd = if (projected) (6 * d).toInt() + insetR else (12 * d).toInt() + insetR
             val speedBottom = if (projected) {
                 // Clear the metrics card (~72dp) + gap so the gauge sits above TIME/ARRIVE/LEFT.
@@ -2612,8 +2639,8 @@ class GpxDashUi(
             wLeft?.gravity = Gravity.CENTER_HORIZONTAL
             // Equal, centered columns with breathing room (also when portrait XML is reused
             // after rotate because HudViewActivity keeps configChanges).
-            val colGap = ((if (projected) 20 else 32) * d).toInt()
-            val colMin = ((if (projected) 80 else 100) * d).toInt()
+            val colGap = ((if (projected) 20f else 22f * k) * d).toInt()
+            val colMin = ((if (projected) 80f else 76f * k) * d).toInt()
             listOfNotNull(wTime, wEta, wLeft, wAlt).forEachIndexed { i, tv ->
                 val col = tv.parent as? LinearLayout ?: return@forEachIndexed
                 col.gravity = Gravity.CENTER_HORIZONTAL
@@ -2627,7 +2654,8 @@ class GpxDashUi(
                 lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
                 lp.weight = 0f
                 lp.marginEnd = if (i < 3) colGap else (24 * d).toInt()
-                col.minimumWidth = if (tv === wLeft) ((if (projected) 90 else 110) * d).toInt() else colMin
+                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.WRAP_CONTENT }
+                col.minimumWidth = if (tv === wLeft) ((if (projected) 90f else 84f * k) * d).toInt() else colMin
                 col.layoutParams = lp
             }
             (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
@@ -2655,7 +2683,13 @@ class GpxDashUi(
                 glp.height = (84 * d).toInt()
                 gauge.layoutParams = glp
             }
-            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = if (projected) 32f else 36f
+            if (!projected && gauge != null) {
+                val glp = gauge.layoutParams
+                glp.width = (84 * d).toInt()
+                glp.height = (84 * d).toInt()
+                gauge.layoutParams = glp
+            }
+            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 32f
             root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = if (projected) 11f else 12f
             val limitTv = root.findViewById<TextView>(R.id.gpx_chip_limit)
             limitTv?.textSize = if (projected) 20f else 22f
@@ -2742,6 +2776,7 @@ class GpxDashUi(
                 lp.weight = if (tv === wLeft) 1.2f else 1f
                 lp.marginEnd = 0
                 col.layoutParams = lp
+                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
             }
             (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
             root.findViewById<View>(R.id.gpx_status)?.visibility = View.VISIBLE
@@ -2761,29 +2796,24 @@ class GpxDashUi(
             fabs.bringToFront()
             // Gauge sits under the top banner while navigating (banner is full-bleed).
             speedChip?.visibility = View.VISIBLE
-            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 36f
-            root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = 12f
+            (speedChip?.findViewById<View>(R.id.gpx_chip_speed)?.parent as? View)?.let { gauge ->
+                val glp = gauge.layoutParams
+                glp.width = (80 * d).toInt()
+                glp.height = (80 * d).toInt()
+                gauge.layoutParams = glp
+            }
+            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 30f
+            root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = 11f
             root.findViewById<TextView>(R.id.gpx_chip_limit)?.textSize = 20f
             speedChip?.let {
                 lpOf(it).apply {
-                    if (navigating) {
-                        gravity = Gravity.TOP or Gravity.END
-                        marginStart = 0
-                        leftMargin = 0
-                        marginEnd = (8 * d).toInt() + insetR
-                        rightMargin = marginEnd
-                        // Banner = cutout padding + ~content height.
-                        topMargin = insetT + (100 * d).toInt()
-                        bottomMargin = 0
-                    } else {
-                        gravity = Gravity.BOTTOM or Gravity.START
-                        marginStart = (12 * d).toInt() + insetL
-                        leftMargin = marginStart
-                        bottomMargin = (12 * d).toInt() + insetB
-                        marginEnd = 0
-                        rightMargin = 0
-                        topMargin = 0
-                    }
+                    gravity = Gravity.BOTTOM or Gravity.START
+                    marginStart = (12 * d).toInt() + insetL
+                    leftMargin = marginStart
+                    bottomMargin = (12 * d).toInt() + insetB
+                    marginEnd = 0
+                    rightMargin = 0
+                    topMargin = 0
                 }
             }
         }
@@ -2791,6 +2821,33 @@ class GpxDashUi(
         bottom.requestLayout()
         fabs.requestLayout()
         speedChip?.requestLayout()
+        root.post { placeGauge() }
+    }
+
+    /**
+     * Keep the speed gauge clear of the bottom data card on any screen: portrait sits it just
+     * above the card; landscape keeps it beside the card, or lifts it above the card when the
+     * screen is too narrow for both side by side. Uses measured sizes, not guesses.
+     */
+    private fun placeGauge() {
+        val chip = root.findViewById<View>(R.id.gpx_speed_chip) ?: return
+        val bottom = root.findViewById<View>(R.id.gpx_hud_bottom) ?: return
+        val lp = chip.layoutParams as? FrameLayout.LayoutParams ?: return
+        val d = root.resources.displayMetrics.density
+        val land = root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val gap = (12 * d).toInt()
+        val edge = (8 * d).toInt()
+        val card = bottom.visibility == View.VISIBLE && bottom.height > 0
+        val want = when {
+            !card -> (if (land) edge else gap) + insetB
+            !land -> insetB + bottom.height + gap
+            chip.width > 0 && bottom.right + gap > chip.left -> edge + insetB + bottom.height + gap
+            else -> edge + insetB
+        }
+        if (lp.bottomMargin != want) {
+            lp.bottomMargin = want
+            chip.layoutParams = lp
+        }
     }
 
     fun release() {

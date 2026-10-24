@@ -18,44 +18,66 @@ import org.maplibre.android.style.layers.PropertyFactory.lineColor
 import org.maplibre.android.style.layers.SymbolLayer
 
 /**
- * OpenCfMoto's own day look, painted over any OpenMapTiles-schema style (OpenFreeMap Liberty or a
- * downloaded region pack): calm grey land, white roads with soft casings, warm yellow motorways,
- * light blue water, soft green parks, fewer shop/POI icons. Close to what riders know from
- * Google Maps / Waze, but entirely open data and no API key.
+ * OpenCfMoto's own map look, painted over any OpenMapTiles-schema style (OpenFreeMap Liberty /
+ * Dark or a downloaded region pack). Day: calm grey land, white roads with soft casings, warm
+ * yellow motorways, light blue water, soft green parks. Night: deep blue-grey land, lit grey
+ * roads, amber motorways, dark see-through buildings. Fewer shop/POI icons while riding.
+ * Close to what riders know from Google Maps / Waze, but entirely open data and no API key.
  *
  * Layers are matched by their OpenMapTiles source-layer and id keywords rather than exact ids,
- * so it keeps working if the base style renames a layer. Night keeps the base dark style.
+ * so it keeps working across base styles and if one renames a layer.
  */
 object MapLook {
-    private val LAND = Color.parseColor("#F2F2EE")
-    private val RESIDENTIAL = Color.parseColor("#EBEBE6")
-    private val PARK = Color.parseColor("#CDEBC5")
-    private val WOOD = Color.parseColor("#C3E2B9")
-    private val WATER = Color.parseColor("#A8D4F5")
-    private val BUILDING = Color.parseColor("#E2E0DB")
-    private val BUILDING_3D = Color.parseColor("#E4E2DD")
-    private val ROAD = Color.WHITE
-    private val ROAD_CASING = Color.parseColor("#D2D5DA")
-    private val MOTORWAY = Color.parseColor("#FDD663")
-    private val MOTORWAY_CASING = Color.parseColor("#E3AC2F")
-    private val TRUNK = Color.parseColor("#FFE8A3")
-    private val TRUNK_CASING = Color.parseColor("#E6C46C")
+    private class Palette(
+        val land: String,
+        val residential: String,
+        val park: String,
+        val wood: String,
+        val water: String,
+        val building: String,
+        val building3d: String,
+        val building3dOpacity: Float,
+        val road: String,
+        val roadCasing: String,
+        val motorway: String,
+        val motorwayCasing: String,
+        val trunk: String,
+        val trunkCasing: String,
+    )
+
+    private val DAY = Palette(
+        land = "#F2F2EE", residential = "#EBEBE6", park = "#CDEBC5", wood = "#C3E2B9",
+        water = "#A8D4F5", building = "#E2E0DB", building3d = "#E4E2DD", building3dOpacity = 0.55f,
+        road = "#FFFFFF", roadCasing = "#D2D5DA",
+        motorway = "#FDD663", motorwayCasing = "#E3AC2F", trunk = "#FFE8A3", trunkCasing = "#E6C46C",
+    )
+
+    private val NIGHT = Palette(
+        land = "#1B222C", residential = "#1F2731", park = "#1C3024", wood = "#1A2E22",
+        water = "#0F2A44", building = "#262E39", building3d = "#2E3743", building3dOpacity = 0.6f,
+        road = "#3D4757", roadCasing = "#28303B",
+        motorway = "#9A7A34", motorwayCasing = "#5F4C22", trunk = "#6E6040", trunkCasing = "#4A4130",
+    )
 
     /** Shops, cafés, … appear only when zoomed right in, like the navigation view of Waze. */
     private const val POI_MIN_ZOOM = 16.5f
 
-    fun applyDay(style: Style) {
+    fun apply(style: Style, night: Boolean) {
+        val p = if (night) NIGHT else DAY
         for (layer in style.layers) {
             try {
                 when (layer) {
-                    is BackgroundLayer -> layer.setProperties(backgroundColor(LAND))
-                    is FillLayer -> fill(layer)
-                    // Light, see-through blocks: context without hiding the road ahead.
+                    is BackgroundLayer -> layer.setProperties(backgroundColor(Color.parseColor(p.land)))
+                    is FillLayer -> fill(layer, p)
+                    // See-through blocks: context without hiding the road ahead.
                     is FillExtrusionLayer ->
                         if (layer.sourceLayer == "building") {
-                            layer.setProperties(fillExtrusionColor(BUILDING_3D), fillExtrusionOpacity(0.55f))
+                            layer.setProperties(
+                                fillExtrusionColor(Color.parseColor(p.building3d)),
+                                fillExtrusionOpacity(p.building3dOpacity),
+                            )
                         }
-                    is LineLayer -> line(layer)
+                    is LineLayer -> line(layer, p)
                     is SymbolLayer ->
                         if (layer.sourceLayer == "poi" && layer.minZoom < POI_MIN_ZOOM) layer.minZoom = POI_MIN_ZOOM
                 }
@@ -65,40 +87,41 @@ object MapLook {
         }
     }
 
-    private fun fill(layer: FillLayer) {
+    private fun fill(layer: FillLayer, p: Palette) {
         val id = layer.id.lowercase()
         val color = when (layer.sourceLayer) {
-            "water" -> WATER
-            "park" -> PARK
-            "building" -> BUILDING
+            "water" -> p.water
+            "park" -> p.park
+            "building" -> p.building
             "landcover" -> when {
-                "wood" in id || "forest" in id -> WOOD
-                "grass" in id || "meadow" in id || "park" in id -> PARK
+                "wood" in id || "forest" in id -> p.wood
+                "grass" in id || "meadow" in id || "park" in id -> p.park
                 else -> return
             }
             "landuse" -> when {
-                "residential" in id -> RESIDENTIAL
-                "park" in id || "cemetery" in id -> PARK
+                "residential" in id -> p.residential
+                "park" in id || "cemetery" in id -> p.park
                 else -> return
             }
             else -> return
         }
-        layer.setProperties(fillColor(color), fillOutlineColor(color))
+        val c = Color.parseColor(color)
+        layer.setProperties(fillColor(c), fillOutlineColor(c))
     }
 
-    private fun line(layer: LineLayer) {
+    private fun line(layer: LineLayer, p: Palette) {
         val id = layer.id.lowercase()
         when (layer.sourceLayer) {
-            "waterway" -> layer.setProperties(lineColor(WATER))
+            "waterway" -> layer.setProperties(lineColor(Color.parseColor(p.water)))
             "transportation" -> {
                 if (SKIP_ROADS.any { it in id }) return
                 val casing = "casing" in id || "outline" in id
                 val color = when {
-                    "motorway" in id -> if (casing) MOTORWAY_CASING else MOTORWAY
-                    "trunk" in id -> if (casing) TRUNK_CASING else TRUNK
-                    else -> if (casing) ROAD_CASING else ROAD
+                    "motorway" in id -> if (casing) p.motorwayCasing else p.motorway
+                    "trunk" in id -> if (casing) p.trunkCasing else p.trunk
+                    else -> if (casing) p.roadCasing else p.road
                 }
-                layer.setProperties(lineColor(color))
+                layer.setProperties(lineColor(Color.parseColor(color)))
             }
         }
     }

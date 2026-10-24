@@ -49,7 +49,7 @@ import org.maplibre.geojson.Point
 
 /**
  * MapLibre vector map for the dash (phone preview and bike, see [DashMapEngine]) — OpenFreeMap
- * tiles with OpenCfMoto's own day look ([MapLook]) and pitch/3D when enabled.
+ * tiles with OpenCfMoto's own day/night look ([MapLook]) and pitch/3D when enabled.
  */
 class MapLibreDashController(
     private val context: Context,
@@ -365,7 +365,7 @@ class MapLibreDashController(
         styleReady = false
         m.setStyle(Style.Builder().fromUri(uri)) { style ->
             ensureBuildingExtrusion(style)
-            if (!night) MapLook.applyDay(style)
+            MapLook.apply(style, night)
             ensureOverlayLayers(style)
             styleReady = true
             pushLines()
