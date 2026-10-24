@@ -1013,7 +1013,7 @@ class GpxActivity : AppCompatActivity() {
         }
         resultsBox.removeAllViews()
         resultsBox.addView(TextView(this).apply {
-            text = getString(R.string.gpx_finding_poi, chip.label)
+            text = getString(R.string.gpx_finding_poi, NominatimSearch.chipLabel(this@GpxActivity, chip))
             setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
         })
         val units = MapPrefs.units(this)

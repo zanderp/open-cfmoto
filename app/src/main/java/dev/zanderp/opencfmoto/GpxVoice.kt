@@ -60,7 +60,7 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
                     if (preparedIdx != turn.index) {
                         preparedIdx = turn.index
                         val dist = GpxNav.roundedSpokenDistance(d, units)
-                        speak("In $dist, $phrase")
+                        speak(NavPhrases.inDistance(dist, phrase))
                     }
                 }
             }
@@ -71,8 +71,8 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
             val key = "${wpt.lat},${wpt.lon}"
             if (key != lastWptKey) {
                 lastWptKey = key
-                val name = wpt.name?.takeIf { it.isNotBlank() } ?: "waypoint"
-                speak("Approaching $name")
+                val name = wpt.name?.takeIf { it.isNotBlank() } ?: NavPhrases.waypoint
+                speak(NavPhrases.approaching(name))
             }
         }
     }
@@ -93,22 +93,7 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
         speak("${GpxNav.joinRouteSpeak(dir).replaceFirstChar { it.uppercase() }}, $dist")
     }
 
-    private fun dirPhrase(dir: GpxNav.TurnDir): String = when (dir) {
-        GpxNav.TurnDir.LEFT -> "turn left"
-        GpxNav.TurnDir.RIGHT -> "turn right"
-        GpxNav.TurnDir.SHARP_LEFT -> "make a sharp left"
-        GpxNav.TurnDir.SHARP_RIGHT -> "make a sharp right"
-        GpxNav.TurnDir.SLIGHT_LEFT -> "keep left"
-        GpxNav.TurnDir.SLIGHT_RIGHT -> "keep right"
-        GpxNav.TurnDir.UTURN -> "make a U-turn"
-        GpxNav.TurnDir.ROUNDABOUT -> "enter the roundabout"
-        GpxNav.TurnDir.MERGE_LEFT -> "merge left"
-        GpxNav.TurnDir.MERGE_RIGHT -> "merge right"
-        GpxNav.TurnDir.FORK_LEFT -> "keep left at the fork"
-        GpxNav.TurnDir.FORK_RIGHT -> "keep right at the fork"
-        GpxNav.TurnDir.ARRIVE -> "you have arrived"
-        GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> "continue straight"
-    }
+    private fun dirPhrase(dir: GpxNav.TurnDir): String = NavPhrases.turnPhrase(dir)
 
     fun speak(text: String) {
         if (!ready) return
