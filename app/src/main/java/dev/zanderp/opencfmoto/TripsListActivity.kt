@@ -69,7 +69,10 @@ class TripsListActivity : AppCompatActivity() {
         daySummary = findViewById(R.id.trips_day_summary)
         todayBtn = findViewById(R.id.trips_today)
 
-        findViewById<View>(R.id.trips_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.trips_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         findViewById<MaterialButton>(R.id.trips_day_prev).apply {
             setIconResource(R.drawable.ic_chevron_left)
             setOnClickListener { shiftDay(-1) }

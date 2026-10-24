@@ -45,7 +45,10 @@ class ScreenMarginsActivity : AppCompatActivity() {
             syncFromPrefs()
             refreshSummary()
         }
-        findViewById<View>(R.id.margins_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.margins_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
     }
 
     private fun bind(seekId: Int, valueId: Int, current: () -> Int) {

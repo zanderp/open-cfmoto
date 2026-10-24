@@ -39,7 +39,10 @@ class ButtonMappingActivity : AppCompatActivity() {
             insets
         }
 
-        findViewById<View>(R.id.mapping_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.mapping_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         buildGestureRows()
         buildPlaceRows()
 

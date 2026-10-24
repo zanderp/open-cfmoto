@@ -181,6 +181,7 @@ class GpxActivity : AppCompatActivity() {
         findViewById<View>(R.id.map_row_offline).setOnClickListener { showPage(R.id.map_page_offline) }
         findViewById<View>(R.id.map_row_advanced).setOnClickListener { showPage(R.id.map_page_advanced) }
         findViewById<View>(R.id.map_back).setOnClickListener {
+            it.navHaptic()
             val page = openPage
             if (page != null) showPage(pages[page]?.second) else finish()
         }
@@ -315,14 +316,20 @@ class GpxActivity : AppCompatActivity() {
     /** Show sub-page [pageId], or the main page when null. */
     private fun showPage(pageId: Int?) {
         val target = pageId?.takeIf { it in pages }
+        val fromId = openPage ?: R.id.map_page_main
+        val toId = target ?: R.id.map_page_main
+        val forward = depth(target) >= depth(openPage)
         openPage = target
-        findViewById<View>(R.id.map_page_main).visibility = if (target == null) View.VISIBLE else View.GONE
-        for (id in pages.keys) {
-            findViewById<View>(id).visibility = if (id == target) View.VISIBLE else View.GONE
+        for (id in pages.keys + R.id.map_page_main) {
+            if (id != fromId && id != toId) findViewById<View>(id).visibility = View.GONE
         }
+        PageSlide.swap(findViewById(fromId), findViewById(toId), forward)
         findViewById<TextView>(R.id.map_title).setText(target?.let { pages[it]?.first } ?: R.string.gpx_map)
         pageBack.isEnabled = target != null
     }
+
+    /** How deep [pageId] sits under the main page (0), so a step up slides back. */
+    private fun depth(pageId: Int?): Int = if (pageId == null) 0 else 1 + depth(pages[pageId]?.second)
 
     /** Yes/no preference as a switch row: the row toggles it, [write] saves and refreshes. */
     private fun bindSwitch(rowId: Int, switchId: Int, read: () -> Boolean, write: (Boolean) -> Unit) {

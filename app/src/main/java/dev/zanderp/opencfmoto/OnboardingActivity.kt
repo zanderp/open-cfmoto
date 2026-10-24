@@ -85,7 +85,10 @@ class OnboardingActivity : AppCompatActivity() {
         findViewById<View>(R.id.ob_open_settings).setOnClickListener { SetupHelper.openAppSettings(this) }
         findViewById<View>(R.id.ob_aa_install).setOnClickListener { SetupHelper.openAndroidAuto(this) }
         findViewById<View>(R.id.ob_aa_open).setOnClickListener { SetupHelper.openAndroidAutoSettings(this) }
-        findViewById<View>(R.id.ob_back).setOnClickListener { goBack() }
+        findViewById<View>(R.id.ob_back).setOnClickListener {
+            it.navHaptic()
+            goBack()
+        }
         findViewById<View>(R.id.ob_primary).setOnClickListener { onPrimary() }
         findViewById<View>(R.id.ob_secondary).setOnClickListener { onSecondary() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -111,6 +114,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun show(target: Page) {
+        val from = page
         page = target
         val pages = mapOf(
             Page.WELCOME to R.id.ob_page_welcome,
@@ -118,7 +122,12 @@ class OnboardingActivity : AppCompatActivity() {
             Page.ANDROID_AUTO to R.id.ob_page_aa,
             Page.BIKE to R.id.ob_page_bike,
         )
-        for ((p, id) in pages) findViewById<View>(id).visibility = if (p == target) View.VISIBLE else View.GONE
+        for ((p, id) in pages) if (p != target && p != from) findViewById<View>(id).visibility = View.GONE
+        PageSlide.swap(
+            findViewById(pages.getValue(from)),
+            findViewById(pages.getValue(target)),
+            forward = target.ordinal >= from.ordinal,
+        )
         findViewById<View>(R.id.ob_back).visibility = if (target == Page.WELCOME) View.INVISIBLE else View.VISIBLE
         val count = Page.entries.size
         findViewById<TextView>(R.id.ob_step).text = getString(R.string.ob_step, target.ordinal + 1, count)

@@ -76,6 +76,9 @@ class SetupActivity : AppCompatActivity() {
     private fun parentOf(rowId: Int?): Int? =
         if (rowId != null && rowId in expertRows) R.id.hub_expert else null
 
+    /** How deep [rowId]'s page sits under the main page (0), so a step up slides back. */
+    private fun depth(rowId: Int?): Int = if (rowId == null) 0 else 1 + depth(parentOf(rowId))
+
     private val importSettingsLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -115,6 +118,7 @@ class SetupActivity : AppCompatActivity() {
         for ((rowId, _) in sections) findViewById<View>(rowId).setOnClickListener { showSection(rowId) }
         findViewById<View>(R.id.hub_guided).setOnClickListener { OnboardingActivity.start(this) }
         findViewById<View>(R.id.settings_back).setOnClickListener {
+            it.navHaptic()
             if (openSection != null) showSection(parentOf(openSection)) else finish()
         }
         sectionBack = object : OnBackPressedCallback(false) {
@@ -245,12 +249,15 @@ class SetupActivity : AppCompatActivity() {
     /** Show the sub-page behind hub row [rowId], or the hub itself when null. */
     private fun showSection(rowId: Int?) {
         val target = rowId?.let { sections[it] }
-        openSection = if (target != null) rowId else null
-        findViewById<View>(R.id.settings_hub).visibility = if (target == null) View.VISIBLE else View.GONE
-        for ((_, section) in sections) {
-            findViewById<View>(section.first).visibility =
-                if (section.first == target?.first) View.VISIBLE else View.GONE
+        val section = if (target != null) rowId else null
+        val fromId = openSection?.let { sections[it]?.first } ?: R.id.settings_hub
+        val toId = target?.first ?: R.id.settings_hub
+        val forward = depth(section) >= depth(openSection)
+        openSection = section
+        for (id in sections.values.map { it.first } + R.id.settings_hub) {
+            if (id != fromId && id != toId) findViewById<View>(id).visibility = View.GONE
         }
+        PageSlide.swap(findViewById(fromId), findViewById(toId), forward)
         findViewById<TextView>(R.id.settings_title).setText(target?.second ?: R.string.settings_title)
         sectionBack.isEnabled = target != null
     }

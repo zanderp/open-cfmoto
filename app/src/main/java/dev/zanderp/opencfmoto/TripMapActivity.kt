@@ -44,7 +44,10 @@ class TripMapActivity : AppCompatActivity() {
         }
 
         map = findViewById(R.id.map)
-        findViewById<android.view.View>(R.id.trip_map_back).setOnClickListener { finish() }
+        findViewById<android.view.View>(R.id.trip_map_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
         map.setUseDataConnection(true)

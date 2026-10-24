@@ -59,6 +59,8 @@ class QrScanActivity : AppCompatActivity() {
 
     private lateinit var choosePage: View
     private lateinit var cameraPage: View
+    /** On step 2 (the camera), even while the slide to it is still running. */
+    private var onCamera = false
 
     /** Back on the camera page returns to the choices instead of leaving. */
     private val backToChoices = object : OnBackPressedCallback(false) {
@@ -102,7 +104,10 @@ class QrScanActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backToChoices)
 
         // Step 1: the choices.
-        findViewById<View>(R.id.qr_choose_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.qr_choose_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         findViewById<View>(R.id.qr_opt_scan).setOnClickListener { showCamera() }
         findViewById<View>(R.id.btn_qr_photo).setOnClickListener {
             photoPicker.launch("image/*")
@@ -116,7 +121,10 @@ class QrScanActivity : AppCompatActivity() {
         }
 
         // Step 2: the camera.
-        findViewById<View>(R.id.qr_back).setOnClickListener { showChoices() }
+        findViewById<View>(R.id.qr_back).setOnClickListener {
+            it.navHaptic()
+            showChoices()
+        }
         findViewById<ImageButton>(R.id.qr_torch).setOnClickListener { toggleTorch() }
         findViewById<View>(R.id.btn_zoom_1x).setOnClickListener { setZoom(1f) }
         findViewById<View>(R.id.btn_zoom_2x).setOnClickListener { setZoom(2f) }
@@ -135,13 +143,13 @@ class QrScanActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(STATE_CAMERA, cameraPage.visibility == View.VISIBLE)
+        outState.putBoolean(STATE_CAMERA, onCamera)
     }
 
     override fun onResume() {
         super.onResume()
         // Back from app settings with the camera now allowed.
-        if (cameraPage.visibility == View.VISIBLE && !cameraStarted &&
+        if (onCamera && !cameraStarted &&
             SetupHelper.isGranted(this, Manifest.permission.CAMERA)
         ) {
             startCamera()
@@ -156,8 +164,8 @@ class QrScanActivity : AppCompatActivity() {
 
     /** Step 2: full-screen camera with white system icons; asks for the camera first if needed. */
     private fun showCamera() {
-        choosePage.visibility = View.GONE
-        cameraPage.visibility = View.VISIBLE
+        onCamera = true
+        PageSlide.swap(choosePage, cameraPage, forward = true)
         backToChoices.isEnabled = true
         setLightSystemBars(false)
         if (SetupHelper.isGranted(this, Manifest.permission.CAMERA)) {
@@ -170,9 +178,9 @@ class QrScanActivity : AppCompatActivity() {
 
     /** Step 1: the choices. The camera is released so it never runs behind this page. */
     private fun showChoices() {
+        onCamera = false
         stopCamera()
-        cameraPage.visibility = View.GONE
-        choosePage.visibility = View.VISIBLE
+        PageSlide.swap(cameraPage, choosePage, forward = false)
         backToChoices.isEnabled = false
         setLightSystemBars(true)
     }

@@ -84,7 +84,10 @@ class GarageActivity : AppCompatActivity() {
         }
         container = findViewById(R.id.garage_container)
         empty = findViewById(R.id.garage_empty)
-        findViewById<View>(R.id.garage_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.garage_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         findViewById<MaterialButton>(R.id.garage_scan).apply {
             setIconResource(R.drawable.ic_qr)
             setOnClickListener {

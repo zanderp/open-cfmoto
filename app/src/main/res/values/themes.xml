@@ -41,9 +41,19 @@
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.OpenCfMoto.Slide</item>
     </style>
 
     <style name="Theme.OpenCfMoto" parent="Base.Theme.OpenCfMoto" />
+
+    <!-- Screens slide in from the right and back out to the right (the bike dash, a Presentation,
+         is not an activity and keeps no animation). -->
+    <style name="Animation.OpenCfMoto.Slide" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
 
     <!-- Bike dash (VideoPipeline Presentation) and the phone screens that mirror it: the original
          dark cockpit look, independent of the phone theme above. -->
@@ -85,6 +95,11 @@
         <item name="android:navigationBarColor">@color/black</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- The phone screen that mirrors the dash (HudViewActivity): dark, but slides like the others. -->
+    <style name="Theme.OpenCfMoto.Dash.Phone">
+        <item name="android:windowAnimationStyle">@style/Animation.OpenCfMoto.Slide</item>
     </style>
 
     <!-- Primary CTA: solid ink, generous height, softly rounded. Height grows with font scale. -->

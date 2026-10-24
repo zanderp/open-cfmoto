@@ -46,7 +46,10 @@ class AboutActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btn_about_license).setOnClickListener {
             openUrl(URL_NOTICE)
         }
-        findViewById<View>(R.id.about_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.about_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
     }
 
     private fun openUrl(url: String) {

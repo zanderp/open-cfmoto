@@ -56,6 +56,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var connectBtn: Button
     private lateinit var toggleLogBtn: Button
     private lateinit var bottomNav: BottomNavigationView
+    /** Tab whose page is showing (0 before the first one), so a switch slides toward its side. */
+    private var shownTab = 0
     private var heroPhotoKey: String? = null
     private var heroPhoto: Bitmap? = null
     private lateinit var prober: EasyConnProber
@@ -460,7 +462,12 @@ class MainActivity : AppCompatActivity() {
         bottomNav = findViewById(R.id.bottom_nav)
         bottomNav.inflateMenu(R.menu.main_tabs)
         bottomNav.isItemActiveIndicatorEnabled = false
-        bottomNav.setOnItemSelectedListener { item -> showTab(item.itemId); true }
+        bottomNav.setOnItemSelectedListener { item ->
+            // Taps only: the selection restored in onCreate happens before the first layout.
+            if (item.itemId != shownTab && bottomNav.isLaidOut) bottomNav.navHaptic()
+            showTab(item.itemId)
+            true
+        }
         val tab = savedInstanceState?.getInt(STATE_TAB, R.id.tab_vehicle) ?: R.id.tab_vehicle
         bottomNav.selectedItemId = tab
         showTab(tab)
@@ -971,9 +978,18 @@ class MainActivity : AppCompatActivity() {
             R.id.tab_me to R.id.page_me,
         )
         val shown = if (itemId in pages) itemId else R.id.tab_vehicle
+        val previous = pages[shownTab]
         for ((tab, page) in pages) {
-            findViewById<View>(page).visibility = if (tab == shown) View.VISIBLE else View.GONE
+            if (tab != shown && page != previous) findViewById<View>(page).visibility = View.GONE
         }
+        // Slide toward the tab's side of the bar: a tab on the right comes in from the right.
+        val order = pages.keys.toList()
+        PageSlide.swap(
+            previous?.let { findViewById(it) },
+            findViewById(pages.getValue(shown)),
+            forward = order.indexOf(shown) >= order.indexOf(shownTab),
+        )
+        shownTab = shown
         findViewById<View>(R.id.main).setBackgroundResource(
             if (shown == R.id.tab_vehicle) R.drawable.bg_home_gradient else R.color.bg,
         )

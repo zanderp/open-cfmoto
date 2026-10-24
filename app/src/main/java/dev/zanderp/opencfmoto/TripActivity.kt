@@ -67,7 +67,10 @@ class TripActivity : AppCompatActivity() {
             setIconResource(R.drawable.ic_tab_route)
             setOnClickListener { TripsListActivity.start(this@TripActivity) }
         }
-        findViewById<View>(R.id.trip_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.trip_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
 
         render(recorder.snapshot())
     }

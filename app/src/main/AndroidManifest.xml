@@ -116,7 +116,7 @@
         <activity
             android:name=".HudViewActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenCfMoto.Dash"
+            android:theme="@style/Theme.OpenCfMoto.Dash.Phone"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity

@@ -62,7 +62,10 @@ class ControlsActivity : AppCompatActivity() {
             }
         })
 
-        findViewById<View>(R.id.ctl_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.ctl_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         // Pill icons are set here, like the other library (res-auto) attributes in this app.
         findViewById<MaterialButton>(R.id.btn_back).setIconResource(R.drawable.ic_back_arrow)
         findViewById<MaterialButton>(R.id.btn_home).setIconResource(R.drawable.ic_home)

@@ -56,7 +56,10 @@ class CustomResolutionActivity : AppCompatActivity() {
             save()
             refresh()
         }
-        findViewById<View>(R.id.custom_res_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.custom_res_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
 
         listOf(R.id.match_w, R.id.match_h).forEach { id ->
             findViewById<EditText>(id).addTextChangedListener(SimpleWatcher { refreshMatchNote() })
