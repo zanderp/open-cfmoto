@@ -820,4 +820,22 @@
     <string name="trip_details">Ride details</string>
     <string name="trip_not_found">Trip not found</string>
     <string name="trips_avg_max">Avg %1$d km/h · max %2$d km/h</string>
+    <string name="garage_intro">Each bike keeps its own settings. Tap a bike to choose or edit it.</string>
+    <string name="garage_tap_to_choose">Tap to choose or edit</string>
+    <string name="garage_use_bike">Use this bike</string>
+    <string name="garage_rename">Rename</string>
+    <string name="garage_add_photo">Add a photo</string>
+    <string name="garage_change_photo">Change the photo</string>
+    <string name="garage_remove_photo">Remove the photo</string>
+    <string name="garage_remove_bike">Remove this bike</string>
+    <string name="garage_added">%1$s added</string>
+    <string name="garage_selected">%1$s selected</string>
+    <string name="garage_image_failed">Couldn\'t read that image</string>
+    <string name="garage_bike_name">Bike name</string>
+    <string name="garage_rename_title">Rename the bike</string>
+    <string name="garage_save">Save</string>
+    <string name="garage_remove_title">Remove %1$s?</string>
+    <string name="garage_remove_message">This forgets its pairing, photo and settings. You can scan the dash QR again later.</string>
+    <string name="garage_remove">Remove</string>
+    <string name="garage_add_bike">Add a bike</string>
 </resources>

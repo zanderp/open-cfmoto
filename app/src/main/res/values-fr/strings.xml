@@ -636,4 +636,22 @@
         <item quantity="many">%1$d trajets · %2$.1f km</item>
         <item quantity="other">%1$d trajets · %2$.1f km</item>
     </plurals>
+    <string name="garage_intro">Chaque moto garde ses propres réglages. Touche une moto pour la choisir ou la modifier.</string>
+    <string name="garage_tap_to_choose">Touche pour la choisir ou la modifier</string>
+    <string name="garage_use_bike">Utiliser cette moto</string>
+    <string name="garage_rename">Renommer</string>
+    <string name="garage_add_photo">Ajouter une photo</string>
+    <string name="garage_change_photo">Changer la photo</string>
+    <string name="garage_remove_photo">Retirer la photo</string>
+    <string name="garage_remove_bike">Supprimer cette moto</string>
+    <string name="garage_added">%1$s ajoutée</string>
+    <string name="garage_selected">%1$s sélectionnée</string>
+    <string name="garage_image_failed">Impossible de lire cette image</string>
+    <string name="garage_bike_name">Nom de la moto</string>
+    <string name="garage_rename_title">Renommer la moto</string>
+    <string name="garage_save">Enregistrer</string>
+    <string name="garage_remove_title">Supprimer %1$s ?</string>
+    <string name="garage_remove_message">La moto, sa photo et ses réglages seront oubliés. Tu pourras rescanner le QR du tableau de bord plus tard.</string>
+    <string name="garage_remove">Supprimer</string>
+    <string name="garage_add_bike">Ajouter une moto</string>
 </resources>
