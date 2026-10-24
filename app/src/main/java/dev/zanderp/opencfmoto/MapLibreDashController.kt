@@ -48,7 +48,8 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 
 /**
- * MapLibre vector map for phone Dash preview — OpenFreeMap style with pitch/3D when enabled.
+ * MapLibre vector map for the dash (phone preview and bike, see [DashMapEngine]) — OpenFreeMap
+ * tiles with OpenCfMoto's own day look ([MapLook]) and pitch/3D when enabled.
  */
 class MapLibreDashController(
     private val context: Context,
@@ -57,6 +58,7 @@ class MapLibreDashController(
     private var map: MapLibreMap? = null
     private var styleReady = false
     private var pendingStyleUri: String? = null
+    private var night = false
     private var buildings3d = true
 
     private var remainPts: List<LatLng> = emptyList()
@@ -77,7 +79,7 @@ class MapLibreDashController(
     fun onCreate(savedInstanceState: Bundle?) {
         mapView.onCreate(savedInstanceState)
         // Offline diagnostics: if the style/tiles can't load and no downloaded region covers the
-        // view, this fires — the bike keeps its osmdroid raster engine as the offline map.
+        // view, this fires (downloaded areas cover offline riding; see RegionPackStore).
         mapView.addOnDidFailLoadingMapListener { err ->
             LogBus.log("[MAP] MapLibre load failed (offline? no region for area?): $err")
         }
@@ -210,6 +212,7 @@ class MapLibreDashController(
         zoom: Double,
         headingUp: Boolean = true,
         moving: Boolean = true,
+        easeMs: Int = 280,
     ) {
         val m = map ?: return
         me = LatLng(lat, lon)
@@ -228,7 +231,8 @@ class MapLibreDashController(
             .bearing(bearing)
             .tilt(tilt)
             .build()
-        m.easeCamera(CameraUpdateFactory.newCameraPosition(pos), 280)
+        val update = CameraUpdateFactory.newCameraPosition(pos)
+        if (easeMs > 0) m.easeCamera(update, easeMs) else m.moveCamera(update)
     }
 
     fun setCenter(lat: Double, lon: Double, zoom: Double = 14.0) {
@@ -349,9 +353,11 @@ class MapLibreDashController(
         )
     }
 
-    private fun styleUri(night: Boolean): String =
-        RegionPackStore.localStyleUri(context, night)
+    private fun styleUri(night: Boolean): String {
+        this.night = night
+        return RegionPackStore.localStyleUri(context, night)
             ?: if (night) STYLE_NIGHT else STYLE_DAY
+    }
 
     private fun loadStyle(uri: String) {
         pendingStyleUri = uri
@@ -359,6 +365,7 @@ class MapLibreDashController(
         styleReady = false
         m.setStyle(Style.Builder().fromUri(uri)) { style ->
             ensureBuildingExtrusion(style)
+            if (!night) MapLook.applyDay(style)
             ensureOverlayLayers(style)
             styleReady = true
             pushLines()

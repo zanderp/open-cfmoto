@@ -114,6 +114,8 @@
     <string name="gpx_slate">Ardoise</string>
     <string name="gpx_forest">Forêt</string>
     <string name="gpx_3d_buildings">Bâtiments 3D</string>
+    <string name="gpx_bike_classic_map">Carte classique sur la moto</string>
+    <string name="gpx_bike_classic_map_desc">Ancien moteur de carte, plus simple. À activer seulement si la carte clignote ou reste vide sur votre tableau de bord.</string>
     <string name="gpx_route_mode">Type de route</string>
     <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rapide = routes les plus rapides. Amusant = plus sinueux. Circuit = aller à un endroit et rentrer chez soi.</string>
     <string name="gpx_fast">Rapide</string>

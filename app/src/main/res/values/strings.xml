@@ -146,6 +146,8 @@
     <string name="gpx_slate">Slate</string>
     <string name="gpx_forest">Forest</string>
     <string name="gpx_3d_buildings">3D buildings</string>
+    <string name="gpx_bike_classic_map">Classic map on the bike</string>
+    <string name="gpx_bike_classic_map_desc">Older, simpler map engine. Only turn on if the map flickers or stays blank on your dash.</string>
     <string name="gpx_route_mode">Route type</string>
     <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Fast = quickest roads. Fun = twistier. Circuit = go to a place and return home.</string>
     <string name="gpx_fast">Fast</string>

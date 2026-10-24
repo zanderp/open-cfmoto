@@ -35,6 +35,7 @@ object MapPrefs {
     private const val KEY_AUTO_FINISH = "auto_finish_arrive"
     private const val KEY_CHROME = "chrome"
     private const val KEY_BUILDINGS_3D = "buildings_3d"
+    private const val KEY_BIKE_CLASSIC_MAP = "bike_classic_map"
     private const val KEY_ORS_KEY = "ors_api_key"
     private const val KEY_ROUTE_MODE = "route_mode"
     private const val KEY_AVOID_TOLLS = "avoid_tolls"
@@ -102,6 +103,16 @@ object MapPrefs {
 
     fun setBuildings3d(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_BUILDINGS_3D, on).apply()
+    }
+
+    /**
+     * Fallback for dashes where the vector map misbehaves: draw the bike map with the old
+     * osmdroid raster engine. Off by default; see [DashMapEngine].
+     */
+    fun bikeClassicMap(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BIKE_CLASSIC_MAP, false)
+
+    fun setBikeClassicMap(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_BIKE_CLASSIC_MAP, on).apply()
     }
 
     /**

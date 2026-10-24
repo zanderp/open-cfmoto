@@ -377,6 +377,9 @@ class GpxActivity : AppCompatActivity() {
         bindSwitch(R.id.map_buildings_row, R.id.gpx_buildings_switch, { MapPrefs.buildings3d(this) }) {
             MapPrefs.setBuildings3d(this, it)
         }
+        bindSwitch(R.id.map_bike_classic_row, R.id.gpx_bike_classic_switch, { MapPrefs.bikeClassicMap(this) }) {
+            MapPrefs.setBikeClassicMap(this, it)
+        }
         bindSwitch(R.id.map_tolls_row, R.id.gpx_avoid_tolls_switch, { MapPrefs.avoidTolls(this) }) {
             MapPrefs.setAvoidTolls(this, it)
         }

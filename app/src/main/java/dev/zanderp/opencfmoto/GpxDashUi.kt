@@ -14,6 +14,8 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -2285,9 +2287,16 @@ class GpxDashUi(
 
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         locationManager = lm
+        val fixFilter = FixFilter()
         val listener = object : LocationListener {
             override fun onLocationChanged(loc: Location) {
                 if (!isAlive() || released) return
+                if (!fixFilter.accept(
+                        loc.provider, loc.latitude, loc.longitude,
+                        if (loc.hasAccuracy()) loc.accuracy else null,
+                        loc.elapsedRealtimeNanos / 1_000_000L,
+                    )
+                ) return
                 lastLoc = loc
                 syncPlacesIfChanged()
                 val speedKmhEarly = loc.speed * 3.6f
@@ -2421,13 +2430,34 @@ class GpxDashUi(
                     else -> null
                 }
                 var subscribed = false
-                if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                var fused = false
+                // Android 12+: the fused provider blends GPS with motion sensors (steadier arrow,
+                // keeps tracking in tunnels / urban canyons). It already includes GPS, so we don't
+                // also subscribe to raw GPS — two slightly different positions would jitter.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    lm.allProviders.contains(LocationManager.FUSED_PROVIDER) &&
+                    lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)
+                ) {
+                    lm.requestLocationUpdates(
+                        LocationManager.FUSED_PROVIDER,
+                        LocationRequest.Builder(500L)
+                            .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                            .build(),
+                        ContextCompat.getMainExecutor(context),
+                        listener,
+                    )
+                    subscribed = true
+                    fused = true
+                    log("[GPX] location: fused provider (high accuracy)")
+                } else if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     lm.requestLocationUpdates(
                         LocationManager.GPS_PROVIDER, 800L, 1.5f, listener, Looper.getMainLooper(),
                     )
                     subscribed = true
                 }
-                if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                // Network fixes only fill gaps (no GPS yet / indoors) — FixFilter drops them while
+                // GPS is answering.
+                if (!fused && lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                     lm.requestLocationUpdates(
                         LocationManager.NETWORK_PROVIDER, 2_000L, 5f, listener,
                         Looper.getMainLooper(),

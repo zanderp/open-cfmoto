@@ -885,6 +885,29 @@
                                     android:text="@string/gpx_forest" />
                             </LinearLayout>
                         </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/map_bike_classic_row"
+                            style="@style/SwitchRow">
+
+                            <LinearLayout style="@style/SwitchRowText">
+
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/gpx_bike_classic_map" />
+
+                                <TextView
+                                    style="@style/SettingDesc"
+                                    android:text="@string/gpx_bike_classic_map_desc" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/gpx_bike_classic_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
