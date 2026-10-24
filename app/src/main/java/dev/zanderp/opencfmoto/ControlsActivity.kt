@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -40,7 +41,7 @@ class ControlsActivity : AppCompatActivity() {
     private var syncingVolumeUi = false
     private var padFullscreen = false
     private lateinit var insetsController: WindowInsetsControllerCompat
-    private lateinit var btnPadFullscreen: MaterialButton
+    private lateinit var btnPadFullscreen: ImageButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,12 +62,18 @@ class ControlsActivity : AppCompatActivity() {
             }
         })
 
+        findViewById<View>(R.id.ctl_back).setOnClickListener { finish() }
+        // Pill icons are set here, like the other library (res-auto) attributes in this app.
+        findViewById<MaterialButton>(R.id.btn_back).setIconResource(R.drawable.ic_back_arrow)
+        findViewById<MaterialButton>(R.id.btn_home).setIconResource(R.drawable.ic_home)
+        findViewById<MaterialButton>(R.id.btn_assistant).setIconResource(R.drawable.ic_mic)
+
         // Navigate-to box.
         val nav = findViewById<EditText>(R.id.et_nav)
         findViewById<MaterialButton>(R.id.btn_nav_go).setOnClickListener {
             val dest = nav.text?.toString()?.trim().orEmpty()
             if (dest.isEmpty()) {
-                Toast.makeText(this, "Type a destination first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.ctl_type_destination, Toast.LENGTH_SHORT).show()
             } else {
                 NavLauncher.navigate(this, dest, LogBus::log)
             }
@@ -153,70 +160,49 @@ class ControlsActivity : AppCompatActivity() {
     private fun setPadFullscreen(on: Boolean) {
         padFullscreen = on
         val hide = if (on) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.controls_header).visibility = hide
-        findViewById<View>(R.id.card_nav).visibility = hide
-        findViewById<View>(R.id.card_theme).visibility = hide
-        findViewById<View>(R.id.card_handlebar).visibility = hide
-        findViewById<View>(R.id.pad_intro).visibility = hide
-        findViewById<View>(R.id.tv_volume_hint).visibility = hide
+        for (id in FULLSCREEN_HIDDEN_IDS) findViewById<View>(id).visibility = hide
 
+        // The remote card takes the whole screen…
         val content = findViewById<LinearLayout>(R.id.controls_content)
-        val pad = findViewById<View>(R.id.card_pad)
-        val scroll = findViewById<android.widget.ScrollView>(R.id.controls_scroll)
-        scroll.isFillViewport = true
-
-        val contentLp = content.layoutParams
-        contentLp.height = if (on) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
-        content.layoutParams = contentLp
-
-        val padLp = pad.layoutParams as LinearLayout.LayoutParams
-        if (on) {
-            padLp.height = 0
-            padLp.weight = 1f
-            padLp.topMargin = 0
-        } else {
-            padLp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-            padLp.weight = 0f
-            padLp.topMargin = (12 * resources.displayMetrics.density).toInt()
+        content.layoutParams = content.layoutParams.apply {
+            height = if (on) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         }
+        val pad = findViewById<View>(R.id.card_pad)
+        val padLp = pad.layoutParams as LinearLayout.LayoutParams
+        padLp.height = if (on) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
+        padLp.weight = if (on) 1f else 0f
         pad.layoutParams = padLp
 
-        // Taller hit targets for gloves while riding.
-        val minH = ((if (on) 72 else 48) * resources.displayMetrics.density).toInt()
-        for (id in PAD_BUTTON_IDS) {
-            findViewById<View>(id).minimumHeight = minH
-        }
-        // Give the d-pad rows equal stretch so the pad uses the full height.
-        val rowWeight = if (on) 1f else 0f
-        val rowHeight = if (on) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
-        for (id in listOf(R.id.pad_row_knob, R.id.pad_row_mid, R.id.pad_row_down, R.id.pad_row_nav)) {
-            val row = findViewById<LinearLayout>(id)
-            val lp = row.layoutParams as LinearLayout.LayoutParams
-            lp.height = rowHeight
-            lp.weight = rowWeight
-            row.layoutParams = lp
-            row.gravity = android.view.Gravity.CENTER
-            for (i in 0 until row.childCount) {
-                val child = row.getChildAt(i)
-                if (child is MaterialButton) {
-                    val clp = child.layoutParams as LinearLayout.LayoutParams
-                    clp.height = if (on) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
-                    child.layoutParams = clp
-                }
-            }
-        }
+        // …and the D-pad grows so it's easy to hit with gloves while riding.
+        val metrics = resources.displayMetrics
+        val side = if (on) (minOf(metrics.widthPixels, metrics.heightPixels) * 0.62f).toInt() else dp(208)
+        resize(R.id.pad_dpad, side)
+        for (id in DPAD_KEY_IDS) resize(id, dp(if (on) 84 else 60))
+        resize(R.id.btn_select, dp(if (on) 104 else 76))
 
-        btnPadFullscreen.text = if (on) "Exit" else "Fullscreen"
+        btnPadFullscreen.setImageResource(if (on) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen)
+        btnPadFullscreen.contentDescription =
+            getString(if (on) R.string.ctl_exit_fullscreen else R.string.ctl_fullscreen)
 
         if (on) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
-            Toast.makeText(this, "Pad fullscreen — screen stays on. Press Back to exit.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.ctl_fullscreen_hint, Toast.LENGTH_SHORT).show()
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             insetsController.show(WindowInsetsCompat.Type.systemBars())
         }
     }
+
+    private fun resize(id: Int, size: Int) {
+        val view = findViewById<View>(id)
+        view.layoutParams = view.layoutParams.apply {
+            width = size
+            height = size
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     /** Match the SeekBar to the live music stream (and bridge pin, when capturing). */
     private fun syncVolumeUi() {
@@ -266,7 +252,7 @@ class ControlsActivity : AppCompatActivity() {
         }
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Start Android Auto or Map first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.ctl_start_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -280,7 +266,7 @@ class ControlsActivity : AppCompatActivity() {
         }
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Start Android Auto or Map first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.ctl_start_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }
@@ -297,11 +283,13 @@ class ControlsActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_MIC = 71
-        private val PAD_BUTTON_IDS = intArrayOf(
-            R.id.btn_knob_back, R.id.btn_dpad_up, R.id.btn_knob_fwd,
-            R.id.btn_dpad_left, R.id.btn_select, R.id.btn_dpad_right,
-            R.id.btn_dpad_down,
-            R.id.btn_back, R.id.btn_home, R.id.btn_assistant,
+        private val DPAD_KEY_IDS = intArrayOf(
+            R.id.btn_dpad_up, R.id.btn_dpad_down, R.id.btn_dpad_left, R.id.btn_dpad_right,
+        )
+        /** Everything but the remote itself, hidden in full-screen pad mode. */
+        private val FULLSCREEN_HIDDEN_IDS = intArrayOf(
+            R.id.controls_header, R.id.pad_intro, R.id.volume_block,
+            R.id.ctl_handlebar_label, R.id.card_handlebar,
         )
     }
 }

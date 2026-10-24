@@ -12,14 +12,22 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -27,6 +35,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import java.io.File
@@ -34,9 +43,26 @@ import java.io.FileOutputStream
 
 /**
  * Map hub: free ride, GPX tracks, OSM search/POI, favorites, markers, history —
- * then project to the bike Presentation (no MediaProjection).
+ * then project to the bike Presentation (no MediaProjection). The main page stays short; navigation
+ * settings, offline maps and advanced options are sub-pages of the same layout ([showPage]).
  */
 class GpxActivity : AppCompatActivity() {
+
+    /** A yes/no map preference shown as a switch, and how to read its saved value. */
+    private class SwitchBinding(val switch: MaterialSwitch, val read: () -> Boolean)
+    private val switches = mutableListOf<SwitchBinding>()
+    /** True while [refreshSettingsUi] syncs the switches, so their listeners don't write back. */
+    private var syncingSwitches = false
+
+    /** Sub-page → (title, page it goes back to; null = main page). */
+    private val pages = mapOf(
+        R.id.map_page_settings to (R.string.map_nav_settings to null),
+        R.id.map_page_offline to (R.string.map_offline_row to null),
+        R.id.map_page_advanced to (R.string.map_advanced to R.id.map_page_settings),
+    )
+    /** Open sub-page, or null on the main page. */
+    private var openPage: Int? = null
+    private lateinit var pageBack: OnBackPressedCallback
 
     private lateinit var fileLabel: TextView
     private lateinit var progressLabel: TextView
@@ -145,9 +171,21 @@ class GpxActivity : AppCompatActivity() {
         setContentView(R.layout.activity_gpx)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.gpx_activity_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(b.left + 16, b.top + 16, b.right + 16, b.bottom + 16)
+            v.setPadding(b.left, b.top, b.right, b.bottom)
             insets
         }
+        // Main page ⇄ sub-pages: the toolbar arrow and system back step up one level.
+        findViewById<View>(R.id.map_row_settings).setOnClickListener { showPage(R.id.map_page_settings) }
+        findViewById<View>(R.id.map_row_offline).setOnClickListener { showPage(R.id.map_page_offline) }
+        findViewById<View>(R.id.map_row_advanced).setOnClickListener { showPage(R.id.map_page_advanced) }
+        findViewById<View>(R.id.map_back).setOnClickListener {
+            val page = openPage
+            if (page != null) showPage(pages[page]?.second) else finish()
+        }
+        pageBack = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = showPage(openPage?.let { pages[it]?.second })
+        }
+        onBackPressedDispatcher.addCallback(this, pageBack)
         GpxOsmdroid.configure(this)
         fileLabel = findViewById(R.id.gpx_file_label)
         progressLabel = findViewById(R.id.gpx_progress_label)
@@ -193,13 +231,13 @@ class GpxActivity : AppCompatActivity() {
             MapPlaces.clearParked(this)
             refreshSettingsUi()
             refreshLists()
-            Toast.makeText(this, "Parked spot cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.map_parked_cleared, Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.gpx_set_home_hub).setOnClickListener {
             ensureLocationPermission()
             val near = lastKnown()
             if (near == null) {
-                Toast.makeText(this, "Need a GPS fix to set Home", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.map_need_gps_home, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             MapPlaces.setHome(
@@ -208,7 +246,7 @@ class GpxActivity : AppCompatActivity() {
             )
             refreshSettingsUi()
             refreshLists()
-            Toast.makeText(this, "Home saved", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.map_home_saved, Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.gpx_go_home_hub).setOnClickListener {
             val home = MapPlaces.home(this) ?: return@setOnClickListener
@@ -263,6 +301,38 @@ class GpxActivity : AppCompatActivity() {
             searchEdit.setText(q)
             searchEdit.post { runSearch() }
         }
+        val saved = savedInstanceState?.getString(STATE_PAGE)
+        showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        openPage?.let { outState.putString(STATE_PAGE, resources.getResourceEntryName(it)) }
+    }
+
+    /** Show sub-page [pageId], or the main page when null. */
+    private fun showPage(pageId: Int?) {
+        val target = pageId?.takeIf { it in pages }
+        openPage = target
+        findViewById<View>(R.id.map_page_main).visibility = if (target == null) View.VISIBLE else View.GONE
+        for (id in pages.keys) {
+            findViewById<View>(id).visibility = if (id == target) View.VISIBLE else View.GONE
+        }
+        findViewById<TextView>(R.id.map_title).setText(target?.let { pages[it]?.first } ?: R.string.gpx_map)
+        pageBack.isEnabled = target != null
+    }
+
+    /** Yes/no preference as a switch row: the row toggles it, [write] saves and refreshes. */
+    private fun bindSwitch(rowId: Int, switchId: Int, read: () -> Boolean, write: (Boolean) -> Unit) {
+        val switch = findViewById<MaterialSwitch>(switchId)
+        findViewById<View>(rowId).setOnClickListener { switch.toggle() }
+        switch.setOnCheckedChangeListener { _, checked ->
+            if (!syncingSwitches && checked != read()) {
+                write(checked)
+                refreshSettingsUi()
+            }
+        }
+        switches += SwitchBinding(switch, read)
     }
 
     private fun wireSettingsSegments() {
@@ -286,29 +356,23 @@ class GpxActivity : AppCompatActivity() {
             NightPrefs.setTheme(this, MapTheme.NIGHT)
             refreshSettingsUi()
         }
-        findViewById<MaterialButton>(R.id.gpx_voice_on).setOnClickListener {
-            MapPrefs.setVoicePrompts(this, true)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_voice_row, R.id.gpx_voice_switch, { MapPrefs.voicePrompts(this) }) {
+            MapPrefs.setVoicePrompts(this, it)
         }
-        findViewById<MaterialButton>(R.id.gpx_voice_off).setOnClickListener {
-            MapPrefs.setVoicePrompts(this, false)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_next_stop_row, R.id.gpx_next_stop_switch, { MapPrefs.showNextStop(this) }) {
+            MapPrefs.setShowNextStop(this, it)
         }
-        findViewById<MaterialButton>(R.id.gpx_next_stop_on).setOnClickListener {
-            MapPrefs.setShowNextStop(this, true)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_auto_finish_row, R.id.gpx_auto_finish_switch, { MapPrefs.autoFinishOnArrive(this) }) {
+            MapPrefs.setAutoFinishOnArrive(this, it)
         }
-        findViewById<MaterialButton>(R.id.gpx_next_stop_off).setOnClickListener {
-            MapPrefs.setShowNextStop(this, false)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_buildings_row, R.id.gpx_buildings_switch, { MapPrefs.buildings3d(this) }) {
+            MapPrefs.setBuildings3d(this, it)
         }
-        findViewById<MaterialButton>(R.id.gpx_auto_finish_on).setOnClickListener {
-            MapPrefs.setAutoFinishOnArrive(this, true)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_tolls_row, R.id.gpx_avoid_tolls_switch, { MapPrefs.avoidTolls(this) }) {
+            MapPrefs.setAvoidTolls(this, it)
         }
-        findViewById<MaterialButton>(R.id.gpx_auto_finish_off).setOnClickListener {
-            MapPrefs.setAutoFinishOnArrive(this, false)
-            refreshSettingsUi()
+        bindSwitch(R.id.map_hwy_row, R.id.gpx_avoid_hwy_switch, { MapPrefs.avoidHighways(this) }) {
+            MapPrefs.setAvoidHighways(this, it)
         }
         findViewById<MaterialButton>(R.id.gpx_chrome_dark).setOnClickListener {
             MapPrefs.setChrome(this, MapChrome.DARK)
@@ -326,36 +390,12 @@ class GpxActivity : AppCompatActivity() {
             MapPrefs.setChrome(this, MapChrome.FOREST)
             refreshSettingsUi()
         }
-        findViewById<MaterialButton>(R.id.gpx_buildings_on).setOnClickListener {
-            MapPrefs.setBuildings3d(this, true)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_buildings_off).setOnClickListener {
-            MapPrefs.setBuildings3d(this, false)
-            refreshSettingsUi()
-        }
         findViewById<MaterialButton>(R.id.gpx_route_fast).setOnClickListener {
             MapPrefs.setRouteMode(this, RouteMode.FAST)
             refreshSettingsUi()
         }
         findViewById<MaterialButton>(R.id.gpx_route_fun).setOnClickListener {
             MapPrefs.setRouteMode(this, RouteMode.FUN)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_avoid_tolls_on).setOnClickListener {
-            MapPrefs.setAvoidTolls(this, true)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_avoid_tolls_off).setOnClickListener {
-            MapPrefs.setAvoidTolls(this, false)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_avoid_hwy_on).setOnClickListener {
-            MapPrefs.setAvoidHighways(this, true)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_avoid_hwy_off).setOnClickListener {
-            MapPrefs.setAvoidHighways(this, false)
             refreshSettingsUi()
         }
         findViewById<MaterialButton>(R.id.gpx_circuit_30).setOnClickListener {
@@ -429,47 +469,24 @@ class GpxActivity : AppCompatActivity() {
             R.id.gpx_theme_night to MapTheme.NIGHT,
         )
         highlight(
-            MapPrefs.voicePrompts(this),
-            R.id.gpx_voice_on to true,
-            R.id.gpx_voice_off to false,
-        )
-        highlight(
-            MapPrefs.showNextStop(this),
-            R.id.gpx_next_stop_on to true,
-            R.id.gpx_next_stop_off to false,
-        )
-        highlight(
-            MapPrefs.autoFinishOnArrive(this),
-            R.id.gpx_auto_finish_on to true,
-            R.id.gpx_auto_finish_off to false,
-        )
-        highlight(
             MapPrefs.chrome(this),
             R.id.gpx_chrome_dark to MapChrome.DARK,
             R.id.gpx_chrome_black to MapChrome.BLACK,
             R.id.gpx_chrome_slate to MapChrome.SLATE,
             R.id.gpx_chrome_forest to MapChrome.FOREST,
         )
+        val routeMode = MapPrefs.routeMode(this)
         highlight(
-            MapPrefs.buildings3d(this),
-            R.id.gpx_buildings_on to true,
-            R.id.gpx_buildings_off to false,
-        )
-        highlight(
-            MapPrefs.routeMode(this),
+            routeMode,
             R.id.gpx_route_fast to RouteMode.FAST,
             R.id.gpx_route_fun to RouteMode.FUN,
         )
-        highlight(
-            MapPrefs.avoidTolls(this),
-            R.id.gpx_avoid_tolls_on to true,
-            R.id.gpx_avoid_tolls_off to false,
+        findViewById<TextView>(R.id.map_route_desc).setText(
+            if (routeMode == RouteMode.FUN) R.string.map_route_fun_desc else R.string.map_route_fast_desc,
         )
-        highlight(
-            MapPrefs.avoidHighways(this),
-            R.id.gpx_avoid_hwy_on to true,
-            R.id.gpx_avoid_hwy_off to false,
-        )
+        syncingSwitches = true
+        for (binding in switches) binding.switch.isChecked = binding.read()
+        syncingSwitches = false
         highlight(
             nearestCircuitKm(MapPrefs.funCircuitKm(this)),
             R.id.gpx_circuit_30 to 30,
@@ -1014,10 +1031,7 @@ class GpxActivity : AppCompatActivity() {
     private fun showResults(list: List<MapPlace>) {
         resultsBox.removeAllViews()
         if (list.isEmpty()) {
-            resultsBox.addView(TextView(this).apply {
-                text = getString(R.string.gpx_no_results)
-                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-            })
+            resultsBox.addView(emptyLabel(R.string.gpx_no_results))
             return
         }
         for (p in list) {
@@ -1030,11 +1044,7 @@ class GpxActivity : AppCompatActivity() {
         val favs = MapPlaces.favorites(this)
         val marks = MapPlaces.markers(this)
         if (favs.isEmpty() && marks.isEmpty()) {
-            favBox.addView(TextView(this).apply {
-                text = getString(R.string.gpx_no_favorites_yet)
-                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                textSize = 13f
-            })
+            favBox.addView(emptyLabel(R.string.gpx_no_favorites_yet))
         } else {
             for (p in favs) favBox.addView(placeRow(p, showFav = false, showMarker = true, showGo = true, unfav = true))
             for (p in marks) {
@@ -1046,11 +1056,7 @@ class GpxActivity : AppCompatActivity() {
         val hist = MapPlaces.history(this)
             .filter { it.category != "mode" && it.category != "parking" }
         if (hist.isEmpty()) {
-            historyBox.addView(TextView(this).apply {
-                text = getString(R.string.gpx_no_history_yet)
-                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                textSize = 13f
-            })
+            historyBox.addView(emptyLabel(R.string.gpx_no_history_yet))
         } else {
             for (p in hist.take(12)) {
                 historyBox.addView(placeRow(p, showFav = true, showMarker = true, showGo = true))
@@ -1058,6 +1064,10 @@ class GpxActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * One place in a list: tapping the row goes there; the ⋮ button holds the rest (favourite, pin,
+     * remove), so each place is one clean line instead of a strip of buttons.
+     */
     private fun placeRow(
         display: MapPlace,
         showFav: Boolean,
@@ -1067,77 +1077,99 @@ class GpxActivity : AppCompatActivity() {
         unmark: Boolean = false,
         place: MapPlace = display,
     ): LinearLayout {
+        val canGo = showGo && !(place.lat == 0.0 && place.lon == 0.0)
         val row = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 8, 0, 8)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(64)
+            setPadding(dp(18), dp(10), dp(6), dp(10))
+            if (canGo) {
+                setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
+                setOnClickListener { navigateTo(place) }
+            }
         }
-        row.addView(TextView(this).apply {
+        row.addView(ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+            setBackgroundResource(R.drawable.bg_icon_circle)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            setImageResource(R.drawable.ic_place)
+            setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        })
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginStart = dp(14) }
+        }
+        texts.addView(TextView(this).apply {
             text = display.name
             setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
             textSize = 15f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
         })
         if (place.subtitle.isNotBlank()) {
-            row.addView(TextView(this).apply {
+            texts.addView(TextView(this).apply {
                 text = place.subtitle.take(90)
                 setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                textSize = 12f
+                textSize = 13f
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
             })
         }
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        if (showGo && !(place.lat == 0.0 && place.lon == 0.0)) {
-            actions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.main_go)
-                textSize = 12f
-                setOnClickListener { navigateTo(place) }
+        row.addView(texts)
+
+        val actions = buildList<Pair<Int, () -> Unit>> {
+            if (canGo) add(R.string.map_go to { navigateTo(place) })
+            if (showFav) add(R.string.map_add_favorite to {
+                MapPlaces.addFavorite(this@GpxActivity, place)
+                Toast.makeText(this@GpxActivity, getString(R.string.gpx_favorite_saved), Toast.LENGTH_SHORT).show()
+                refreshLists()
+            })
+            if (unfav) add(R.string.map_remove_favorite to {
+                MapPlaces.removeFavorite(this@GpxActivity, place)
+                refreshLists()
+            })
+            if (showMarker) add(R.string.map_pin to {
+                MapPlaces.addMarker(this@GpxActivity, place)
+                Toast.makeText(this@GpxActivity, getString(R.string.gpx_marker_saved), Toast.LENGTH_SHORT).show()
+                refreshLists()
+            })
+            if (unmark) add(R.string.map_delete to {
+                MapPlaces.deletePlace(this@GpxActivity, place)
+                Toast.makeText(this@GpxActivity, getString(R.string.gpx_deleted), Toast.LENGTH_SHORT).show()
+                refreshSettingsUi()
+                refreshLists()
             })
         }
-        if (showFav) {
-            actions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = "★"
-                textSize = 12f
-                setOnClickListener {
-                    MapPlaces.addFavorite(this@GpxActivity, place)
-                    Toast.makeText(this@GpxActivity, getString(R.string.gpx_favorite_saved), Toast.LENGTH_SHORT).show()
-                    refreshLists()
-                }
-            })
-        }
-        if (unfav) {
-            actions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.gpx_remove)
-                textSize = 12f
-                setOnClickListener {
-                    MapPlaces.removeFavorite(this@GpxActivity, place)
-                    refreshLists()
-                }
-            })
-        }
-        if (showMarker) {
-            actions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.gpx_marker_label)
-                textSize = 12f
-                setOnClickListener {
-                    MapPlaces.addMarker(this@GpxActivity, place)
-                    Toast.makeText(this@GpxActivity, getString(R.string.gpx_marker_saved), Toast.LENGTH_SHORT).show()
-                    refreshLists()
-                }
-            })
-        }
-        if (unmark) {
-            actions.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                text = getString(R.string.gpx_delete)
-                textSize = 12f
-                setOnClickListener {
-                    MapPlaces.deletePlace(this@GpxActivity, place)
-                    Toast.makeText(this@GpxActivity, getString(R.string.gpx_deleted), Toast.LENGTH_SHORT).show()
-                    refreshSettingsUi()
-                    refreshLists()
-                }
-            })
-        }
-        row.addView(actions)
+        row.addView(ImageButton(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+            setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
+            setImageResource(R.drawable.ic_more_vert)
+            setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+            contentDescription = getString(R.string.map_more)
+            setOnClickListener { anchor ->
+                PopupMenu(this@GpxActivity, anchor).apply {
+                    actions.forEachIndexed { i, (label, _) -> menu.add(0, i, i, label) }
+                    setOnMenuItemClickListener { item -> actions[item.itemId].second(); true }
+                }.show()
+            }
+        })
         return row
     }
+
+    /** Grey one-liner shown in an empty list (inset like the rows). */
+    private fun emptyLabel(textRes: Int): TextView = TextView(this).apply {
+        text = getString(textRes)
+        setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+        textSize = 14f
+        setPadding(dp(18), dp(14), dp(18), dp(14))
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun themeRes(attr: Int): Int =
+        TypedValue().also { theme.resolveAttribute(attr, it, true) }.resourceId
 
     private fun lastKnown(): Pair<Double, Double>? {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -1169,6 +1201,7 @@ class GpxActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SEARCH = "search_query"
+        private const val STATE_PAGE = "page"
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,

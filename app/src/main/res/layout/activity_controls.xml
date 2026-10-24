@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Controls, kept simple: a remote (round D-pad, knob, back/home/voice, volume) and the handlebar
+     buttons switch. "Navigate to" lives in the Rides tab and the map theme in Settings / Dash view,
+     so those cards stay here hidden only for the ids the activity still binds. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/controls_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="@color/bg"
+    tools:context=".ControlsActivity">
 
     <ScrollView
         android:id="@+id/controls_scroll"
@@ -11,453 +16,351 @@
         android:layout_height="match_parent"
         android:fillViewport="true">
 
-    <LinearLayout
-        android:id="@+id/controls_content"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
-
         <LinearLayout
-            android:id="@+id/controls_header"
+            android:id="@+id/controls_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/controls_controls"
-            android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="12dp"
-            android:text="@string/controls_drive_android_auto_without_touching_the_dash_typ"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- ===== Navigate to… ===== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_nav"
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
 
             <LinearLayout
+                android:id="@+id/controls_header"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_height="56dp"
+                android:layout_marginHorizontal="-12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/ctl_back"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/ob_back"
+                    android:src="@drawable/ic_chevron_left"
+                    android:tint="@color/text_primary" />
 
                 <TextView
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/controls_navigate_to"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/controls_type_an_address_or_place_the_route_appears_on_th"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/et_nav"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:hint="@string/controls_destination"
-                    android:inputType="textPostalAddress"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:text="@string/ctl_title"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_secondary" />
+                    android:textSize="18sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_nav_go"
-                    style="@style/Widget.OpenCfMoto.Segment.Phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/controls_navigate" />
+                <Space
+                    android:layout_width="48dp"
+                    android:layout_height="48dp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- ===== Map theme ===== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_theme"
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
+            <!-- Hidden: "Navigate to" moved to the Rides tab. Kept for the bound ids. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_nav"
+                style="@style/Card.OpenCfMoto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/controls_map_theme"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/theme_desc"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/controls_auto_switches_the_dash_map_to_dark_at_night_and_"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:baselineAligned="false"
+                    android:orientation="vertical">
+
+                    <EditText
+                        android:id="@+id/et_nav"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/controls_destination"
+                        android:inputType="textPostalAddress"
+                        android:maxLines="1" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_nav_go"
+                        style="@style/Widget.OpenCfMoto.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/controls_navigate" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Hidden: map theme lives in Settings and the Dash view. Kept for the bound ids. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_theme"
+                style="@style/Card.OpenCfMoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_auto"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
+                        style="@style/Widget.OpenCfMoto.Choice"
                         android:text="@string/controls_auto" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_day"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
+                        style="@style/Widget.OpenCfMoto.Choice"
                         android:text="@string/controls_day" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/theme_night"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
+                        style="@style/Widget.OpenCfMoto.Choice"
                         android:text="@string/controls_night" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-        <!-- ===== On-screen pad ===== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_pad"
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:id="@+id/pad_body"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/controls_on_screen_pad"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_pad_fullscreen"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/controls_fullscreen"
-                        android:textColor="@color/accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/pad_intro"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/controls_the_rotary_knob_steps_through_lists_the_arrows_j"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <!-- Volume: needed when handlebar ▲/▼ are hijacked for AA nav -->
-                <TextView
-                    android:id="@+id/tv_volume_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/controls_volume"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_volume_hint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/controls_phone_media_volume_nav_voice_music_use_this_when"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:id="@+id/volume_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/controls_low"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <SeekBar
-                        android:id="@+id/seek_volume"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="8dp"
-                        android:layout_weight="1"
-                        android:max="15"
-                        android:progress="8" />
-
-                    <TextView
-                        android:id="@+id/tv_volume_value"
-                        android:layout_width="28dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:text="@string/controls_8"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <!-- knob back / up / knob fwd -->
-                <LinearLayout
-                    android:id="@+id/pad_row_knob"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_knob_back"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_prev" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_up"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_knob_fwd"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_next" />
-                </LinearLayout>
-
-                <!-- left / OK / right -->
-                <LinearLayout
-                    android:id="@+id/pad_row_mid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_left"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_2" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_select"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="OK" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_right"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_3" />
-                </LinearLayout>
-
-                <!-- down -->
-                <LinearLayout
-                    android:id="@+id/pad_row_down"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_dpad_down"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_str_4" />
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-
-                <!-- back / home / assistant -->
-                <LinearLayout
-                    android:id="@+id/pad_row_nav"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_back"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_back" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_home"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_home" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_assistant"
-                        style="@style/Widget.OpenCfMoto.Segment.Phone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:text="@string/controls_voice" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ===== Handlebar buttons ===== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_handlebar"
-            style="@style/Card.OpenCfMoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
+            <!-- ===== Remote ===== -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_pad"
+                style="@style/Card.OpenCfMoto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="4dp">
 
-                <TextView
+                <LinearLayout
+                    android:id="@+id/pad_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/ctl_pad_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/ctl_pad_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="18sp" />
+
+                        <ImageButton
+                            android:id="@+id/btn_pad_fullscreen"
+                            style="@style/PadRound"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:padding="11dp"
+                            android:contentDescription="@string/ctl_fullscreen"
+                            android:src="@drawable/ic_fullscreen" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/pad_intro"
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/ctl_pad_desc" />
+
+                    <!-- D-pad in the middle, knob turns in the free bottom corners. -->
+                    <FrameLayout
+                        android:id="@+id/pad_cluster"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_weight="1">
+
+                        <FrameLayout
+                            android:id="@+id/pad_dpad"
+                            android:layout_width="208dp"
+                            android:layout_height="208dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_dpad_light">
+
+                            <ImageButton
+                                android:id="@+id/btn_dpad_up"
+                                style="@style/PadKey"
+                                android:layout_gravity="top|center_horizontal"
+                                android:contentDescription="@string/hud_up"
+                                android:src="@drawable/ic_chevron_up" />
+
+                            <ImageButton
+                                android:id="@+id/btn_dpad_down"
+                                style="@style/PadKey"
+                                android:layout_gravity="bottom|center_horizontal"
+                                android:contentDescription="@string/hud_down"
+                                android:src="@drawable/ic_chevron_down" />
+
+                            <ImageButton
+                                android:id="@+id/btn_dpad_left"
+                                style="@style/PadKey"
+                                android:layout_gravity="start|center_vertical"
+                                android:contentDescription="@string/hud_left"
+                                android:src="@drawable/ic_chevron_left" />
+
+                            <ImageButton
+                                android:id="@+id/btn_dpad_right"
+                                style="@style/PadKey"
+                                android:layout_gravity="end|center_vertical"
+                                android:contentDescription="@string/hud_right"
+                                android:src="@drawable/ic_chevron_right" />
+
+                            <TextView
+                                android:id="@+id/btn_select"
+                                android:layout_width="76dp"
+                                android:layout_height="76dp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/bg_dpad_ok_ink"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-medium"
+                                android:gravity="center"
+                                android:text="OK"
+                                android:textColor="@color/on_ink"
+                                android:textSize="18sp" />
+                        </FrameLayout>
+
+                        <ImageButton
+                            android:id="@+id/btn_knob_back"
+                            style="@style/PadRound"
+                            android:layout_gravity="bottom|start"
+                            android:contentDescription="@string/hud_knob_left"
+                            android:src="@drawable/ic_rotate_ccw" />
+
+                        <ImageButton
+                            android:id="@+id/btn_knob_fwd"
+                            style="@style/PadRound"
+                            android:layout_gravity="bottom|end"
+                            android:contentDescription="@string/hud_knob_right"
+                            android:src="@drawable/ic_rotate_cw" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/pad_row_nav"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-4dp"
+                        android:layout_marginTop="20dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_back"
+                            style="@style/Widget.OpenCfMoto.Button.PadPill"
+                            android:text="@string/controls_back" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_home"
+                            style="@style/Widget.OpenCfMoto.Button.PadPill"
+                            android:text="@string/controls_home" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_assistant"
+                            style="@style/Widget.OpenCfMoto.Button.PadPill"
+                            android:text="@string/controls_voice" />
+                    </LinearLayout>
+
+                    <!-- Volume: needed when the handlebar ▲/▼ drive Android Auto instead. -->
+                    <LinearLayout
+                        android:id="@+id/volume_block"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_volume_label"
+                            style="@style/SettingTitle"
+                            android:text="@string/ctl_volume" />
+
+                        <LinearLayout
+                            android:id="@+id/volume_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
+                            android:orientation="horizontal">
+
+                            <SeekBar
+                                android:id="@+id/seek_volume"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:progressBackgroundTint="@color/outline_strong"
+                                android:progressTint="@color/accent"
+                                android:thumbTint="@color/ink" />
+
+                            <TextView
+                                android:id="@+id/tv_volume_value"
+                                android:layout_width="36dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="end"
+                                android:textColor="@color/text_primary"
+                                android:textSize="15sp"
+                                tools:text="8" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_volume_hint"
+                            style="@style/SettingHelp"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/controls_phone_media_volume_nav_voice_music_use_this_when" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== Handlebar buttons ===== -->
+            <TextView
+                android:id="@+id/ctl_handlebar_label"
+                style="@style/SectionLabel"
+                android:text="@string/ctl_handlebar_title" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_handlebar"
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/controls_handlebar_buttons"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tv_touch_hint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:padding="10dp"
-                    android:background="@drawable/hint_pill"
-                    android:text="@string/controls_your_dash_is_a_touchscreen_just_tap_the_screen_t"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
-                    android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/tv_touch_hint"
+                        style="@style/SettingDesc"
+                        android:layout_marginTop="0dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingTop="14dp"
+                        android:text="@string/controls_your_dash_is_a_touchscreen_just_tap_the_screen_t"
+                        android:textColor="@color/status_busy"
+                        android:visibility="gone" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_control_aa"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/controls_handlebar_buttons_drive_android_auto"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    <LinearLayout style="@style/SettingBlock">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/controls_requires_the_phone_paired_to_the_bike_over_bluet"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_control_aa"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/controls_handlebar_buttons_drive_android_auto"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_customize"
-                    style="@style/Widget.OpenCfMoto.Segment.Phone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/controls_customize_buttons" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
+                        <TextView
+                            style="@style/SettingHelp"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/controls_requires_the_phone_paired_to_the_bike_over_bluet" />
+                    </LinearLayout>
+
+                    <View style="@style/RowDivider" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_customize"
+                        style="@style/Widget.OpenCfMoto.Button.Row"
+                        android:text="@string/controls_customize_buttons" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
     </ScrollView>
 </FrameLayout>

@@ -531,6 +531,63 @@
         <item name="android:tint">@color/white</item>
     </style>
 
+    <!-- Controls remote (light): round knob button, D-pad arrow and Back/Home/Voice pill. -->
+    <style name="PadRound">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/bg_pad_round</item>
+        <item name="android:padding">15dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/text_primary</item>
+    </style>
+
+    <style name="PadKey">
+        <item name="android:layout_width">60dp</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">15dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/text_primary</item>
+    </style>
+
+    <!-- Icon is set in code (ControlsActivity), next to the label. -->
+    <style name="Widget.OpenCfMoto.Button.PadPill" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">4dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/text_primary</item>
+    </style>
+
+    <!-- Square ink "search" button at the end of a search pill. -->
+    <style name="Widget.OpenCfMoto.Button.SearchGo" parent="Widget.Material3.Button">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="icon">@drawable/ic_search</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/on_ink</item>
+    </style>
+
     <!-- Thin cyan progress bar (onboarding steps). -->
     <style name="Widget.OpenCfMoto.Progress" parent="Widget.Material3.LinearProgressIndicator">
         <item name="indicatorColor">@color/accent</item>
