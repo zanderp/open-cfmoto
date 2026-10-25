@@ -4,6 +4,7 @@
 package dev.zanderp.opencfmoto
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -17,6 +18,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ContextThemeWrapper
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -225,7 +227,7 @@ class HudViewActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
-        val frame = FrameLayout(this).apply {
+        val frame = BikeFrame(this).apply {
             addView(root, FrameLayout.LayoutParams(bikeW, bikeH))
         }
         gpxHost.setBackgroundColor(Color.BLACK)
@@ -295,6 +297,18 @@ class HudViewActivity : AppCompatActivity() {
         gpxHost.visibility = View.GONE
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         insetsController.show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /**
+     * The bike's screen in the preview. The bike has no status bar nor camera notch, so the dash
+     * inside gets empty insets: the phone's (its notch, sideways) would shift the cards.
+     */
+    private class BikeFrame(ctx: Context) : FrameLayout(ctx) {
+        override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            val none = WindowInsets.Builder().build()
+            for (i in 0 until childCount) getChildAt(i).dispatchApplyWindowInsets(none)
+            return insets
+        }
     }
 
     /** The bike-sized frame scaled as one to fit the phone, centred (black around it). */

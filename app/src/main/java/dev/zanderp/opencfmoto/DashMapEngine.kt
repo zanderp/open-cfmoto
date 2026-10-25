@@ -208,6 +208,11 @@ class DashMapEngine(
         osm?.setBuildings3d(enabled)
     }
 
+    /** Bigger rider arrow, pins and stops (MapLibre; the classic map keeps its own). */
+    fun setMarkerScale(scale: Float) {
+        libre?.setMarkerScale(scale)
+    }
+
     fun applyTheme(night: Boolean) {
         libre?.applyTheme(night)
         osm?.applyTheme(night)

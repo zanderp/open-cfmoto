@@ -63,6 +63,8 @@ class MapLibreDashController(
     private var night = false
     private var buildings3d = true
     private var gestures = true
+    /** Size of the rider arrow, pins and stops (1 = the phone map; the bike's is bigger). */
+    private var markerScale = 1f
 
     private var remainPts: List<LatLng> = emptyList()
     private var donePts: List<LatLng> = emptyList()
@@ -136,6 +138,20 @@ class MapLibreDashController(
         styleReady = false
     }
     fun onLowMemory() = mapView.onLowMemory()
+
+    /** Rider arrow, pins and stops [scale] times their phone size (the bike map is read at arm's length). */
+    fun setMarkerScale(scale: Float) {
+        markerScale = scale
+        val style = map?.style ?: return
+        if (!styleReady) return
+        style.getLayer(LAYER_ME)?.setProperties(iconSize(ME_SIZE * scale))
+        style.getLayer(LAYER_DEST)?.setProperties(iconSize(DEST_SIZE * scale))
+        style.getLayer(LAYER_PINS)?.setProperties(iconSize(PIN_SIZE * scale))
+        style.getLayer(LAYER_STOPS)?.setProperties(
+            circleRadius(STOP_RADIUS * scale),
+            circleStrokeWidth(STOP_EDGE * scale),
+        )
+    }
 
     /** A still map (a preview in a scrolling page) leaves pans, zooms and taps to the page. */
     fun setGesturesEnabled(enabled: Boolean) {
@@ -530,9 +546,9 @@ class MapLibreDashController(
         style.addLayer(
             CircleLayer(LAYER_STOPS, SRC_STOPS).withProperties(
                 circleColor(Color.parseColor("#16BEE8")),
-                circleRadius(6.5f),
+                circleRadius(STOP_RADIUS * markerScale),
                 circleStrokeColor(Color.WHITE),
-                circleStrokeWidth(2.5f),
+                circleStrokeWidth(STOP_EDGE * markerScale),
             ),
         )
         // Places: CFMOTO-blue teardrops anchored at their point.
@@ -540,7 +556,7 @@ class MapLibreDashController(
             SymbolLayer(LAYER_PINS, SRC_PINS).withProperties(
                 // Each pin names its image: a star for favourites (see [pushPins]).
                 iconImage(Expression.get("img")),
-                iconSize(0.8f),
+                iconSize(PIN_SIZE * markerScale),
                 iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 iconAllowOverlap(true),
                 iconIgnorePlacement(true),
@@ -550,7 +566,7 @@ class MapLibreDashController(
         style.addLayer(
             SymbolLayer(LAYER_DEST, SRC_DEST).withProperties(
                 iconImage(IMG_DEST),
-                iconSize(1f),
+                iconSize(DEST_SIZE * markerScale),
                 iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 iconAllowOverlap(true),
                 iconIgnorePlacement(true),
@@ -560,7 +576,7 @@ class MapLibreDashController(
         style.addLayer(
             SymbolLayer(LAYER_ME, SRC_ME).withProperties(
                 iconImage(IMG_ME),
-                iconSize(0.9f),
+                iconSize(ME_SIZE * markerScale),
                 iconRotate(Expression.get("bearing")),
                 iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
                 iconAllowOverlap(true),
@@ -695,5 +711,10 @@ class MapLibreDashController(
         private const val IMG_DEST = "ocm-dest-pin"
         private const val IMG_PIN = "ocm-place-pin"
         private const val IMG_PIN_FAV = "ocm-place-pin-fav"
+        private const val ME_SIZE = 0.9f
+        private const val DEST_SIZE = 1f
+        private const val PIN_SIZE = 0.8f
+        private const val STOP_RADIUS = 6.5f
+        private const val STOP_EDGE = 2.5f
     }
 }

@@ -684,55 +684,55 @@
 
         <ImageButton
             android:id="@+id/gpx_btn_recenter"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_recenter_gps"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_gps" />
 
         <ImageButton
             android:id="@+id/gpx_btn_zoom_in"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_zoom_in"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_plus" />
 
         <ImageButton
             android:id="@+id/gpx_btn_zoom_out"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_zoom_out"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_minus" />
 
         <ImageButton
             android:id="@+id/gpx_btn_north"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_compass"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_compass" />
 
         <ImageButton
             android:id="@+id/gpx_open_menu"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_menu"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_menu" />
 
@@ -740,23 +740,23 @@
              FAB stack short enough for any panel height. -->
         <ImageButton
             android:id="@+id/gpx_btn_overview"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginTop="6dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/dash_fit_route"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_fit"
             android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/gpx_btn_mute"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:background="@drawable/bg_fab_circle"
             android:contentDescription="@string/controls_voice"
-            android:padding="11dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_fab_voice"
             android:visibility="gone" />

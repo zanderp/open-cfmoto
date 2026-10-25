@@ -142,6 +142,8 @@ class GpxDashUi(
         val mapHost = root.findViewById<FrameLayout>(R.id.gpx_map_host)
         val dashLocal = DashMapEngine(context, mapHost).also { dash = it }
         dashLocal.setBuildings3d(buildings3d)
+        // Read at arm's length on the bike: the arrow and the pins a third bigger than on the phone.
+        dashLocal.setMarkerScale(1.35f)
         dashLocal.onCreate(null)
         dashLocal.onResume()
 
