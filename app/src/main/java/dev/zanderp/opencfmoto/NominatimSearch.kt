@@ -65,6 +65,40 @@ object NominatimSearch {
     }
 
     /**
+     * As-you-type suggestions: Photon, ranked like [search]. Photon forgives typos ("Dijin" →
+     * Dijon, "Lyom" → Lyon); a second, towns-only query finds the city a typo meant even when
+     * places nearby look closer to what was typed. Photon only: Nominatim's usage policy forbids
+     * autocomplete.
+     */
+    fun suggestAsync(
+        query: String,
+        nearLat: Double? = null,
+        nearLon: Double? = null,
+        onResult: (List<MapPlace>) -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        thread(name = "place-suggest") {
+            try {
+                onResult(suggest(query, nearLat, nearLon))
+            } catch (e: Exception) {
+                onError(e.message ?: "Search failed")
+            }
+        }
+    }
+
+    private fun suggest(query: String, nearLat: Double?, nearLon: Double?): List<MapPlace> {
+        val q = query.trim()
+        if (q.isEmpty()) return emptyList()
+        val key = "s|" + cacheKey(q, nearLat, nearLon)
+        cacheGet(key)?.let { return it }
+        val found = fetchPhoton(q, nearLat, nearLon, limit = 6, settlementsOnly = false) +
+            fetchPhoton(q, nearLat, nearLon, limit = 4, settlementsOnly = true)
+        val result = rankScored(found, q, nearLat, nearLon, typing = true).take(6)
+        if (result.isNotEmpty()) cachePut(key, result)
+        return result
+    }
+
+    /**
      * Places of one OSM category ([key]=[value], e.g. amenity=parking) in a box around a point,
      * using Nominatim's category phrases: answers in under a second, even when Overpass is
      * overloaded. Unnamed places (most car parks) go by their brand, else by [unnamed] (the chip
@@ -158,18 +192,20 @@ object NominatimSearch {
         return rankScored(general + settlements, query, nearLat, nearLon)
     }
 
+    /** Photon places for [query]; biased towards [nearLat]/[nearLon] when they are known. */
     private fun fetchPhoton(
         query: String,
-        nearLat: Double,
-        nearLon: Double,
+        nearLat: Double?,
+        nearLon: Double?,
         limit: Int,
         settlementsOnly: Boolean,
     ): List<ScoredPlace> {
         val enc = AppHttp.encode(query)
         val bias = if (settlementsOnly) 0.12 else 0.2
-        var url =
-            "https://photon.komoot.io/api/?q=$enc&lat=$nearLat&lon=$nearLon&limit=$limit" +
-                "&location_bias_scale=$bias&lang=default"
+        var url = "https://photon.komoot.io/api/?q=$enc&limit=$limit&lang=default"
+        if (nearLat != null && nearLon != null) {
+            url += "&lat=$nearLat&lon=$nearLon&location_bias_scale=$bias"
+        }
         if (settlementsOnly) {
             url += "&osm_tag=place:city&osm_tag=place:town&osm_tag=place:municipality"
         }
@@ -257,6 +293,7 @@ object NominatimSearch {
         query: String,
         nearLat: Double?,
         nearLon: Double?,
+        typing: Boolean = false,
     ): List<MapPlace> {
         val q = query.trim().lowercase()
         return items
@@ -289,7 +326,8 @@ object NominatimSearch {
             .sortedByDescending { it.second }
             .map { it.first }
             .let(::dropSameAreaTwins)
-            .let { keepRealMatches(it, query, nearLat, nearLon) }
+            // While typing the word isn't finished, and a typo's best guess may not contain it.
+            .let { if (typing) it else keepRealMatches(it, query, nearLat, nearLon) }
             .map { it.place }
             .distinctBy { "${it.name.lowercase()}|${"%.3f".format(it.lat)}|${"%.3f".format(it.lon)}" }
             .take(12)

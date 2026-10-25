@@ -47,6 +47,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -99,6 +100,9 @@ class GpxActivity : AppCompatActivity() {
     private var pickedPlace: MapPlace? = null
     /** The list in the RESULTS panel, kept so closing a picked place goes back to it. */
     private var lastResults: List<MapPlace> = emptyList()
+    /** Bumped for each suggestion asked while typing, so a slower, older answer is dropped. */
+    private var suggestRequest = 0
+    private val suggestRunnable = Runnable { runSuggest() }
     private var placeFromResults = false
     /** Last place picked: the shortcuts search around it, else around the rider. */
     private var chipAnchor: MapPlace? = null
@@ -281,7 +285,11 @@ class GpxActivity : AppCompatActivity() {
         pageBack = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 val page = openPage
-                if (page != null) showPage(pages[page]?.second) else closePanel()
+                when {
+                    page != null -> showPage(pages[page]?.second)
+                    suggestionsShown() -> hideKeyboard()
+                    else -> closePanel()
+                }
             }
         }
         onBackPressedDispatcher.addCallback(this, pageBack)
@@ -326,6 +334,11 @@ class GpxActivity : AppCompatActivity() {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 runSearch(); true
             } else false
+        }
+        // Suggestions while typing, Google Maps style; the keyboard's search key still searches all.
+        searchEdit.doAfterTextChanged { onSearchTyped() }
+        searchEdit.setOnFocusChangeListener { _, focused ->
+            if (!focused) hideSuggestions() else if (searchEdit.text.isNullOrEmpty()) showHomeSuggestion()
         }
         wireSettingsSegments()
         findViewById<MaterialButton>(R.id.gpx_park_here).setOnClickListener { markParkingHere() }
@@ -635,7 +648,8 @@ class GpxActivity : AppCompatActivity() {
      */
     private fun updateChips() {
         val view = findViewById<View>(R.id.map_chips)
-        val want = sheet != Sheet.ROUTE && picking == null && (chipAnchor != null || myFix != null)
+        val want = sheet != Sheet.ROUTE && picking == null && !suggestionsShown() &&
+            (chipAnchor != null || myFix != null)
         if (want == chipsShown) return
         chipsShown = want
         view.animate().cancel()
@@ -671,6 +685,8 @@ class GpxActivity : AppCompatActivity() {
             fillSlot(place)
             return
         }
+        // Picked from the suggestions: the card needs the room the keyboard took.
+        hideKeyboard()
         if (openPage != null) showPage(null)
         if (sheet == Sheet.ROUTE) clearRoute()
         val fromResults = fromList ?: (sheet == Sheet.RESULTS || (sheet == Sheet.PLACE && placeFromResults))
@@ -1172,7 +1188,7 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun updateBack() {
-        pageBack.isEnabled = openPage != null || sheet != Sheet.NONE || picking != null
+        pageBack.isEnabled = openPage != null || sheet != Sheet.NONE || picking != null || suggestionsShown()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1903,6 +1919,8 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun runSearch() {
+        searchEdit.removeCallbacks(suggestRunnable)
+        suggestRequest++
         val q = searchEdit.text?.toString().orEmpty()
         if (q.isBlank()) {
             Toast.makeText(this, getString(R.string.gpx_type_place_name), Toast.LENGTH_SHORT).show()
@@ -2005,6 +2023,135 @@ class GpxActivity : AppCompatActivity() {
         }
         map?.setPins(list)
         frameResults(list)
+    }
+
+    /**
+     * Typing in the search bar: suggestions right under it from [SUGGEST_MIN_CHARS] letters, once
+     * typing pauses; home while the bar is empty.
+     */
+    private fun onSearchTyped() {
+        searchEdit.removeCallbacks(suggestRunnable)
+        suggestRequest++
+        // Text set by the screen itself (cleared bar, restored state) asks for nothing.
+        if (!searchEdit.hasFocus()) {
+            hideSuggestions()
+            return
+        }
+        val q = searchEdit.text?.toString()?.trim().orEmpty()
+        when {
+            q.length >= SUGGEST_MIN_CHARS -> searchEdit.postDelayed(suggestRunnable, SUGGEST_DELAY_MS)
+            q.isEmpty() -> showHomeSuggestion()
+            else -> hideSuggestions()
+        }
+    }
+
+    private fun runSuggest() {
+        val q = searchEdit.text?.toString()?.trim().orEmpty()
+        if (q.length < SUGGEST_MIN_CHARS || !searchEdit.hasFocus()) return
+        val request = ++suggestRequest
+        val near = searchCenter()
+        // Without a connection, the places of the downloaded areas.
+        fun offline() = OfflinePoiIndex.search(this, q, near?.first, near?.second, limit = 6)
+        NominatimSearch.suggestAsync(
+            q, near?.first, near?.second,
+            onResult = { list ->
+                val shown = list.ifEmpty { offline() }
+                runOnUiThread { deliverSuggestions(request, q, shown) }
+            },
+            onError = {
+                val shown = offline()
+                runOnUiThread { deliverSuggestions(request, q, shown) }
+            },
+        )
+    }
+
+    /** Only the answer to what is in the bar right now. */
+    private fun deliverSuggestions(request: Int, q: String, list: List<MapPlace>) {
+        if (isDestroyed || request != suggestRequest || !searchEdit.hasFocus()) return
+        if (searchEdit.text?.toString()?.trim() != q) return
+        if (list.isEmpty()) hideSuggestions() else showSuggestions(list)
+    }
+
+    /** The empty search bar offers home first, like Google Maps. */
+    private fun showHomeSuggestion() {
+        val home = MapPlaces.home(this)
+        if (home == null) hideSuggestions() else showSuggestions(listOf(home))
+    }
+
+    private fun suggestionsShown(): Boolean = findViewById<View>(R.id.map_suggest_scroll).isVisible
+
+    /** The list under the search bar, in the same card; past four lines it scrolls. */
+    private fun showSuggestions(list: List<MapPlace>) {
+        val scroll = findViewById<View>(R.id.map_suggest_scroll)
+        if (!scroll.isVisible) animateMapChrome()
+        val box = findViewById<LinearLayout>(R.id.map_suggest_box)
+        box.removeAllViews()
+        list.forEach { box.addView(suggestionRow(it)) }
+        scroll.updateLayoutParams<LinearLayout.LayoutParams> {
+            height = if (list.size > 4) dp(SUGGEST_LIST_DP) else LinearLayout.LayoutParams.WRAP_CONTENT
+        }
+        scroll.scrollTo(0, 0)
+        scroll.isVisible = true
+        findViewById<View>(R.id.map_suggest_divider).isVisible = true
+        updateChips()
+        updateBack()
+    }
+
+    private fun hideSuggestions() {
+        val scroll = findViewById<View>(R.id.map_suggest_scroll)
+        if (!scroll.isVisible) return
+        animateMapChrome()
+        scroll.isVisible = false
+        findViewById<View>(R.id.map_suggest_divider).isVisible = false
+        findViewById<LinearLayout>(R.id.map_suggest_box).removeAllViews()
+        updateChips()
+        updateBack()
+    }
+
+    /** One suggestion: a grey pin (a house for home), the name, and where it is on one line. */
+    private fun suggestionRow(place: MapPlace): View = LinearLayout(this).apply {
+        val home = place.category == "home"
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(SUGGEST_ROW_DP)
+        setPadding(dp(20), dp(6), dp(16), dp(6))
+        setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
+        val label = if (home) getString(R.string.dash_home) else place.name
+        setOnClickListener {
+            val fillsPoint = picking != null
+            selectPlace(place, fromList = false)
+            // The bar then names the place, not the few letters typed (a route point clears it).
+            if (!fillsPoint) searchEdit.setText(label)
+        }
+        addView(ImageView(this@GpxActivity).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
+            setImageResource(if (home) R.drawable.ic_home else R.drawable.ic_place)
+            setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        })
+        val texts = LinearLayout(this@GpxActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginStart = dp(18) }
+        }
+        texts.addView(TextView(this@GpxActivity).apply {
+            text = label
+            textSize = 15f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
+        })
+        val sub = if (home) place.subtitle.takeUnless { it.startsWith("Set from") }.orEmpty() else place.subtitle
+        if (sub.isNotBlank()) {
+            texts.addView(TextView(this@GpxActivity).apply {
+                text = sub
+                textSize = 13f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+            })
+        }
+        addView(texts)
     }
 
     /**
@@ -2214,6 +2361,12 @@ class GpxActivity : AppCompatActivity() {
         /** Height of a line in the route card. */
         private const val ROUTE_ROW_DP = 48
         private const val RECENT_FIX_MS = 5 * 60_000L
+        /** Suggestions start with this many letters, once typing pauses this long. */
+        private const val SUGGEST_MIN_CHARS = 3
+        private const val SUGGEST_DELAY_MS = 350L
+        /** A suggestion line, and the list's height past four of them (a half line hints the rest). */
+        private const val SUGGEST_ROW_DP = 56
+        private const val SUGGEST_LIST_DP = SUGGEST_ROW_DP * 9 / 2
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,

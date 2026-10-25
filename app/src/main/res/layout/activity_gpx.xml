@@ -106,55 +106,84 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:minHeight="56dp"
-                            android:orientation="horizontal"
-                            android:paddingStart="4dp"
-                            android:paddingEnd="6dp">
+                            android:orientation="vertical">
 
-                            <ImageButton
-                                android:id="@+id/map_main_back"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/ob_back"
-                                android:src="@drawable/ic_chevron_left"
-                                android:tint="@color/text_primary" />
-
-                            <EditText
-                                android:id="@+id/gpx_search"
-                                android:layout_width="0dp"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@null"
-                                android:hint="@string/map_search_hint"
-                                android:imeOptions="actionSearch"
-                                android:inputType="text"
-                                android:maxLines="1"
-                                android:paddingVertical="12dp"
-                                android:paddingEnd="8dp"
-                                android:textColor="@color/text_primary"
-                                android:textColorHint="@color/text_secondary"
-                                android:textSize="16sp" />
-                            <!-- While choosing a route point: "my location" in one tap. -->
-                            <ImageButton
-                                android:id="@+id/map_pick_me"
-                                android:layout_width="44dp"
-                                android:layout_height="48dp"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/map_route_start_me"
-                                android:src="@drawable/ic_fab_gps"
-                                android:tint="@color/accent"
+                                android:gravity="center_vertical"
+                                android:minHeight="56dp"
+                                android:orientation="horizontal"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="6dp">
+
+                                <ImageButton
+                                    android:id="@+id/map_main_back"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/ob_back"
+                                    android:src="@drawable/ic_chevron_left"
+                                    android:tint="@color/text_primary" />
+
+                                <EditText
+                                    android:id="@+id/gpx_search"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="@string/map_search_hint"
+                                    android:imeOptions="actionSearch"
+                                    android:inputType="text"
+                                    android:maxLines="1"
+                                    android:paddingVertical="12dp"
+                                    android:paddingEnd="8dp"
+                                    android:textColor="@color/text_primary"
+                                    android:textColorHint="@color/text_secondary"
+                                    android:textSize="16sp" />
+                                <!-- While choosing a route point: "my location" in one tap. -->
+                                <ImageButton
+                                    android:id="@+id/map_pick_me"
+                                    android:layout_width="44dp"
+                                    android:layout_height="48dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/map_route_start_me"
+                                    android:src="@drawable/ic_fab_gps"
+                                    android:tint="@color/accent"
+                                    android:visibility="gone" />
+                                <!-- Map on the bike without a destination, twisty loop, more options. -->
+                                <ImageButton
+                                    android:id="@+id/map_menu"
+                                    android:layout_width="44dp"
+                                    android:layout_height="48dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/map_more"
+                                    android:src="@drawable/ic_more_vert"
+                                    android:tint="@color/text_primary" />
+                            </LinearLayout>
+
+                            <!-- Suggestions while typing, right under the bar (filled by GpxActivity). -->
+                            <View
+                                android:id="@+id/map_suggest_divider"
+                                style="@style/RowDivider"
+                                android:layout_marginStart="0dp"
                                 android:visibility="gone" />
-                            <!-- Map on the bike without a destination, twisty loop, more options. -->
-                            <ImageButton
-                                android:id="@+id/map_menu"
-                                android:layout_width="44dp"
-                                android:layout_height="48dp"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/map_more"
-                                android:src="@drawable/ic_more_vert"
-                                android:tint="@color/text_primary" />
+
+                            <ScrollView
+                                android:id="@+id/map_suggest_scroll"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:overScrollMode="never"
+                                android:paddingBottom="8dp"
+                                android:clipToPadding="false"
+                                android:visibility="gone">
+
+                                <LinearLayout
+                                    android:id="@+id/map_suggest_box"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+                            </ScrollView>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
