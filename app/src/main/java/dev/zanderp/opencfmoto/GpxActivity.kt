@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.TextUtils
+import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -49,6 +50,7 @@ import org.maplibre.android.maps.MapView
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Map screen: a real map on the phone (search, nearby shortcuts, long-press pin, my position) with
@@ -76,7 +78,7 @@ class GpxActivity : AppCompatActivity() {
     private lateinit var pageBack: OnBackPressedCallback
 
     /** What the panel at the bottom of the map shows. */
-    private enum class Sheet { NONE, RESULTS, PLACE }
+    private enum class Sheet { NONE, RESULTS, PLACE, ROUTE }
     private var sheet = Sheet.NONE
     /** Phone map (same MapLibre look as the bike); null when MapLibre couldn't start. */
     private var map: MapLibreDashController? = null
@@ -85,6 +87,23 @@ class GpxActivity : AppCompatActivity() {
     /** The list in the RESULTS panel, kept so closing a picked place goes back to it. */
     private var lastResults: List<MapPlace> = emptyList()
     private var placeFromResults = false
+    /** Last place picked: the shortcuts search around it, else around the rider. */
+    private var chipAnchor: MapPlace? = null
+    private var chipsShown = false
+
+    // Route ([Sheet.ROUTE]): start (null = my position), stops in order, destination.
+    private var routeStart: MapPlace? = null
+    private val routeStops = mutableListOf<MapPlace>()
+    private var routeDest: MapPlace? = null
+    private var routeFromResults = false
+    private var plannedRoute: OsrmRouter.Route? = null
+    /** Bumped for each calculation, so a slower, older answer is dropped. */
+    private var routeRequest = 0
+    /** True while "my position" is the start and no fix has come yet. */
+    private var routeWaitingFix = false
+    /** Point being chosen with the search bar: -1 = the start, n = stop n (n == size: a new stop). */
+    private var picking: Int? = null
+
     /** Latest position from [fixListener] while the screen is open. */
     private var myFix: Pair<Double, Double>? = null
     /** False until the camera has jumped to the rider once, so later fixes don't fight panning. */
@@ -92,12 +111,15 @@ class GpxActivity : AppCompatActivity() {
     // All four methods are overridden: on Android 10 the others are still abstract.
     private val fixListener = object : LocationListener {
         override fun onLocationChanged(loc: Location) {
+            val first = myFix == null
             myFix = loc.latitude to loc.longitude
             map?.setMe(loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing else 0f)
             if (!centeredOnMe) {
                 centeredOnMe = true
                 map?.setCenter(loc.latitude, loc.longitude, 15.0)
             }
+            if (first) updateChips()
+            if (routeWaitingFix && sheet == Sheet.ROUTE && picking == null) computeRoute()
         }
         override fun onProviderEnabled(provider: String) {}
         override fun onProviderDisabled(provider: String) {}
@@ -215,7 +237,10 @@ class GpxActivity : AppCompatActivity() {
         setContentView(R.layout.activity_gpx)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.gpx_activity_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+            // Edge to edge nothing resizes for the keyboard: lift the screen so it can't cover
+            // the panel (e.g. "My location" while choosing a start).
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, maxOf(b.bottom, ime.bottom))
             insets
         }
         // Map ⇄ pages: the toolbar arrow and system back step up one level; on the map, back first
@@ -231,7 +256,11 @@ class GpxActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.map_main_back).setOnClickListener {
             it.navHaptic()
-            finish()
+            if (picking != null) cancelPicking() else finish()
+        }
+        findViewById<View>(R.id.map_route_back).setOnClickListener {
+            it.navHaptic()
+            exitRoute()
         }
         pageBack = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -242,9 +271,11 @@ class GpxActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, pageBack)
         findViewById<View>(R.id.map_results_close).setOnClickListener { showSheet(Sheet.NONE) }
         findViewById<View>(R.id.map_place_close).setOnClickListener { closePanel() }
-        findViewById<View>(R.id.map_place_go).setOnClickListener { pickedPlace?.let { goTo(it) } }
+        findViewById<View>(R.id.map_place_go).setOnClickListener {
+            if (sheet == Sheet.ROUTE) startRoute() else pickedPlace?.let { goTo(it) }
+        }
         findViewById<View>(R.id.map_place_preview).setOnClickListener {
-            pickedPlace?.let { previewRoute(it) }
+            pickedPlace?.let { enterRoute(it) }
         }
         findViewById<View>(R.id.map_locate).setOnClickListener { centerOnMe() }
         setupMap(savedInstanceState)
@@ -275,7 +306,6 @@ class GpxActivity : AppCompatActivity() {
         offlineBtn.setOnClickListener { downloadOffline() }
         findViewById<MaterialButton>(R.id.gpx_open_map).setOnClickListener { openGpxOnPhoneMap() }
         projectBtn.setOnClickListener { startGpxProjection() }
-        findViewById<MaterialButton>(R.id.gpx_search_btn).setOnClickListener { runSearch() }
         searchEdit.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 runSearch(); true
@@ -424,18 +454,44 @@ class GpxActivity : AppCompatActivity() {
         map = ctl
         // Flat, north-up map for planning; the tilted 3D view is for riding.
         ctl.setBuildings3d(false)
+        ctl.overviewPadding = ::framePadding
         ctl.setOnLongPress { lat, lon ->
             val coords = String.format(Locale.US, "%.5f, %.5f", lat, lon)
             selectPlace(MapPlace(getString(R.string.dash_dropped_pin), lat, lon, "pin", coords))
         }
-        val here = lastKnown()
-        if (here != null) {
-            ctl.setMe(here.first, here.second)
-            ctl.setCenter(here.first, here.second, 15.0)
+        val last = lastKnownLocation()
+        if (last != null) {
+            ctl.setMe(last.latitude, last.longitude)
+            ctl.setCenter(last.latitude, last.longitude, 15.0)
             centeredOnMe = true
+            // A fix from the last few minutes already says where you are: shortcuts show at once.
+            if (System.currentTimeMillis() - last.time < RECENT_FIX_MS) myFix = last.latitude to last.longitude
         } else {
             (MapPlaces.home(this) ?: MapPlaces.parked(this))?.let { ctl.setCenter(it.lat, it.lon, 13.0) }
         }
+    }
+
+    /**
+     * Where results and routes may sit: below the search bar (or route card) and shortcuts, above
+     * the panel, with room for a pin's height. Shrunk evenly if the cards leave too little map.
+     */
+    private fun framePadding(): IntArray {
+        fun windowY(v: View) = IntArray(2).also { v.getLocationInWindow(it) }[1]
+        val mapView = findViewById<View>(R.id.map_container)
+        val mapTop = windowY(mapView)
+        val mapBottom = mapTop + mapView.height
+        val chips = findViewById<View>(R.id.map_chips)
+        val above = if (chips.isVisible) chips else findViewById(R.id.map_top_cards)
+        var top = windowY(above) + above.height - mapTop + dp(44)
+        val panel = findViewById<View>(R.id.map_panel)
+        var bottom = if (panel.isVisible && panel.height > 0) mapBottom - windowY(panel) + dp(16) else dp(96)
+        val room = mapView.height - dp(120)
+        if (top + bottom > room && top + bottom > 0) {
+            val scale = room.toFloat() / (top + bottom)
+            top = (top * scale).toInt()
+            bottom = (bottom * scale).toInt()
+        }
+        return intArrayOf(dp(32), top.coerceAtLeast(0), dp(32), bottom.coerceAtLeast(0))
     }
 
     /** Live position while the map is on screen (fused on Android 12+, else GPS). */
@@ -481,10 +537,27 @@ class GpxActivity : AppCompatActivity() {
 
     /** Location is switched off: say so just above the panel, with a button to the system switch. */
     private fun askLocationOn(message: Int) {
+        snack(message, R.string.map_turn_on) {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+        }
+    }
+
+    /** No bike yet: the map can't go to the bike screen, so say so and offer the QR scan. */
+    private fun askToPairBike() {
+        snack(R.string.map_no_bike_paired, R.string.map_pair_bike) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_START_SCAN, true),
+            )
+            finish()
+        }
+    }
+
+    /** Ink bar just above the panel (or the locate button) with one action. */
+    private fun snack(message: Int, actionText: Int, action: () -> Unit) {
         Snackbar.make(findViewById(R.id.map_page_main), message, Snackbar.LENGTH_LONG)
-            .setAction(R.string.map_turn_on) {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-            }
+            .setAction(actionText) { action() }
             .setAnchorView(if (sheet == Sheet.NONE) R.id.map_locate else R.id.map_panel)
             .apply {
                 view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).maxLines = 3
@@ -493,8 +566,9 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Bottom panel of the map: hidden ([Sheet.NONE], just the map), [Sheet.RESULTS] (search list)
-     * or [Sheet.PLACE] (one place to go to). Back on the map closes the panel first.
+     * Bottom panel of the map: hidden ([Sheet.NONE], just the map), [Sheet.RESULTS] (search list),
+     * [Sheet.PLACE] (one place to go to) or [Sheet.ROUTE] (the same card with the route's time and
+     * Start). Back on the map closes the panel first.
      */
     private fun showSheet(target: Sheet) {
         sheet = target
@@ -504,25 +578,55 @@ class GpxActivity : AppCompatActivity() {
             bottomMargin = dp(if (target == Sheet.NONE) 36 else 12)
         }
         findViewById<View>(R.id.map_sheet_results).isVisible = target == Sheet.RESULTS
-        findViewById<View>(R.id.map_sheet_place).isVisible = target == Sheet.PLACE
-        if (target != Sheet.PLACE) {
+        findViewById<View>(R.id.map_sheet_place).isVisible = target == Sheet.PLACE || target == Sheet.ROUTE
+        if (target != Sheet.PLACE && target != Sheet.ROUTE) {
             map?.clearPreviewRoute()
             pickedPlace = null
             placeFromResults = false
             map?.setDestination(null)
         }
-        if (target == Sheet.NONE) showSavedPins()
+        if (target == Sheet.NONE) {
+            chipAnchor = null
+            showSavedPins()
+        }
+        updateChips()
         updateBack()
     }
 
-    /** Back or ✕ on a picked place: back to the list it came from, else the bare map. */
+    /** Back or ✕: out of a choice, out of the route, back to the list, then the bare map. */
     private fun closePanel() {
-        if (sheet == Sheet.PLACE && placeFromResults && lastResults.isNotEmpty()) {
-            showSheet(Sheet.RESULTS)
-            map?.setPins(lastResults)
-            map?.zoomToRoute(lastResults.map { it.lat to it.lon })
+        when {
+            picking != null -> cancelPicking()
+            sheet == Sheet.ROUTE -> exitRoute()
+            sheet == Sheet.PLACE && placeFromResults && lastResults.isNotEmpty() -> {
+                showSheet(Sheet.RESULTS)
+                map?.setPins(lastResults)
+                frameResults(lastResults)
+            }
+            else -> showSheet(Sheet.NONE)
+        }
+    }
+
+    /**
+     * Nearby shortcuts only once there is somewhere to search around: a picked place or the
+     * rider's position. They slide in and out instead of popping.
+     */
+    private fun updateChips() {
+        val view = findViewById<View>(R.id.map_chips)
+        val want = sheet != Sheet.ROUTE && picking == null && (chipAnchor != null || myFix != null)
+        if (want == chipsShown) return
+        chipsShown = want
+        view.animate().cancel()
+        val lift = -dp(8).toFloat()
+        if (want) {
+            view.alpha = 0f
+            view.translationY = lift
+            view.isVisible = true
+            view.animate().alpha(1f).translationY(0f).setDuration(200).start()
         } else {
-            showSheet(Sheet.NONE)
+            view.animate().alpha(0f).translationY(lift).setDuration(150)
+                .withEndAction { if (!chipsShown) view.isVisible = false }
+                .start()
         }
     }
 
@@ -535,18 +639,27 @@ class GpxActivity : AppCompatActivity() {
         map?.setPins(savedPins())
     }
 
-    /** Show [place] on the map with Go / Route, from a result, a saved place or a long press. */
-    private fun selectPlace(place: MapPlace) {
+    /**
+     * Show [place] on the map with Go / Route, from a result, a saved place or a long press. While
+     * a route point is being chosen, the place fills it instead. [fromList] overrides whether
+     * closing the card goes back to the results.
+     */
+    private fun selectPlace(place: MapPlace, fromList: Boolean? = null) {
+        if (picking != null) {
+            fillSlot(place)
+            return
+        }
         if (openPage != null) showPage(null)
-        val fromResults = sheet == Sheet.RESULTS || (sheet == Sheet.PLACE && placeFromResults)
+        if (sheet == Sheet.ROUTE) clearRoute()
+        val fromResults = fromList ?: (sheet == Sheet.RESULTS || (sheet == Sheet.PLACE && placeFromResults))
         pickedPlace = place
+        chipAnchor = place
         map?.clearPreviewRoute()
         findViewById<TextView>(R.id.map_place_name).text = place.name
         setPlaceDetail(place.subtitle)
-        findViewById<View>(R.id.map_place_preview).isEnabled = true
         showSheet(Sheet.PLACE)
         placeFromResults = fromResults
-        // The red flag replaces the place's own dot; the other results stay around it.
+        // The big pin replaces the place's own one; the other results stay around it.
         map?.setPins(
             (if (fromResults) lastResults else savedPins())
                 .filterNot { it.lat == place.lat && it.lon == place.lon },
@@ -563,7 +676,8 @@ class GpxActivity : AppCompatActivity() {
             menu.add(0, 3, 3, R.string.map_more)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    1 -> startFreeRide()
+                    // Without a paired bike this used to fall back to the phone preview silently.
+                    1 -> if (BikeMemory.lastQr(this@GpxActivity) == null) askToPairBike() else startFreeRide()
                     2 -> startTwistyLoop()
                     else -> showPage(R.id.map_page_more)
                 }
@@ -588,70 +702,320 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Route from here to [place] drawn on the map with its distance and time — nothing starts;
-     * Go is still the button that rides.
+     * "Route" (Google Maps style): the search bar becomes the route — start, stops, destination —
+     * the Route button fades away and Go stretches into Start. Nothing rides until Start.
      */
-    private fun previewRoute(place: MapPlace) {
-        if (!locationOn()) {
-            askLocationOn(R.string.map_route_needs_location)
-            return
-        }
-        val from = myFix ?: lastKnown()
+    private fun enterRoute(dest: MapPlace) {
+        routeFromResults = placeFromResults
+        routeDest = dest
+        routeStart = null
+        routeStops.clear()
+        plannedRoute = null
+        setRouteChrome(true)
+        showSheet(Sheet.ROUTE)
+        computeRoute()
+    }
+
+    /** Back from the route to the place card, with the Route button back. */
+    private fun exitRoute() {
+        val dest = routeDest
+        val fromList = routeFromResults
+        clearRoute()
+        if (dest != null) selectPlace(dest, fromList) else showSheet(Sheet.NONE)
+    }
+
+    private fun clearRoute() {
+        routeRequest++
+        routeDest = null
+        routeStart = null
+        routeStops.clear()
+        plannedRoute = null
+        routeWaitingFix = false
+        picking = null
+        map?.setStops(emptyList())
+        map?.clearPreviewRoute()
+        setRouteChrome(false)
+    }
+
+    /** Route card instead of the search bar, Start instead of Go / Route; animated both ways. */
+    private fun setRouteChrome(on: Boolean) {
+        TransitionManager.beginDelayedTransition(findViewById(R.id.map_panel))
+        TransitionManager.beginDelayedTransition(findViewById(R.id.map_top_cards))
+        findViewById<View>(R.id.map_place_preview).isVisible = !on
+        findViewById<MaterialButton>(R.id.map_place_go).setText(if (on) R.string.map_start else R.string.map_go)
+        findViewById<View>(R.id.map_search_card).isVisible = !on
+        findViewById<View>(R.id.map_route_card).isVisible = on
+    }
+
+    /** Draw the route's points, then ask for the road route through them. */
+    private fun computeRoute() {
+        val dest = routeDest ?: return
+        renderRouteCard()
+        drawRoutePoints()
+        plannedRoute = null
+        map?.clearPreviewRoute()
+        val request = ++routeRequest
+        val go = findViewById<View>(R.id.map_place_go)
+        val start = routeStart
+        val from = start?.let { it.lat to it.lon }
+            ?: if (locationOn()) myFix ?: lastKnown() else null
+        routeWaitingFix = from == null && start == null && locationOn()
         if (from == null) {
-            Toast.makeText(this, R.string.map_waiting_fix, Toast.LENGTH_SHORT).show()
-            ensureLocationPermission()
+            go.isEnabled = false
+            if (routeWaitingFix) {
+                setPlaceDetail(getString(R.string.map_waiting_fix))
+                ensureLocationPermission()
+            } else {
+                setPlaceDetail(getString(R.string.map_route_no_start))
+                askLocationOn(R.string.map_route_no_start)
+            }
             return
         }
-        findViewById<View>(R.id.map_place_preview).isEnabled = false
+        go.isEnabled = false
         setPlaceDetail(getString(R.string.map_route_computing))
-        OfflineRouter.routeAsync(
-            this, from.first, from.second, place.lat, place.lon,
+        OfflineRouter.routeViaAsync(
+            this, from.first, from.second, routeStops.map { it.lat to it.lon }, dest.lat, dest.lon,
             onResult = { route ->
                 runOnUiThread {
-                    if (isDestroyed || pickedPlace != place) return@runOnUiThread
-                    val pts = route.points.map { it.lat to it.lon }
-                    map?.setPreviewRoute(pts)
-                    map?.zoomToRoute(pts)
-                    val units = MapPrefs.units(this)
-                    setPlaceDetail(
-                        getString(
-                            R.string.map_route_summary,
-                            GpxNav.formatDistance(route.distanceM, units),
-                            GpxNav.formatEta(route.durationSec.toLong()),
-                        ),
-                    )
+                    if (isDestroyed || request != routeRequest) return@runOnUiThread
+                    plannedRoute = route
+                    drawRoutePoints()
+                    go.isEnabled = true
                 }
             },
             onError = { err ->
                 runOnUiThread {
-                    if (pickedPlace != place) return@runOnUiThread
-                    findViewById<View>(R.id.map_place_preview).isEnabled = true
-                    setPlaceDetail(place.subtitle)
+                    if (isDestroyed || request != routeRequest) return@runOnUiThread
+                    // Start still works: the bike works the route out itself.
+                    setPlaceDetail(dest.subtitle)
+                    go.isEnabled = true
                     Toast.makeText(this, err, Toast.LENGTH_LONG).show()
                 }
             },
         )
     }
 
+    /** Start and stops as rings, the destination pin, and the line once it is known. */
+    private fun drawRoutePoints() {
+        val dest = routeDest ?: return
+        findViewById<TextView>(R.id.map_place_name).text = dest.name
+        map?.setPins(emptyList())
+        map?.setStops((listOfNotNull(routeStart) + routeStops).map { it.lat to it.lon })
+        map?.setDestination(dest)
+        val route = plannedRoute
+        if (route != null) {
+            val pts = route.points.map { it.lat to it.lon }
+            map?.setPreviewRoute(pts)
+            map?.zoomToRoute(pts)
+            val units = MapPrefs.units(this)
+            setPlaceDetail(
+                getString(
+                    R.string.map_route_summary,
+                    GpxNav.formatDistance(route.distanceM, units),
+                    rideTime(route.durationSec),
+                ),
+            )
+        } else {
+            map?.zoomToRoute(
+                (listOfNotNull(routeStart) + routeStops + dest).map { it.lat to it.lon } +
+                    listOfNotNull(if (routeStart == null) myFix else null),
+            )
+        }
+    }
+
+    /** "28 min", "1 h 05": how long the ride takes, written like Google Maps does. */
+    private fun rideTime(seconds: Double): String {
+        val min = (seconds / 60).roundToInt().coerceAtLeast(1)
+        return if (min < 60) "$min min" else String.format(Locale.US, "%d h %02d", min / 60, min % 60)
+    }
+
+    /** One line per point: start, stops (each removable), destination, then "Add a stop". */
+    private fun renderRouteCard() {
+        val rows = findViewById<LinearLayout>(R.id.map_route_rows)
+        rows.removeAllViews()
+        val start = routeStart
+        rows.addView(
+            routeRow(
+                if (start == null) R.drawable.ic_route_me else R.drawable.ic_route_start,
+                start?.name ?: getString(R.string.map_route_start_me),
+            ) { startPicking(-1) },
+        )
+        routeStops.forEachIndexed { i, stop ->
+            rows.addView(routeConnector())
+            rows.addView(
+                routeRow(
+                    R.drawable.ic_route_stop, stop.name,
+                    onRemove = {
+                        routeStops.removeAt(i)
+                        computeRoute()
+                    },
+                ) { startPicking(i) },
+            )
+        }
+        rows.addView(routeConnector())
+        rows.addView(routeRow(R.drawable.ic_map_pin, routeDest?.name.orEmpty(), onClick = null))
+        if (routeStops.size < MAX_STOPS) {
+            rows.addView(
+                routeRow(R.drawable.ic_fab_plus, getString(R.string.map_route_add_stop), secondary = true) {
+                    startPicking(routeStops.size)
+                },
+            )
+        }
+    }
+
+    private fun routeRow(
+        icon: Int,
+        label: String,
+        secondary: Boolean = false,
+        onRemove: (() -> Unit)? = null,
+        onClick: (() -> Unit)?,
+    ): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(44)
+        setPadding(dp(4), 0, 0, 0)
+        if (onClick != null) {
+            setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
+            setOnClickListener { onClick() }
+        }
+        addView(ImageView(this@GpxActivity).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setImageResource(icon)
+            if (secondary) setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        })
+        addView(TextView(this@GpxActivity).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginStart = dp(14) }
+            text = label
+            textSize = 15f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(
+                ContextCompat.getColor(
+                    this@GpxActivity,
+                    if (secondary) R.color.text_secondary else R.color.text_primary,
+                ),
+            )
+        })
+        if (onRemove != null) {
+            addView(ImageButton(this@GpxActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
+                setImageResource(R.drawable.ic_dash_close)
+                setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+                contentDescription = getString(R.string.map_route_remove_stop, label)
+                setOnClickListener { onRemove() }
+            })
+        }
+    }
+
+    /** The dotted link between two points of the route card. */
+    private fun routeConnector(): ImageView = ImageView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(24), dp(12)).apply { marginStart = dp(4) }
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setImageResource(R.drawable.ic_more_vert)
+        setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.outline_strong))
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    /** Choose a route point with the search bar: [index] -1 = the start, n = stop n (size = new). */
+    private fun startPicking(index: Int) {
+        picking = index
+        TransitionManager.beginDelayedTransition(findViewById(R.id.map_top_cards))
+        findViewById<View>(R.id.map_route_card).isVisible = false
+        findViewById<View>(R.id.map_search_card).isVisible = true
+        findViewById<View>(R.id.map_menu).isVisible = false
+        searchEdit.text = null
+        searchEdit.setHint(if (index < 0) R.string.map_route_pick_start else R.string.map_route_pick_stop)
+        lastResults = emptyList()
+        resultsBox.removeAllViews()
+        findViewById<View>(R.id.map_results_scroll).layoutParams.height = LinearLayout.LayoutParams.WRAP_CONTENT
+        if (index < 0) {
+            // Back to "my position" in one tap.
+            resultsHeading.setText(R.string.map_route_pick_start)
+            resultsBox.addView(myPositionRow())
+            showSheet(Sheet.RESULTS)
+        } else {
+            showSheet(Sheet.NONE)
+        }
+        searchEdit.requestFocus()
+        searchEdit.post {
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .showSoftInput(searchEdit, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    private fun myPositionRow(): View =
+        routeRow(R.drawable.ic_route_me, getString(R.string.map_route_start_me)) { fillSlot(null) }.apply {
+            minimumHeight = dp(56)
+            setPadding(dp(18), 0, dp(18), 0)
+        }
+
+    /** The place chosen for the point being picked (null = my position, for the start). */
+    private fun fillSlot(place: MapPlace?) {
+        val index = picking ?: return
+        when {
+            index < 0 -> routeStart = place
+            place == null -> Unit
+            index < routeStops.size -> routeStops[index] = place
+            else -> routeStops.add(place)
+        }
+        endPicking()
+        computeRoute()
+    }
+
+    private fun cancelPicking() {
+        endPicking()
+        renderRouteCard()
+        drawRoutePoints()
+    }
+
+    private fun endPicking() {
+        picking = null
+        hideKeyboard()
+        searchEdit.text = null
+        searchEdit.setHint(R.string.map_search_hint)
+        findViewById<View>(R.id.map_menu).isVisible = true
+        setRouteChrome(true)
+        showSheet(Sheet.ROUTE)
+    }
+
+    /** Start: ride the planned route; a start other than "my position" is ridden to first. */
+    private fun startRoute() {
+        val dest = routeDest ?: return
+        val start = routeStart
+        goTo(dest, route = if (start == null) plannedRoute else null, stops = listOfNotNull(start) + routeStops)
+    }
+
     /**
-     * Go to [place]: Google Maps when Android Auto is already on the dash, else our own map on
-     * the bike, or on the phone when no bike is paired yet.
+     * Go to [place] (through [stops]): Google Maps when Android Auto is already on the dash, else
+     * our own map on the bike, or on the phone when no bike is paired yet. [route] is the road
+     * route already worked out here, used as is.
      */
-    private fun goTo(place: MapPlace) {
+    private fun goTo(
+        place: MapPlace,
+        route: OsrmRouter.Route? = null,
+        stops: List<MapPlace> = emptyList(),
+    ) {
         if (AaVideoBridge.pipeline != null && !GpxSession.active) {
             Toast.makeText(this, getString(R.string.main_sent_aa, place.name), Toast.LENGTH_SHORT).show()
-            NavLauncher.navigateLatLon(this, place.lat, place.lon, place.name) { LogBus.log(it) }
+            NavLauncher.navigateLatLon(
+                this, place.lat, place.lon, place.name,
+                waypoints = stops.map { it.lat to it.lon },
+            ) { LogBus.log(it) }
             finish()
             return
         }
         val live = ConnectionState.phase == Phase.STREAMING || ConnectionState.phase == Phase.MIRRORING
         val toBike = live || BikeMemory.lastQr(this) != null
         if (!toBike) Toast.makeText(this, R.string.map_no_bike_preview, Toast.LENGTH_LONG).show()
-        navigateTo(place, toBike)
+        navigateTo(place, toBike, route, stops)
     }
 
     private fun updateBack() {
-        pageBack.isEnabled = openPage != null || sheet != Sheet.NONE
+        pageBack.isEnabled = openPage != null || sheet != Sheet.NONE || picking != null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1033,13 +1397,18 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /** Navigate to a searched place. [toBike] projects to the bike; false keeps it on the phone. */
-    private fun navigateTo(place: MapPlace, toBike: Boolean = true) {
+    private fun navigateTo(
+        place: MapPlace,
+        toBike: Boolean = true,
+        route: OsrmRouter.Route? = null,
+        stops: List<MapPlace> = emptyList(),
+    ) {
         if (toBike && DependencyPrompt.showForConnect(this, forScan = false)) return
         ensureLocationPermission()
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         MapPlaces.pushHistory(this, place)
-        GpxSession.prepareNavTo(place, overlays())
+        GpxSession.prepareNavTo(place, overlays(), route, stops)
         launchSession(toBike = toBike)
     }
 
@@ -1364,12 +1733,11 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Where "nearby" means: the part of the map on screen once zoomed in to a town (so you can look
-     * for parking where you are going), else your position.
+     * Where "nearby" means: around the place you picked (parking where you are going), else
+     * around you.
      */
     private fun searchCenter(): Pair<Double, Double>? =
-        map?.cameraTarget()?.takeIf { it.third >= 10.0 }?.let { it.first to it.second }
-            ?: myFix ?: lastKnown()
+        chipAnchor?.let { it.lat to it.lon } ?: myFix ?: lastKnown()
 
     private fun runPoi(chip: NominatimSearch.PoiChip) {
         val near = searchCenter()
@@ -1426,6 +1794,7 @@ class GpxActivity : AppCompatActivity() {
         showSheet(Sheet.RESULTS)
         findViewById<View>(R.id.map_results_scroll).layoutParams.height =
             if (list.size > 4) dp(288) else LinearLayout.LayoutParams.WRAP_CONTENT
+        if (picking == -1) resultsBox.addView(myPositionRow())
         if (list.isEmpty()) {
             resultsBox.addView(emptyLabel(R.string.gpx_no_results))
             return
@@ -1434,7 +1803,19 @@ class GpxActivity : AppCompatActivity() {
             resultsBox.addView(placeRow(p, showFav = true, showMarker = true, showGo = true))
         }
         map?.setPins(list)
-        map?.zoomToRoute(list.map { it.lat to it.lon })
+        frameResults(list)
+    }
+
+    /**
+     * Frame the best result and its neighbours; a namesake an ocean away keeps its pin but
+     * doesn't zoom the map out to the whole world.
+     */
+    private fun frameResults(list: List<MapPlace>) {
+        val best = list.firstOrNull() ?: return
+        map?.zoomToRoute(
+            list.filter { GpxNav.haversineM(best.lat, best.lon, it.lat, it.lon) < 100_000.0 }
+                .map { it.lat to it.lon },
+        )
     }
 
     private fun refreshLists() {
@@ -1579,7 +1960,10 @@ class GpxActivity : AppCompatActivity() {
     private fun themeRes(attr: Int): Int =
         TypedValue().also { theme.resolveAttribute(attr, it, true) }.resourceId
 
-    private fun lastKnown(): Pair<Double, Double>? {
+    private fun lastKnown(): Pair<Double, Double>? =
+        lastKnownLocation()?.let { it.latitude to it.longitude }
+
+    private fun lastKnownLocation(): Location? {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED
         ) return null
@@ -1590,10 +1974,9 @@ class GpxActivity : AppCompatActivity() {
             add(LocationManager.GPS_PROVIDER)
             add(LocationManager.NETWORK_PROVIDER)
         }
-        val loc = providers
+        return providers
             .mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
             .maxByOrNull { it.time }
-        return loc?.let { it.latitude to it.longitude }
     }
 
     private fun ensureLocationPermission() {
@@ -1618,6 +2001,9 @@ class GpxActivity : AppCompatActivity() {
         const val EXTRA_SEARCH = "search_query"
         private const val STATE_PAGE = "page"
         private const val REQ_LOCATION = 41
+        /** Stops in the route card; more turns it into a list nobody reads on a bike. */
+        private const val MAX_STOPS = 3
+        private const val RECENT_FIX_MS = 5 * 60_000L
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,

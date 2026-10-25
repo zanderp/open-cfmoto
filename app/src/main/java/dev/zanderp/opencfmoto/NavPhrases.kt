@@ -203,6 +203,8 @@ object NavPhrases {
     // Routing warnings shown under the route preview.
     val circuitFailed: String
         get() = if (fr) "Impossible de créer le circuit aller-retour" else "Couldn't build there-and-back circuit"
+    val routeFailed: String
+        get() = if (fr) "Impossible de calculer l'itinéraire" else "Couldn't work out the route"
     val circuitAvoidFailed: String
         get() = if (fr) "Impossible d'éviter autoroutes et péages : le circuit peut passer par l'autoroute"
         else "Couldn't avoid highways/tolls — circuit may use motorway"

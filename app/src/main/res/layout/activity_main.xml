@@ -362,7 +362,7 @@
                         android:minHeight="56dp"
                         android:orientation="horizontal"
                         android:paddingStart="16dp"
-                        android:paddingEnd="6dp">
+                        android:paddingEnd="12dp">
 
                         <ImageView
                             android:layout_width="22dp"
@@ -388,11 +388,6 @@
                             android:textColor="@color/text_primary"
                             android:textColorHint="@color/text_secondary"
                             android:textSize="16sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_navigate"
-                            style="@style/Widget.OpenCfMoto.Button.SearchGo"
-                            android:contentDescription="@string/gpx_search" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

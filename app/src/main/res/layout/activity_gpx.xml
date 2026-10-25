@@ -79,7 +79,8 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
 
-            <!-- Top: back + search, then the nearby shortcuts. -->
+            <!-- Top: back + search (or the route: start, stops, destination), then the nearby
+                 shortcuts once there is a place or a position to search around. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -89,70 +90,110 @@
                 android:paddingHorizontal="12dp"
                 android:paddingTop="8dp">
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.MapSearch"
+                <FrameLayout
+                    android:id="@+id/map_top_cards"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
-                    <LinearLayout
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/map_search_card"
+                        style="@style/Card.OpenCfMoto.MapSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="56dp"
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="6dp">
+
+                            <ImageButton
+                                android:id="@+id/map_main_back"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/ob_back"
+                                android:src="@drawable/ic_chevron_left"
+                                android:tint="@color/text_primary" />
+
+                            <EditText
+                                android:id="@+id/gpx_search"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@null"
+                                android:hint="@string/map_search_hint"
+                                android:imeOptions="actionSearch"
+                                android:inputType="text"
+                                android:maxLines="1"
+                                android:paddingVertical="12dp"
+                                android:paddingEnd="8dp"
+                                android:textColor="@color/text_primary"
+                                android:textColorHint="@color/text_secondary"
+                                android:textSize="16sp" />
+                            <!-- Map on the bike without a destination, twisty loop, more options. -->
+                            <ImageButton
+                                android:id="@+id/map_menu"
+                                android:layout_width="44dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/map_more"
+                                android:src="@drawable/ic_more_vert"
+                                android:tint="@color/text_primary" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Route (Google Maps style): one line per point, filled in by GpxActivity. -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/map_route_card"
+                        style="@style/Card.OpenCfMoto.MapPanel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="56dp"
-                        android:orientation="horizontal"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="6dp">
+                        android:visibility="gone">
 
-                        <ImageButton
-                            android:id="@+id/map_main_back"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/ob_back"
-                            android:src="@drawable/ic_chevron_left"
-                            android:tint="@color/text_primary" />
-
-                        <EditText
-                            android:id="@+id/gpx_search"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:hint="@string/map_search_hint"
-                            android:imeOptions="actionSearch"
-                            android:inputType="text"
-                            android:maxLines="1"
-                            android:paddingVertical="12dp"
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp"
+                            android:paddingTop="4dp"
                             android:paddingEnd="8dp"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_secondary"
-                            android:textSize="16sp" />
+                            android:paddingBottom="4dp">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_search_btn"
-                            style="@style/Widget.OpenCfMoto.Button.SearchGo"
-                            android:contentDescription="@string/gpx_search" />
+                            <ImageButton
+                                android:id="@+id/map_route_back"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/ob_back"
+                                android:src="@drawable/ic_chevron_left"
+                                android:tint="@color/text_primary" />
 
-                        <!-- Map on the bike without a destination, twisty loop, more options. -->
-                        <ImageButton
-                            android:id="@+id/map_menu"
-                            android:layout_width="44dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/map_more"
-                            android:src="@drawable/ic_more_vert"
-                            android:tint="@color/text_primary" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <LinearLayout
+                                android:id="@+id/map_route_rows"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
                 <HorizontalScrollView
+                    android:id="@+id/map_chips"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:paddingVertical="4dp"
-                    android:scrollbars="none">
+                    android:scrollbars="none"
+                    android:visibility="gone">
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/gpx_poi_chips"

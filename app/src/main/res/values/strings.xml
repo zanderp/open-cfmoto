@@ -1183,6 +1183,14 @@
     <string name="map_route_short">Route</string>
     <string name="map_route_computing">Working out the route…</string>
     <string name="map_route_summary">%1$s · %2$s</string>
-    <string name="map_route_needs_location">Turn on location to work out the route.</string>
     <string name="map_turn_on">Turn on</string>
+    <string name="map_route_start_me">My location</string>
+    <string name="map_route_add_stop">Add a stop</string>
+    <string name="map_route_pick_start">Choose the start</string>
+    <string name="map_route_pick_stop">Where do you want to stop?</string>
+    <string name="map_start">Start</string>
+    <string name="map_route_remove_stop">Remove %1$s</string>
+    <string name="map_route_no_start">Turn on location or choose a start.</string>
+    <string name="map_no_bike_paired">No bike paired yet. Scan the QR code on the dashboard first.</string>
+    <string name="map_pair_bike">Pair</string>
 </resources>

@@ -114,6 +114,8 @@ class GpxDashUi(
         var lastSpeedFetchMs = 0L
         var offRouteSinceMs = 0L
         var lastAutoRerouteMs = 0L
+        /** Stops planned on the phone still ahead, in order; dropped once ridden past. */
+        var remainingStops = GpxSession.stops.toMutableList()
         val statusColorNormal = 0xFFC8D0D8.toInt()
         val statusColorOff = 0xFFFF8A80.toInt()
         /** Handlebar focus hint: "end" | "go" | "default" (filled after focus nav arms). */
@@ -212,6 +214,7 @@ class GpxDashUi(
                 out.add(p)
             }
             lapTimer.gate?.let { out.add(MapPlace(tr(R.string.dash_lap_gate), it.lat, it.lon, "lap")) }
+            out.addAll(remainingStops)
             return out.distinctBy { "${"%.5f".format(it.lat)},${"%.5f".format(it.lon)}|${it.name}" }
         }
         var seenPlacesRev = MapPlaces.revision
@@ -261,9 +264,12 @@ class GpxDashUi(
         fun requestOsrm(from: Location, reason: String) {
             val dest = liveDest ?: return
             statusView.text = tr(R.string.dash_routing)
-            OfflineRouter.routeAsync(
+            // Through the stops still ahead, so a reroute doesn't skip them.
+            OfflineRouter.routeViaAsync(
                 context,
-                from.latitude, from.longitude, dest.lat, dest.lon,
+                from.latitude, from.longitude,
+                remainingStops.map { it.lat to it.lon },
+                dest.lat, dest.lon,
                 onResult = { route ->
                     main.post {
                         if (!isAlive() || released) return@post
@@ -311,6 +317,7 @@ class GpxDashUi(
             liveMode = GpxSession.Mode.FREE_RIDE
             liveNav = null
             liveDest = null
+            remainingStops.clear()
             navStartDistM = null
             navEngageElapsedRealtime = 0L
             dashLocal.clearRoutes()
@@ -359,8 +366,19 @@ class GpxDashUi(
             if (elapsed < 15_000L && !progressed) return false
             return true
         }
-        val initialRoutePts = track?.points?.takeIf { it.isNotEmpty() }?.map { it.lat to it.lon }
-        if (initialRoutePts != null) {
+        // A route planned on the phone (with its stops) is used as is: no second request at the
+        // first fix.
+        val planned = GpxSession.plannedRoute
+            ?.takeIf { mode == GpxSession.Mode.NAV_TO && liveDest != null && it.points.size >= 2 }
+        if (planned != null) {
+            osrmRequested = true
+            applyRoadRoute(planned, liveDest!!.name)
+            statusView.text = tr(R.string.dash_route_distance, GpxNav.formatDistance(planned.distanceM, units))
+        }
+        val initialRoutePts = (track?.points ?: planned?.points)
+            ?.takeIf { it.isNotEmpty() }
+            ?.map { it.lat to it.lon }
+        if (initialRoutePts != null && planned == null) {
             dashLocal.setRouteRemain(initialRoutePts)
         }
         refreshPins()
@@ -661,6 +679,7 @@ class GpxDashUi(
             GpxSession.prepareNavTo(place, GpxSession.overlayPlaces)
             liveMode = GpxSession.Mode.NAV_TO
             liveDest = place
+            remainingStops = mutableListOf()
             destArrivedSpoken = false
             navStartDistM = null
             navEngageElapsedRealtime = android.os.SystemClock.elapsedRealtime()
@@ -2306,6 +2325,13 @@ class GpxDashUi(
                     )
                 ) return
                 lastLoc = loc
+                remainingStops.firstOrNull()?.let { stop ->
+                    if (GpxNav.haversineM(loc.latitude, loc.longitude, stop.lat, stop.lon) < 120.0) {
+                        remainingStops.removeAt(0)
+                        refreshPins()
+                        log("[GPX] stop reached: ${stop.name}")
+                    }
+                }
                 syncPlacesIfChanged()
                 val speedKmhEarly = loc.speed * 3.6f
                 chipSpeed.text = GpxNav.formatSpeed(speedKmhEarly, units)

@@ -559,7 +559,6 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_hud_view).setOnClickListener { startActivity(Intent(this, HudViewActivity::class.java)) }
         findViewById<View>(R.id.btn_controls).setOnClickListener { startActivity(Intent(this, ControlsActivity::class.java)) }
-        findViewById<Button>(R.id.btn_navigate).setOnClickListener { navigateToTyped() }
         val destField = findViewById<android.widget.EditText>(R.id.et_destination)
         destField?.setOnEditorActionListener { _, _, _ ->
             navigateToTyped(); true
@@ -1531,7 +1530,7 @@ class MainActivity : AppCompatActivity() {
                         val place = best.name.ifBlank { dest }
                         log("[search] AA: resolved → $place (${best.lat},${best.lon})")
                         if (!NavLauncher.navigate(this, place, ::log)) {
-                            NavLauncher.navigateLatLon(this, best.lat, best.lon, place, ::log)
+                            NavLauncher.navigateLatLon(this, best.lat, best.lon, place, log = ::log)
                         }
                     } else {
                         log("[search] AA: no geocode hit — free-text navigate \"$dest\"")

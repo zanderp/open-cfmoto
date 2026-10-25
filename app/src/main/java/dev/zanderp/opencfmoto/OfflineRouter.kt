@@ -54,6 +54,36 @@ object OfflineRouter {
         }
     }
 
+    /** One road route that passes through [vias] (lat to lon, in order) on the way to the end. */
+    fun routeViaAsync(
+        ctx: Context,
+        fromLat: Double,
+        fromLon: Double,
+        vias: List<Pair<Double, Double>>,
+        toLat: Double,
+        toLon: Double,
+        onResult: (OsrmRouter.Route) -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        if (vias.isEmpty()) {
+            routeAsync(ctx, fromLat, fromLon, toLat, toLon, onResult, onError)
+            return
+        }
+        kotlin.concurrent.thread(name = "route-via") {
+            try {
+                val result = computeRoutes(
+                    ctx, fromLat, fromLon, toLat, toLon,
+                    wantAlts = false,
+                    forcedVias = vias.map { FunRoutePlanner.LatLon(it.first, it.second) },
+                )
+                val route = result.routes.firstOrNull()
+                if (route == null) onError(result.warning ?: NavPhrases.routeFailed) else onResult(route)
+            } catch (e: Exception) {
+                onError(e.message ?: NavPhrases.routeFailed)
+            }
+        }
+    }
+
     fun routeAlternativesAsync(
         ctx: Context,
         fromLat: Double,

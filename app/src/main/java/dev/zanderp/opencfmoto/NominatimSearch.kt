@@ -284,12 +284,110 @@ object NominatimSearch {
                     else -> 758.0 + distKm * 0.15
                 }
                 val score = typeW * 12.0 + s.importance * 90.0 + nameBonus - distPenalty
-                s.place to score
+                s to score
             }
             .sortedByDescending { it.second }
             .map { it.first }
+            .let(::dropSameAreaTwins)
+            .let { keepRealMatches(it, query, nearLat, nearLon) }
+            .map { it.place }
             .distinctBy { "${it.name.lowercase()}|${"%.3f".format(it.lat)}|${"%.3f".format(it.lon)}" }
             .take(12)
+    }
+
+    /**
+     * One line per real place:
+     *  - a town and what is named after it ("Rennes" and Rennes Métropole, its boundary or a bus
+     *    stop called "Rennes") collapse into the better-ranked town;
+     *  - the same kind of place mapped twice ("Rennes", Gare, as a node and as an area) shows once.
+     * Only a station keeps the town's name as a line of its own. Shops with the same brand a
+     * few streets apart (several "Total") stay distinct.
+     */
+    private fun dropSameAreaTwins(ranked: List<ScoredPlace>): List<ScoredPlace> {
+        val kept = ArrayList<ScoredPlace>(ranked.size)
+        for (s in ranked) {
+            val kind = kindLabel(s.type)
+            val namedAfterTown = kept.any { k ->
+                k.type.lowercase() in AREA_TYPES && sameName(k, s) && distanceKm(k, s) < 25.0
+            }
+            val mappedTwice = kind != null && kept.any { k ->
+                kindLabel(k.type) == kind && sameName(k, s) && distanceKm(k, s) < 1.0
+            }
+            val ownLine = kind != null && s.type.lowercase() !in AREA_TYPES && s.type.lowercase() !in STOP_TYPES
+            if (mappedTwice || (namedAfterTown && !ownLine)) continue
+            kept.add(s)
+        }
+        return kept
+    }
+
+    private fun sameName(a: ScoredPlace, b: ScoredPlace): Boolean =
+        a.place.name.equals(b.place.name, ignoreCase = true)
+
+    private fun distanceKm(a: ScoredPlace, b: ScoredPlace): Double =
+        haversineKm(a.place.lat, a.place.lon, b.place.lat, b.place.lon)
+
+    /**
+     * Photon also guesses far-away look-alikes ("Bruz" → Birmingham, "Pace" → Pačejov). Once a
+     * result is named exactly what was typed (accents aside), keep only exact names and what lies
+     * near you or near that place; else keep names that contain it, plus what is near you. With a
+     * typo (nothing matches) the guesses are all we have, so they stay.
+     */
+    private fun keepRealMatches(
+        ranked: List<ScoredPlace>,
+        query: String,
+        nearLat: Double?,
+        nearLon: Double?,
+    ): List<ScoredPlace> {
+        val q = fold(query)
+        val exact = ranked.firstOrNull { fold(it.nameMatch) == q }
+        if (exact == null && ranked.none { fold(it.nameMatch).contains(q) }) return ranked
+        fun near(s: ScoredPlace): Boolean =
+            (nearLat != null && nearLon != null &&
+                haversineKm(nearLat, nearLon, s.place.lat, s.place.lon) < 50.0) ||
+                (exact != null && distanceKm(exact, s) < 50.0)
+        return ranked.filter { s ->
+            val name = fold(s.nameMatch)
+            near(s) || if (exact != null) name == q else name.contains(q)
+        }
+    }
+
+    /** "Saint-Malo" and "saint malo" compare equal: lower case, no accents, no punctuation. */
+    private fun fold(s: String): String =
+        java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim()
+
+    private val AREA_TYPES = setOf(
+        "city", "town", "village", "municipality", "administrative", "county", "state", "region",
+        "suburb", "hamlet",
+    )
+    private val STOP_TYPES = setOf(
+        "stop", "bus_stop", "bus_station", "platform", "tram_stop", "stop_position", "subway_entrance",
+    )
+
+    /**
+     * Plain word for the kinds of place people meet in results ("Gare", not "train_station");
+     * the raw OSM tags stay out of the list. French on a French phone, like [NavPhrases].
+     */
+    private fun kindLabel(type: String): String? {
+        val fr = java.util.Locale.getDefault().language == "fr"
+        return when (type.lowercase()) {
+            "city", "town" -> if (fr) "Ville" else "Town"
+            "village", "hamlet" -> "Village"
+            "municipality", "administrative" -> if (fr) "Commune" else "Municipality"
+            "suburb", "quarter", "neighbourhood" -> if (fr) "Quartier" else "Neighbourhood"
+            "train_station", "station", "halt" -> if (fr) "Gare" else "Station"
+            "bus_station" -> if (fr) "Gare routière" else "Bus station"
+            "fuel" -> if (fr) "Station-service" else "Fuel"
+            "parking" -> "Parking"
+            "restaurant" -> "Restaurant"
+            "cafe" -> "Café"
+            "hotel" -> if (fr) "Hôtel" else "Hotel"
+            "residential", "primary", "secondary", "tertiary", "unclassified", "living_street" ->
+                if (fr) "Rue" else "Street"
+            else -> null
+        }
     }
 
     /** Place rank: city/municipality ≫ village/hamlet ≫ random POI. */
@@ -322,7 +420,7 @@ object NominatimSearch {
             p.optString("state").takeIf { it.isNotBlank() },
             p.optString("country").takeIf { it.isNotBlank() },
         ).distinct()
-        val type = p.optString("osm_value").takeIf { it.isNotBlank() }
+        val type = kindLabel(p.optString("osm_value"))
         return buildString {
             if (type != null) append(type)
             if (parts.isNotEmpty()) {

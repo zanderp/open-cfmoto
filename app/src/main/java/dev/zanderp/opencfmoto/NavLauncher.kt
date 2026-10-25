@@ -63,16 +63,25 @@ object NavLauncher {
 
     /**
      * Navigate to lat/lng. Query is bare "lat,lon" (Maps ignores "lat,lon (Label)" and opens empty).
-     * Label is only used in the geo: fallback as the pin title.
+     * Label is only used in the geo: fallback as the pin title. [waypoints] (lat to lon) are the
+     * stops on the way; only the maps/dir link carries them.
      */
     fun navigateLatLon(
         context: Context,
         lat: Double,
         lon: Double,
         label: String? = null,
+        waypoints: List<Pair<Double, Double>> = emptyList(),
         log: (String) -> Unit,
     ): Boolean {
         val coord = String.format(java.util.Locale.US, "%.6f,%.6f", lat, lon)
+        val via = if (waypoints.isEmpty()) {
+            ""
+        } else {
+            "&waypoints=" + Uri.encode(
+                waypoints.joinToString("|") { String.format(java.util.Locale.US, "%.6f,%.6f", it.first, it.second) },
+            )
+        }
         val pin = if (!label.isNullOrBlank()) {
             Uri.encode("$coord (${label.trim()})")
         } else {
@@ -82,7 +91,7 @@ object NavLauncher {
             Intent(
                 Intent.ACTION_VIEW,
                 Uri.parse(
-                    "https://www.google.com/maps/dir/?api=1&destination=$coord" +
+                    "https://www.google.com/maps/dir/?api=1&destination=$coord$via" +
                         "&travelmode=driving&dir_action=navigate",
                 ),
             ).setPackage(MAPS_PKG),
