@@ -74,8 +74,8 @@ class GpxActivity : AppCompatActivity() {
     private lateinit var pageBack: OnBackPressedCallback
 
     /** What the panel at the bottom of the map shows. */
-    private enum class Sheet { RIDE, RESULTS, PLACE }
-    private var sheet = Sheet.RIDE
+    private enum class Sheet { NONE, RESULTS, PLACE }
+    private var sheet = Sheet.NONE
     /** Phone map (same MapLibre look as the bike); null when MapLibre couldn't start. */
     private var map: MapLibreDashController? = null
     /** The place shown in the PLACE panel. */
@@ -214,7 +214,7 @@ class GpxActivity : AppCompatActivity() {
         }
         // Map ⇄ pages: the toolbar arrow and system back step up one level; on the map, back first
         // closes the results or the picked place, then leaves.
-        findViewById<View>(R.id.map_open_more).setOnClickListener { showPage(R.id.map_page_more) }
+        findViewById<View>(R.id.map_menu).setOnClickListener { showMapMenu(it) }
         findViewById<View>(R.id.map_row_settings).setOnClickListener { showPage(R.id.map_page_settings) }
         findViewById<View>(R.id.map_row_offline).setOnClickListener { showPage(R.id.map_page_offline) }
         findViewById<View>(R.id.map_row_advanced).setOnClickListener { showPage(R.id.map_page_advanced) }
@@ -230,12 +230,12 @@ class GpxActivity : AppCompatActivity() {
         pageBack = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 val page = openPage
-                if (page != null) showPage(pages[page]?.second) else showSheet(Sheet.RIDE)
+                if (page != null) showPage(pages[page]?.second) else showSheet(Sheet.NONE)
             }
         }
         onBackPressedDispatcher.addCallback(this, pageBack)
-        findViewById<View>(R.id.map_results_close).setOnClickListener { showSheet(Sheet.RIDE) }
-        findViewById<View>(R.id.map_place_close).setOnClickListener { showSheet(Sheet.RIDE) }
+        findViewById<View>(R.id.map_results_close).setOnClickListener { showSheet(Sheet.NONE) }
+        findViewById<View>(R.id.map_place_close).setOnClickListener { showSheet(Sheet.NONE) }
         findViewById<View>(R.id.map_place_go).setOnClickListener { pickedPlace?.let { goTo(it) } }
         findViewById<View>(R.id.map_place_preview).setOnClickListener {
             pickedPlace?.let { navigateTo(it, toBike = false) }
@@ -261,7 +261,6 @@ class GpxActivity : AppCompatActivity() {
         offlineList = findViewById(R.id.gpx_offline_list)
         offlineClearRasterBtn = findViewById(R.id.gpx_offline_clear_raster)
 
-        findViewById<MaterialButton>(R.id.gpx_free_ride).setOnClickListener { startFreeRide() }
         findViewById<MaterialButton>(R.id.gpx_see_phone).setOnClickListener { seeMapOnPhone() }
         findViewById<MaterialButton>(R.id.gpx_pick).setOnClickListener {
             pickLauncher.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "*/*"))
@@ -329,12 +328,6 @@ class GpxActivity : AppCompatActivity() {
                     .hideSoftInputFromWindow(it.windowToken, 0)
             }
         }
-        findViewById<MaterialButton>(R.id.gpx_hub_circuit).setOnClickListener {
-            MapPrefs.setRouteMode(this, RouteMode.FUN)
-            GpxSession.pendingCircuit = true
-            GpxSession.prepareFreeRide(overlays())
-            HudViewActivity.startGpxPreview(this)
-        }
         findViewById<MaterialButton>(R.id.gpx_export_map).setOnClickListener { exportMapData() }
         findViewById<MaterialButton>(R.id.gpx_import_map).setOnClickListener {
             importMapLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -360,7 +353,7 @@ class GpxActivity : AppCompatActivity() {
         }
         refreshSettingsUi()
         refreshLists()
-        showSheet(Sheet.RIDE)
+        showSheet(Sheet.NONE)
         intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
             searchEdit.setText(q)
             searchEdit.post { runSearch() }
@@ -479,15 +472,15 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Bottom panel of the map: [Sheet.RIDE] (ride, twisty loop, more), [Sheet.RESULTS] (search
-     * list) or [Sheet.PLACE] (one place to go to). Back on the map returns to RIDE first.
+     * Bottom panel of the map: hidden ([Sheet.NONE], just the map), [Sheet.RESULTS] (search list)
+     * or [Sheet.PLACE] (one place to go to). Back on the map closes the panel first.
      */
     private fun showSheet(target: Sheet) {
         sheet = target
-        findViewById<View>(R.id.map_sheet_ride).isVisible = target == Sheet.RIDE
+        findViewById<View>(R.id.map_panel).isVisible = target != Sheet.NONE
         findViewById<View>(R.id.map_sheet_results).isVisible = target == Sheet.RESULTS
         findViewById<View>(R.id.map_sheet_place).isVisible = target == Sheet.PLACE
-        if (target == Sheet.RIDE) {
+        if (target == Sheet.NONE) {
             pickedPlace = null
             map?.setDestination(null)
             showSavedPins()
@@ -517,6 +510,31 @@ class GpxActivity : AppCompatActivity() {
         showSheet(Sheet.PLACE)
     }
 
+    /** ⋮ in the search bar: what the map screen does besides going to a place. */
+    private fun showMapMenu(anchor: View) {
+        PopupMenu(this, anchor).apply {
+            menu.add(0, 1, 1, R.string.map_show_on_bike)
+            menu.add(0, 2, 2, R.string.map_twisty_short)
+            menu.add(0, 3, 3, R.string.map_more)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    1 -> startFreeRide()
+                    2 -> startTwistyLoop()
+                    else -> showPage(R.id.map_page_more)
+                }
+                true
+            }
+        }.show()
+    }
+
+    /** A loop of curvy roads from here, shown on the phone's dash preview first. */
+    private fun startTwistyLoop() {
+        MapPrefs.setRouteMode(this, RouteMode.FUN)
+        GpxSession.pendingCircuit = true
+        GpxSession.prepareFreeRide(overlays())
+        HudViewActivity.startGpxPreview(this)
+    }
+
     /** Go to [place] on the bike, or on the phone when no bike is paired yet. */
     private fun goTo(place: MapPlace) {
         val live = ConnectionState.phase == Phase.STREAMING || ConnectionState.phase == Phase.MIRRORING
@@ -526,7 +544,7 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun updateBack() {
-        pageBack.isEnabled = openPage != null || sheet != Sheet.RIDE
+        pageBack.isEnabled = openPage != null || sheet != Sheet.NONE
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1228,7 +1246,7 @@ class GpxActivity : AppCompatActivity() {
                 if (offline.isNotEmpty()) {
                     showResults(offline)
                 } else {
-                    showSheet(Sheet.RIDE)
+                    showSheet(Sheet.NONE)
                     Toast.makeText(this, err, Toast.LENGTH_LONG).show()
                 }
             } },
@@ -1267,7 +1285,7 @@ class GpxActivity : AppCompatActivity() {
             chip.query, near.first, near.second,
             onResult = { list -> runOnUiThread { showResults(withDistance(list)) } },
             onError = { err -> runOnUiThread {
-                showSheet(Sheet.RIDE)
+                showSheet(Sheet.NONE)
                 Toast.makeText(this, err, Toast.LENGTH_LONG).show()
             } },
         )
@@ -1320,7 +1338,7 @@ class GpxActivity : AppCompatActivity() {
                 historyBox.addView(placeRow(p, showFav = true, showMarker = true, showGo = true))
             }
         }
-        if (sheet == Sheet.RIDE) showSavedPins()
+        if (sheet == Sheet.NONE) showSavedPins()
     }
 
     /**

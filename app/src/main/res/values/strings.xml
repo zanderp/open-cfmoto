@@ -1177,4 +1177,5 @@
     <string name="map_dash_preview_title">Bike screen</string>
     <string name="map_dash_preview_desc">See on the phone what the bike will show.</string>
     <string name="map_location_off">Location is off on this phone. Turn it on to see where you are.</string>
+    <string name="map_show_on_bike">Show the map on the bike</string>
 </resources>

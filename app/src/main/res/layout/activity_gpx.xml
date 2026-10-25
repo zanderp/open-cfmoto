@@ -130,6 +130,16 @@
                             android:id="@+id/gpx_search_btn"
                             style="@style/Widget.OpenCfMoto.Button.SearchGo"
                             android:contentDescription="@string/gpx_search" />
+
+                        <!-- Map on the bike without a destination, twisty loop, more options. -->
+                        <ImageButton
+                            android:id="@+id/map_menu"
+                            android:layout_width="44dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/map_more"
+                            android:src="@drawable/ic_more_vert"
+                            android:tint="@color/text_primary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -149,7 +159,8 @@
                 </HorizontalScrollView>
             </LinearLayout>
 
-            <!-- Bottom: my-location button above one panel. -->
+            <!-- Bottom: my-location button, and a panel only while there is something to pick
+                 (results) or a place to go to. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -162,7 +173,6 @@
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:layout_gravity="end"
-                    android:layout_marginBottom="12dp"
                     android:background="@drawable/bg_map_fab"
                     android:contentDescription="@string/map_locate"
                     android:elevation="6dp"
@@ -170,61 +180,16 @@
                     android:tint="@color/text_primary" />
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/map_panel"
                     style="@style/Card.OpenCfMoto.MapPanel"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone">
 
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content">
-
-                        <!-- Default: ride with the map. -->
-                        <LinearLayout
-                            android:id="@+id/map_sheet_ride"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="16dp">
-
-                            <TextView
-                                style="@style/SettingDesc"
-                                android:text="@string/map_sheet_hint" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/gpx_free_ride"
-                                style="@style/Widget.OpenCfMoto.Button.Connect"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="12dp"
-                                android:text="@string/map_start_ride" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_hub_circuit"
-                                    style="@style/Widget.OpenCfMoto.Button.Outlined"
-                                    android:layout_width="0dp"
-                                    android:layout_height="match_parent"
-                                    android:layout_marginEnd="4dp"
-                                    android:layout_weight="1"
-                                    android:maxLines="2"
-                                    android:text="@string/map_twisty_short" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/map_open_more"
-                                    style="@style/Widget.OpenCfMoto.Button.Outlined"
-                                    android:layout_width="0dp"
-                                    android:layout_height="match_parent"
-                                    android:layout_marginStart="4dp"
-                                    android:layout_weight="1"
-                                    android:maxLines="2"
-                                    android:text="@string/map_more" />
-                            </LinearLayout>
-                        </LinearLayout>
 
                         <!-- Search or shortcut results. -->
                         <LinearLayout

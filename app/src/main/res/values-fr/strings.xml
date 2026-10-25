@@ -1142,4 +1142,5 @@
     <string name="map_dash_preview_title">Écran de la moto</string>
     <string name="map_dash_preview_desc">Voyez sur le téléphone ce que la moto affichera.</string>
     <string name="map_location_off">La localisation du téléphone est désactivée. Activez-la pour voir où vous êtes.</string>
+    <string name="map_show_on_bike">Afficher la carte sur la moto</string>
 </resources>
