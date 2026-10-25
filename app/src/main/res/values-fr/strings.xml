@@ -139,7 +139,6 @@
     <string name="gpx_mark_parking_here">Ma moto est garée ici</string>
     <string name="gpx_to_parked_bike">Vers la moto garé</string>
     <string name="gpx_clear_parked_spot">Oublier l\'emplacement de la moto</string>
-    <string name="gpx_set_home_here">Ma maison est ici</string>
     <string name="gpx_navigate_home">Rentrer à la maison</string>
     <string name="gpx_download_roadside_poi">Télécharger les POI en bord de route</string>
     <string name="gpx_export_map_data">Exporter les données de carte…</string>
@@ -320,7 +319,6 @@
     <string name="dash_end_navigation">Terminer la navigation</string>
     <string name="dash_go_home">Rentrer à la maison</string>
     <string name="dash_recenter_recalc">Recentrer / Recalculer</string>
-    <string name="dash_record_ride">Enregistrer le trajet</string>
     <string name="dash_follow">Suivre</string>
     <string name="dash_heading_up">Cap en haut</string>
     <string name="dash_close">Fermer</string>
@@ -1010,7 +1008,6 @@
     <string name="dash_arrived_at">Arrivé · %1$s</string>
     <string name="dash_avoid_not_applied">Réglage d\'évitement non appliqué</string>
     <string name="dash_back_on_track_status">Recalé · de retour sur la trace</string>
-    <string name="dash_cant_record">Enregistrement impossible : vérifiez le GPS ou l\'autorisation</string>
     <string name="dash_centered_gps">Centré sur la position GPS</string>
     <string name="dash_count_nearby">%2$s à proximité : %1$d</string>
     <string name="dash_delete">Supprimer</string>
@@ -1030,7 +1027,6 @@
     <string name="dash_gps_track">GPS… · trace de %1$s</string>
     <string name="dash_home">Maison</string>
     <string name="dash_home_set">Maison enregistrée</string>
-    <string name="dash_home_set_here">Maison enregistrée ici</string>
     <string name="dash_lap_armed_status">Tour : éloignez-vous, puis repassez la ligne de départ/arrivée</string>
     <string name="dash_lap_done">Tour %1$s · %2$s</string>
     <string name="dash_lap_gate">D/A</string>
@@ -1046,7 +1042,6 @@
     <string name="dash_nav_finished">Navigation terminée</string>
     <string name="dash_need_gps_lap">Il faut le GPS pour le chrono au tour</string>
     <string name="dash_no_gps">Pas de GPS</string>
-    <string name="dash_no_gps_home">Pas de GPS pour enregistrer la maison</string>
     <string name="dash_no_gps_yet">Pas encore de GPS : patientez</string>
     <string name="dash_no_home">Aucune maison enregistrée : faites un appui long sur la carte pour la définir</string>
     <string name="dash_no_mobile_data">Pas de données mobiles : activez-les pour calculer un itinéraire routier</string>
@@ -1063,8 +1058,6 @@
     <string name="dash_places_count">Lieux : %1$d</string>
     <string name="dash_recent_favorites">Récents et favoris</string>
     <string name="dash_recentered">Recentré</string>
-    <string name="dash_recording">Enregistrement du trajet…</string>
-    <string name="dash_recording_saved">Trajet enregistré</string>
     <string name="dash_route_alt">Autre</string>
     <string name="dash_route_distance">Trajet · %1$s</string>
     <string name="dash_route_fast">Rapide</string>
@@ -1073,8 +1066,6 @@
     <string name="dash_save_pin_hint">Enregistrez ce repère pour y aller plus tard</string>
     <string name="dash_saved_to_favorites">%1$s ajouté aux favoris</string>
     <string name="dash_search_or_category">Cherchez un lieu ou touchez une catégorie</string>
-    <string name="dash_set_on_dash">Défini sur la moto</string>
-    <string name="dash_stop_recording">Arrêter l\'enregistrement</string>
     <string name="dash_straight_line">Ligne droite (pas d\'itinéraire routier)</string>
     <string name="dash_suggestions">Suggestions…</string>
     <string name="dash_to">Vers %1$s</string>
@@ -1090,8 +1081,6 @@
     <string name="dash_v_navigating_to">Navigation vers %1$s</string>
     <string name="dash_v_parking_cleared">Emplacement effacé</string>
     <string name="dash_v_pin_dropped">Repère posé</string>
-    <string name="dash_v_recording_saved">Enregistrement sauvegardé</string>
-    <string name="dash_v_recording_started">Enregistrement démarré</string>
     <string name="dash_v_rerouting">Nouvel itinéraire</string>
     <string name="dash_v_reverse_track">La trace est suivie dans l\'autre sens</string>
     <string name="dash_v_route_ready">Itinéraire prêt</string>

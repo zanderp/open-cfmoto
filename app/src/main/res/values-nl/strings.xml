@@ -137,7 +137,6 @@
     <string name="gpx_mark_parking_here">Markeer hier de parkeerplaats</string>
     <string name="gpx_to_parked_bike">Naar geparkeerde motor</string>
     <string name="gpx_clear_parked_spot">Duidelijke parkeerplaats</string>
-    <string name="gpx_set_home_here">Stel hier Thuis in</string>
     <string name="gpx_navigate_home">Navigeer naar huis</string>
     <string name="gpx_download_roadside_poi">POI langs de weg downloaden</string>
     <string name="gpx_export_map_data">Kaartgegevens exporteren…</string>
@@ -318,7 +317,6 @@
     <string name="dash_end_navigation">Navigatie beëindigen</string>
     <string name="dash_go_home">Ga naar huis</string>
     <string name="dash_recenter_recalc">Recenter / Herberekening</string>
-    <string name="dash_record_ride">Rit opnemen</string>
     <string name="dash_follow">Volgen</string>
     <string name="dash_heading_up">Op weg naar boven</string>
     <string name="dash_close">Dichtbij</string>

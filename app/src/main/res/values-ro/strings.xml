@@ -137,7 +137,6 @@
     <string name="gpx_mark_parking_here">Marchează parcarea aici</string>
     <string name="gpx_to_parked_bike">Spre moto parcată</string>
     <string name="gpx_clear_parked_spot">Șterge locul de parcare</string>
-    <string name="gpx_set_home_here">Setează Acasă aici</string>
     <string name="gpx_navigate_home">Navighează Acasă</string>
     <string name="gpx_download_roadside_poi">Descarcă POI de pe traseu</string>
     <string name="gpx_export_map_data">Exportă date hartă…</string>
@@ -318,7 +317,6 @@
     <string name="dash_end_navigation">Oprește navigarea</string>
     <string name="dash_go_home">Du-te Acasă</string>
     <string name="dash_recenter_recalc">Recentrază / Recalculează</string>
-    <string name="dash_record_ride">Înregistrează turul</string>
     <string name="dash_follow">Urmărește</string>
     <string name="dash_heading_up">Direcție în sus</string>
     <string name="dash_close">Închide</string>

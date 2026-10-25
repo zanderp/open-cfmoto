@@ -12,15 +12,41 @@ import android.content.Context
  *
  * Same store, same min-distance filter, same idle split as a projected AA ride — so Map / GPX / Nav
  * journeys show up next to AA rides in Saved trips. Honour Setup ▸ *Log trips automatically*.
+ *
+ * On the map a ride is a route: End or arrival saves it ([endRide]) and nothing more is recorded
+ * until the next route or ride starts ([newRide]), or the map leaves the bike.
  */
 object TripAutoLog {
     /** True while [GpxDashUi] is bound (Presentation or in-app map). Cleared on [GpxDashUi.release]. */
     @Volatile var mapUiLive: Boolean = false
         private set
 
+    /** End or arrival saved the ride; the map stays up, but records again only with a new route. */
+    @Volatile private var rideOver = false
+    /** For [newRide], which [GpxSession] calls without a context. */
+    @Volatile private var appContext: Context? = null
+
     fun setMapUiLive(context: Context, live: Boolean) {
         mapUiLive = live
+        appContext = context.applicationContext
         sync(context)
+    }
+
+    /** End tapped or destination reached (a loop ends where it began): save the ride now. */
+    fun endRide(context: Context) {
+        appContext = context.applicationContext
+        rideOver = true
+        val rec = TripLogger.current
+        if (rec != null && rec.recording) {
+            rec.stopAndSave()
+            LogBus.log("[trip] ride ended (End / arrival) — saved")
+        }
+    }
+
+    /** A route, a GPX track or a free ride starts: record it. */
+    fun newRide() {
+        rideOver = false
+        appContext?.let { sync(it) }
     }
 
     /**
@@ -34,8 +60,10 @@ object TripAutoLog {
             if (rec != null && rec.recording) rec.stopAndSave()
             return
         }
-        val shouldRecord =
-            ConnectionState.phase == Phase.STREAMING || mapUiLive
+        val surface = ConnectionState.phase == Phase.STREAMING || mapUiLive
+        // The map left the bike: the next session records from its start again.
+        if (!surface) rideOver = false
+        val shouldRecord = surface && !rideOver
         val rec = TripLogger.get(app)
         if (shouldRecord) {
             if (!rec.recording && rec.start()) {

@@ -140,7 +140,6 @@
     <string name="gpx_mark_parking_here">Zaznacz parking tutaj</string>
     <string name="gpx_to_parked_bike">Do zaparkowanego motocykla</string>
     <string name="gpx_clear_parked_spot">Usuń miejsce zaparkowania</string>
-    <string name="gpx_set_home_here">Ustaw tutaj opcję Strona główna</string>
     <string name="gpx_navigate_home">Przejdź do domu</string>
     <string name="gpx_download_roadside_poi">Pobierz przydrożne punkty POI</string>
     <string name="gpx_export_map_data">Eksportuj dane mapy…</string>
@@ -350,7 +349,6 @@
     <string name="dash_end_navigation">Zakończ nawigację</string>
     <string name="dash_go_home">Idź do domu</string>
     <string name="dash_recenter_recalc">Wyśrodkuj / przelicz ponownie</string>
-    <string name="dash_record_ride">Nagrywaj jazdę</string>
     <string name="dash_follow">Podążaj</string>
     <string name="dash_heading_up">Kieruję się w górę</string>
     <string name="dash_close">Zamknij</string>

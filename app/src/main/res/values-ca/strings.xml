@@ -172,7 +172,6 @@
     <string name="gpx_mark_parking_here">Marcar aparcament aquí</string>
     <string name="gpx_to_parked_bike">A la moto estacionada</string>
     <string name="gpx_clear_parked_spot">Esborrar lloc d\'estacionament</string>
-    <string name="gpx_set_home_here">Establir inici aquí</string>
     <string name="gpx_navigate_home">Navegar a casa</string>
     <string name="gpx_download_roadside_poi">Baixar punts d\'interès a la vora de la carretera</string>
     <string name="gpx_export_map_data">Exportar dades del mapa…</string>
@@ -496,7 +495,6 @@
     <string name="dash_end_navigation">Finalitza navegació</string>
     <string name="dash_go_home">Vés a casa</string>
     <string name="dash_recenter_recalc">Recentra/Recalcula</string>
-    <string name="dash_record_ride">Enregistra viatge</string>
     <string name="dash_follow">Segueix</string>
     <string name="dash_heading_up">Rumb amunt</string>
     <string name="dash_str">－</string>

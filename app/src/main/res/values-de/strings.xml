@@ -137,7 +137,6 @@
     <string name="gpx_mark_parking_here">Markieren Sie hier den Parkplatz</string>
     <string name="gpx_to_parked_bike">Zum abgestellten Motorrad</string>
     <string name="gpx_clear_parked_spot">Freier Parkplatz</string>
-    <string name="gpx_set_home_here">Stellen Sie hier „Home“ ein</string>
     <string name="gpx_navigate_home">Navigieren Sie nach Hause</string>
     <string name="gpx_download_roadside_poi">Laden Sie den POI am Straßenrand herunter</string>
     <string name="gpx_export_map_data">Kartendaten exportieren…</string>
@@ -318,7 +317,6 @@
     <string name="dash_end_navigation">Navigation beenden</string>
     <string name="dash_go_home">Nach Hause gehen</string>
     <string name="dash_recenter_recalc">Neu zentrieren / Neu berechnen</string>
-    <string name="dash_record_ride">Rekordfahrt</string>
     <string name="dash_follow">Folgen</string>
     <string name="dash_heading_up">Auf dem Weg nach oben</string>
     <string name="dash_close">Schließen</string>

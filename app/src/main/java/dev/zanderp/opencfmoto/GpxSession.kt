@@ -50,6 +50,7 @@ object GpxSession {
         private set
 
     fun prepareFreeRide(overlays: List<MapPlace> = emptyList()) {
+        TripAutoLog.newRide()
         mode = Mode.FREE_RIDE
         trackFile = null
         trackName = "Free ride"
@@ -62,6 +63,7 @@ object GpxSession {
     }
 
     fun prepareGpx(file: File, displayName: String, overlays: List<MapPlace> = emptyList()) {
+        TripAutoLog.newRide()
         mode = Mode.GPX
         trackFile = file
         trackName = displayName
@@ -79,6 +81,7 @@ object GpxSession {
         route: OsrmRouter.Route? = null,
         stops: List<MapPlace> = emptyList(),
     ) {
+        TripAutoLog.newRide()
         mode = Mode.NAV_TO
         trackFile = null
         trackName = place.name

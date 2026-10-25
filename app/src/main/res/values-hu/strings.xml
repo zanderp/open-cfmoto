@@ -149,7 +149,6 @@
     <string name="gpx_mark_parking_here">Parkolás jelölése itt</string>
     <string name="gpx_to_parked_bike">Parkolt motorhoz</string>
     <string name="gpx_clear_parked_spot">Parkolóhely törlése</string>
-    <string name="gpx_set_home_here">Otthon beállítása itt</string>
     <string name="gpx_navigate_home">Navigálás haza</string>
     <string name="gpx_download_roadside_poi">Útszéli POI letöltése</string>
     <string name="gpx_export_map_data">Térkép adatok exportálása…</string>
@@ -446,7 +445,6 @@
     <string name="dash_end_navigation">Navigáció befejezése</string>
     <string name="dash_go_home">Haza</string>
     <string name="dash_recenter_recalc">Középre / Újraszámítás</string>
-    <string name="dash_record_ride">Túra rögzítése</string>
     <string name="dash_follow">Követés</string>
     <string name="dash_heading_up">Irány felfelé</string>
     <string name="dash_str">－</string>

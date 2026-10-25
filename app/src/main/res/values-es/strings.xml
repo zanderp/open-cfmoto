@@ -156,7 +156,6 @@
     <string name="gpx_mark_parking_here">Marcar aparcamiento aquí</string>
     <string name="gpx_to_parked_bike">A la moto aparcada</string>
     <string name="gpx_clear_parked_spot">Borrar el aparcamiento guardado</string>
-    <string name="gpx_set_home_here">Fijar aquí mi casa</string>
     <string name="gpx_navigate_home">Ir a casa</string>
     <string name="gpx_download_roadside_poi">Descargar PDI de la ruta</string>
     <string name="gpx_export_map_data">Exportar datos de mapa…</string>
@@ -458,7 +457,6 @@
     <string name="dash_end_navigation">Finalizar navegación</string>
     <string name="dash_go_home">Ir a casa</string>
     <string name="dash_recenter_recalc">Recentrar/Recalcular</string>
-    <string name="dash_record_ride">Grabar la ruta</string>
     <string name="dash_follow">Seguir</string>
     <string name="dash_heading_up">Rumbo arriba</string>
     <string name="dash_str">－</string>

@@ -142,7 +142,6 @@
     <string name="gpx_mark_parking_here">Mark parking here</string>
     <string name="gpx_to_parked_bike">To parked bike</string>
     <string name="gpx_clear_parked_spot">Clear parked spot</string>
-    <string name="gpx_set_home_here">Set Home here</string>
     <string name="gpx_navigate_home">Navigate Home</string>
     <string name="gpx_download_roadside_poi">Download roadside POI</string>
     <string name="gpx_export_map_data">Export map data…</string>
@@ -333,7 +332,6 @@
     <string name="dash_end_navigation">End navigation</string>
     <string name="dash_go_home">Go Home</string>
     <string name="dash_recenter_recalc">Recenter / Recalc</string>
-    <string name="dash_record_ride">Record ride</string>
     <string name="dash_follow">Follow</string>
     <string name="dash_heading_up">Heading up</string>
     <string name="dash_str">－</string>

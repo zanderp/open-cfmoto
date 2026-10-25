@@ -945,22 +945,6 @@
                     style="@style/Widget.OpenCfMoto.DashRow"
                     android:text="@string/dash_park_here"
                     app:icon="@drawable/ic_dash_parking" />
-
-                <View style="@style/DashRowDivider" />
-
-                <Button
-                    android:id="@+id/gpx_set_home"
-                    style="@style/Widget.OpenCfMoto.DashRow"
-                    android:text="@string/gpx_set_home_here"
-                    app:icon="@drawable/ic_place" />
-
-                <View style="@style/DashRowDivider" />
-
-                <Button
-                    android:id="@+id/gpx_record"
-                    style="@style/Widget.OpenCfMoto.DashRow"
-                    android:text="@string/dash_record_ride"
-                    app:icon="@drawable/ic_dot" />
             </LinearLayout>
 
             <TextView

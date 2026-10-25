@@ -314,6 +314,8 @@ class GpxDashUi(
             if (liveMode == GpxSession.Mode.FREE_RIDE && !offerParking) return
             val arrivedName = liveDest?.name
             GpxSession.finishToFreeRide()
+            // End or arrival: the ride is saved now, the next route starts the next one.
+            TripAutoLog.endRide(context)
             liveMode = GpxSession.Mode.FREE_RIDE
             liveNav = null
             liveDest = null
@@ -437,7 +439,6 @@ class GpxDashUi(
         val searchStatus = root.findViewById<TextView>(R.id.gpx_search_status)
         val searchResults = root.findViewById<LinearLayout>(R.id.gpx_search_results)
         val searchChips = root.findViewById<LinearLayout>(R.id.gpx_search_chips)
-        val recordBtn = root.findViewById<Button>(R.id.gpx_record)
 
         fun applyPreviewModeChrome() {
             val go = root.findViewById<View>(R.id.gpx_preview_go)
@@ -485,19 +486,11 @@ class GpxDashUi(
             lastNavigating = navigating
             adaptChromeLayout(navigating)
         }
-        /** Menu toggles that say their state: voice, follow, north up, recording. */
+        /** Menu toggles that say their state: voice, follow, north up. */
         fun refreshSettingsLabels() {
             muteBtn.text = tr(if (voiceOn) R.string.dash_voice_on else R.string.dash_voice_muted)
             followBtn.text = tr(if (follow) R.string.dash_follow_on else R.string.dash_free_pan)
             northBtn.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
-            val recording = TripLogger.current?.recording == true
-            recordBtn.text = tr(if (recording) R.string.dash_stop_recording else R.string.dash_record_ride)
-            // Red dot while a ride is being recorded, like a camera's REC light.
-            (recordBtn as? MaterialButton)?.iconTint = ColorStateList.valueOf(
-                ContextCompat.getColor(context, if (recording) R.color.dash_end else R.color.dash_text_secondary),
-            )
-            // Auto-log (Setup ▸ Log trips) already runs while this UI is live; the button is a
-            // manual override for riders who turned that setting off.
         }
         fun hideSheets() {
             menuPanel.visibility = View.GONE
@@ -1496,19 +1489,6 @@ class GpxDashUi(
             hideSheets()
             previewPlace(home)
         }
-        root.findViewById<Button>(R.id.gpx_set_home)?.setOnClickListener {
-            val loc = lastLoc
-            if (loc == null) {
-                statusView.text = tr(R.string.dash_no_gps_home)
-                return@setOnClickListener
-            }
-            val place = MapPlace(tr(R.string.dash_home), loc.latitude, loc.longitude, "home", tr(R.string.dash_set_on_dash))
-            MapPlaces.setHome(context, place)
-            refreshPins()
-            statusView.text = tr(R.string.dash_home_set_here)
-            if (voiceOn) voiceLocal.speak(tr(R.string.dash_home_set))
-            hideSheets()
-        }
         root.findViewById<Button>(R.id.gpx_recalc).setOnClickListener {
             follow = true
             followBtn.text = tr(R.string.dash_follow_on)
@@ -1602,20 +1582,6 @@ class GpxDashUi(
                 log("[LAP] armed at ${loc.latitude},${loc.longitude}")
             }
         }
-        recordBtn.setOnClickListener {
-            val rec = TripLogger.get(context)
-            if (rec.recording) {
-                rec.stopAndSave()
-                statusView.text = tr(R.string.dash_recording_saved)
-                if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_recording_saved))
-            } else {
-                val ok = rec.start()
-                statusView.text = tr(if (ok) R.string.dash_recording else R.string.dash_cant_record)
-                if (ok && voiceOn) voiceLocal.speak(tr(R.string.dash_v_recording_started))
-            }
-            refreshSettingsLabels()
-        }
-
         dashLocal.setOnLongPress { lat, lon ->
             main.post {
                 if (!isAlive() || released) return@post
@@ -1714,9 +1680,7 @@ class GpxDashUi(
                         add(root.findViewById(R.id.gpx_end))
                         add(root.findViewById(R.id.gpx_park))
                         add(root.findViewById(R.id.gpx_go_home))
-                        add(root.findViewById(R.id.gpx_set_home))
                         add(root.findViewById(R.id.gpx_recalc))
-                        add(recordBtn)
                         add(followBtn)
                         add(northBtn)
                         add(muteBtn)
@@ -1910,6 +1874,7 @@ class GpxDashUi(
                 nextView.visibility = View.GONE
                 if (prog.remainM < 40 && !destArrivedSpoken && canDeclareArrival(prog.remainM)) {
                     destArrivedSpoken = true
+                    TripAutoLog.endRide(context)
                     if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_destination_reached))
                     if (autoFinish) {
                         main.postDelayed({
@@ -1947,6 +1912,7 @@ class GpxDashUi(
                 }
                 if (dM < 80 && !destArrivedSpoken && canDeclareArrival(dM)) {
                     destArrivedSpoken = true
+                    TripAutoLog.endRide(context)
                     if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_arriving_at, dest.name))
                     if (autoFinish) {
                         main.postDelayed({
