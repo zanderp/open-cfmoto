@@ -96,6 +96,9 @@
             android:name=".TripActivity"
             android:exported="false" />
         <activity
+            android:name=".HomeAddressActivity"
+            android:exported="false" />
+        <activity
             android:name=".GpxActivity"
             android:exported="false" />
         <activity

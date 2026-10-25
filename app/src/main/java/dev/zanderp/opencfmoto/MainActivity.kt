@@ -634,8 +634,14 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.row_screen_margins).setOnClickListener { ScreenMarginsActivity.start(this) }
 
-        // One tap home: the map opens on the route home (or asks where home is first).
-        findViewById<View>(R.id.btn_go_home).setOnClickListener { GpxActivity.startGoHome(this) }
+        // One tap home: the map opens on the route home; no home yet, its page first.
+        findViewById<View>(R.id.btn_go_home).setOnClickListener {
+            if (MapPlaces.home(this) == null) {
+                HomeAddressActivity.start(this, thenRoute = true)
+            } else {
+                GpxActivity.startGoHome(this)
+            }
+        }
 
         findViewById<Button>(R.id.btn_share_log).setOnClickListener { shareLog() }
 

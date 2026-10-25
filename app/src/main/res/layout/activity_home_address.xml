@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home, on a page of its own (no map to drive): either where home is now — a small map, the
+     address, Change and Remove — or how to choose it: type the address (suggestions under the
+     field) or keep the place where you are. HomeAddressActivity shows one of the two. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/home_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    tools:context=".HomeAddressActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageButton
+            android:id="@+id/home_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/dash_home"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp" />
+
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
+
+            <!-- ============================== Home is set ============================== -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/home_set"
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- HomeAddressActivity adds the map here (still: the page scrolls). -->
+                    <FrameLayout
+                        android:id="@+id/home_map"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:background="@color/surface_high" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            style="@style/SettingTitle"
+                            android:text="@string/home_your_home" />
+
+                        <TextView
+                            android:id="@+id/home_address"
+                            style="@style/SettingDesc"
+                            android:textIsSelectable="true"
+                            tools:text="12 Rue de la Paix, 75002 Paris" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/home_change"
+                                style="@style/Widget.OpenCfMoto.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/home_change" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/home_delete"
+                                style="@style/Widget.OpenCfMoto.Button.Outlined"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:text="@string/home_delete" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================== Choosing home ============================== -->
+            <LinearLayout
+                android:id="@+id/home_choose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/home_where"
+                    android:textColor="@color/text_primary"
+                    android:textSize="22sp" />
+
+                <TextView
+                    style="@style/SettingDesc"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/home_where_desc" />
+
+                <!-- The address field, its suggestions right under it. -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <EditText
+                            android:id="@+id/home_search"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:hint="@string/map_home_pick"
+                            android:imeOptions="actionSearch"
+                            android:inputType="textPostalAddress"
+                            android:maxLines="1"
+                            android:minHeight="56dp"
+                            android:paddingHorizontal="20dp"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="16sp" />
+
+                        <View
+                            android:id="@+id/home_suggest_divider"
+                            style="@style/RowDivider"
+                            android:layout_marginStart="0dp"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/home_suggest_box"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_use_here"
+                    style="@style/Widget.OpenCfMoto.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/home_use_here" />
+
+                <!-- Only while changing a home that exists: back to it unchanged. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_cancel"
+                    style="@style/Widget.OpenCfMoto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/dash_cancel"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

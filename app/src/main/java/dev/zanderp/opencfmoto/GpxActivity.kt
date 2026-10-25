@@ -113,9 +113,6 @@ class GpxActivity : AppCompatActivity() {
     /** Point being chosen with the search bar (its index), or a new stop when [pickingNew]. */
     private var picking: Int? = null
     private var pickingNew = false
-    /** Where choosing home ([PICK_HOME]) leads once home is set. */
-    private enum class HomeThen { ROUTE, FINISH }
-    private var homeThen = HomeThen.FINISH
 
     /** Latest position from [fixListener] while the screen is open. */
     private var myFix: Pair<Double, Double>? = null
@@ -389,13 +386,8 @@ class GpxActivity : AppCompatActivity() {
                 searchEdit.setText(q)
                 searchEdit.post { runSearch() }
             }
-            // Once the screen is set up (showing the map page below closes the keyboard).
-            searchEdit.post {
-                when {
-                    intent.getBooleanExtra(EXTRA_GO_HOME, false) -> goHome()
-                    intent.getBooleanExtra(EXTRA_CHOOSE_HOME, false) -> startPickingHome(HomeThen.FINISH)
-                }
-            }
+            // Once the screen is set up (the map page shown below would undo the route chrome).
+            if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) searchEdit.post { goHome() }
         }
         val saved = savedInstanceState?.getString(STATE_PAGE)
         showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
@@ -1025,7 +1017,6 @@ class GpxActivity : AppCompatActivity() {
         searchEdit.text = null
         searchEdit.setHint(
             when {
-                index == PICK_HOME -> R.string.map_home_pick
                 new -> R.string.map_route_pick_stop
                 index == 0 -> R.string.map_route_pick_start
                 index == routePoints.lastIndex -> R.string.map_search_hint
@@ -1036,7 +1027,7 @@ class GpxActivity : AppCompatActivity() {
         resultsBox.removeAllViews()
         showSheet(Sheet.NONE)
         searchEdit.requestFocus()
-        // Also right after the screen opens (choosing home): shown as soon as the window has focus.
+        // Shown as soon as the window has focus, even right after the screen opens.
         WindowCompat.getInsetsController(window, searchEdit).show(WindowInsetsCompat.Type.ime())
     }
 
@@ -1052,10 +1043,6 @@ class GpxActivity : AppCompatActivity() {
     /** The place chosen for the point being picked (null = my location). */
     private fun fillSlot(place: MapPlace?) {
         val index = picking ?: return
-        if (index == PICK_HOME) {
-            saveHome(place)
-            return
-        }
         when {
             // A new stop goes after the others, the destination always stays last.
             pickingNew -> if (place != null) routePoints.add(routePoints.lastIndex, place)
@@ -1066,19 +1053,12 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun cancelPicking() {
-        // The screen was opened to choose home: leaving the choice leaves it.
-        if (picking == PICK_HOME) {
-            endPicking()
-            finish()
-            return
-        }
         endPicking()
         renderRouteCard()
         drawRoutePoints()
     }
 
     private fun endPicking() {
-        val home = picking == PICK_HOME
         picking = null
         pickingNew = false
         hideKeyboard()
@@ -1086,56 +1066,23 @@ class GpxActivity : AppCompatActivity() {
         searchEdit.setHint(R.string.map_search_hint)
         findViewById<View>(R.id.map_menu).isVisible = true
         findViewById<View>(R.id.map_pick_me).isVisible = false
-        if (home) {
-            showSheet(Sheet.NONE)
-            return
-        }
         setRouteChrome(true)
         showSheet(Sheet.ROUTE)
     }
 
     /**
      * Home tile: the route from here to home, worked out and waiting for Start; without a home
-     * yet, choose it first.
+     * yet, its page first.
      */
     private fun goHome() {
         val home = MapPlaces.home(this)
         if (home == null) {
-            Toast.makeText(this, R.string.map_home_first, Toast.LENGTH_LONG).show()
-            startPickingHome(HomeThen.ROUTE)
+            HomeAddressActivity.start(this, thenRoute = true)
+            finish()
             return
         }
         map?.setCenter(home.lat, home.lon, 13.0)
         openRoute(home, listOf(null, home), fromResults = false)
-    }
-
-    /** Choose home with the search bar (and its suggestions), ⌖ for where you are now. */
-    private fun startPickingHome(then: HomeThen) {
-        homeThen = then
-        startPicking(PICK_HOME)
-    }
-
-    /** Home is [place] (null = my location now), then on to the route or back to Settings. */
-    private fun saveHome(place: MapPlace?) {
-        val chosen = place ?: myPositionPlace()
-        if (chosen == null) {
-            Toast.makeText(this, R.string.map_need_gps_home, Toast.LENGTH_SHORT).show()
-            return
-        }
-        // The address it was found as, without the kind ("City · …"): Settings shows it.
-        val address = if (place == null) {
-            String.format(Locale.US, "%.5f, %.5f", chosen.lat, chosen.lon)
-        } else {
-            listOf(place.name, place.subtitle.substringAfter(" · "))
-                .filter { it.isNotBlank() }.distinct().joinToString(", ")
-        }
-        val home = MapPlace(getString(R.string.dash_home), chosen.lat, chosen.lon, "home", address)
-        MapPlaces.setHome(this, home)
-        Toast.makeText(this, R.string.map_home_saved, Toast.LENGTH_SHORT).show()
-        endPicking()
-        refreshSettingsUi()
-        refreshLists()
-        if (homeThen == HomeThen.ROUTE) openRoute(home, listOf(null, home), fromResults = false) else finish()
     }
 
     /**
@@ -1220,7 +1167,6 @@ class GpxActivity : AppCompatActivity() {
         // "My location" is an empty bundle.
         outState.putParcelableArrayList(STATE_ROUTE, ArrayList(routePoints.map { it?.let(::placeBundle) ?: Bundle() }))
         routeOrigin?.let { outState.putBundle(STATE_ROUTE_ORIGIN, placeBundle(it)) }
-        if (picking == PICK_HOME) outState.putString(STATE_PICK_HOME, homeThen.name)
     }
 
     /** Back to the panel saved by [onSaveInstanceState]; a point being chosen goes back to the route. */
@@ -1240,7 +1186,6 @@ class GpxActivity : AppCompatActivity() {
                 openRoute(state.getBundle(STATE_ROUTE_ORIGIN)?.let(::bundlePlace), points, fromResults)
             }
         }
-        state.getString(STATE_PICK_HOME)?.let { startPickingHome(HomeThen.valueOf(it)) }
     }
 
     private fun placeBundle(p: MapPlace) = Bundle().apply {
@@ -1961,7 +1906,7 @@ class GpxActivity : AppCompatActivity() {
 
     /** The empty search bar offers home first, like Google Maps. */
     private fun showHomeSuggestion() {
-        val home = MapPlaces.home(this)?.takeIf { picking != PICK_HOME }
+        val home = MapPlaces.home(this)
         if (home == null) hideSuggestions() else showSuggestions(listOf(home))
     }
 
@@ -1975,7 +1920,7 @@ class GpxActivity : AppCompatActivity() {
         box.removeAllViews()
         list.forEach { box.addView(suggestionRow(it)) }
         scroll.updateLayoutParams<LinearLayout.LayoutParams> {
-            height = if (list.size > 4) dp(SUGGEST_LIST_DP) else LinearLayout.LayoutParams.WRAP_CONTENT
+            height = if (list.size > 4) dp(PlaceSuggestionRow.HEIGHT_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
         }
         scroll.scrollTo(0, 0)
         scroll.isVisible = true
@@ -1995,50 +1940,12 @@ class GpxActivity : AppCompatActivity() {
         updateBack()
     }
 
-    /** One suggestion: a grey pin (a house for home), the name, and where it is on one line. */
-    private fun suggestionRow(place: MapPlace): View = LinearLayout(this).apply {
-        val home = place.category == "home"
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(SUGGEST_ROW_DP)
-        setPadding(dp(20), dp(6), dp(16), dp(6))
-        setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
-        val label = if (home) getString(R.string.dash_home) else place.name
-        setOnClickListener {
-            val fillsPoint = picking != null
-            selectPlace(place, fromList = false)
-            // The bar then names the place, not the few letters typed (a route point clears it).
-            if (!fillsPoint) searchEdit.setText(label)
-        }
-        addView(ImageView(this@GpxActivity).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
-            setImageResource(if (home) R.drawable.ic_home else R.drawable.ic_place)
-            setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        })
-        val texts = LinearLayout(this@GpxActivity).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(18) }
-        }
-        texts.addView(TextView(this@GpxActivity).apply {
-            text = label
-            textSize = 15f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
-        })
-        val sub = if (home) place.subtitle.takeUnless { it.startsWith("Set from") }.orEmpty() else place.subtitle
-        if (sub.isNotBlank()) {
-            texts.addView(TextView(this@GpxActivity).apply {
-                text = sub
-                textSize = 13f
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-            })
-        }
-        addView(texts)
+    /** One suggestion; picked, the bar then names the place, not the few letters typed. */
+    private fun suggestionRow(place: MapPlace): View = PlaceSuggestionRow.create(this, place) {
+        // A route point clears the bar instead.
+        val fillsPoint = picking != null
+        selectPlace(place, fromList = false)
+        if (!fillsPoint) searchEdit.setText(PlaceSuggestionRow.label(this, place))
     }
 
     /**
@@ -2198,21 +2105,7 @@ class GpxActivity : AppCompatActivity() {
     private fun lastKnown(): Pair<Double, Double>? =
         lastKnownLocation()?.let { it.latitude to it.longitude }
 
-    private fun lastKnownLocation(): Location? {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED
-        ) return null
-        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-        // Newest of fused (Android 12+), GPS and network: GPS alone is often empty indoors.
-        val providers = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
-            add(LocationManager.GPS_PROVIDER)
-            add(LocationManager.NETWORK_PROVIDER)
-        }
-        return providers
-            .mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
-            .maxByOrNull { it.time }
-    }
+    private fun lastKnownLocation(): Location? = PhoneLocation.lastKnown(this)
 
     private fun ensureLocationPermission() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -2235,7 +2128,6 @@ class GpxActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SEARCH = "search_query"
         private const val EXTRA_GO_HOME = "go_home"
-        private const val EXTRA_CHOOSE_HOME = "choose_home"
         private const val STATE_PAGE = "page"
         private const val STATE_SHEET = "sheet"
         private const val STATE_RESULTS = "results"
@@ -2244,9 +2136,6 @@ class GpxActivity : AppCompatActivity() {
         private const val STATE_FROM_RESULTS = "from_results"
         private const val STATE_ROUTE = "route"
         private const val STATE_ROUTE_ORIGIN = "route_origin"
-        private const val STATE_PICK_HOME = "pick_home"
-        /** [picking] value while home is being chosen. */
-        private const val PICK_HOME = -1
         private const val REQ_LOCATION = 41
         /** Stops in the route card; more turns it into a list nobody reads on a bike. */
         private const val MAX_STOPS = 8
@@ -2256,9 +2145,6 @@ class GpxActivity : AppCompatActivity() {
         /** Suggestions start with this many letters, once typing pauses this long. */
         private const val SUGGEST_MIN_CHARS = 3
         private const val SUGGEST_DELAY_MS = 350L
-        /** A suggestion line, and the list's height past four of them (a half line hints the rest). */
-        private const val SUGGEST_ROW_DP = 56
-        private const val SUGGEST_LIST_DP = SUGGEST_ROW_DP * 9 / 2
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,
@@ -2275,11 +2161,6 @@ class GpxActivity : AppCompatActivity() {
         /** Home tile: the route home, ready to start (or choose home first). */
         fun startGoHome(ctx: Context) {
             ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_GO_HOME, true))
-        }
-
-        /** Settings ▸ Home: choose it on the map, then back to Settings. */
-        fun startChooseHome(ctx: Context) {
-            ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_CHOOSE_HOME, true))
         }
 
         fun startSearch(ctx: Context, query: String) {

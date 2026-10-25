@@ -285,7 +285,7 @@ class SetupActivity : AppCompatActivity() {
      * the bike read when a ride starts, so nothing on the map itself needs a setting.
      */
     private fun wireNavigation() {
-        findViewById<View>(R.id.nav_home_row).setOnClickListener { GpxActivity.startChooseHome(this) }
+        findViewById<View>(R.id.nav_home_row).setOnClickListener { HomeAddressActivity.start(this) }
         fun choice(id: Int, write: () -> Unit) = findViewById<MaterialButton>(id).setOnClickListener {
             write()
             refreshOptions()
@@ -645,11 +645,11 @@ class SetupActivity : AppCompatActivity() {
             R.id.theme_auto to MapTheme.AUTO,
             R.id.theme_day to MapTheme.DAY,
             R.id.theme_night to MapTheme.NIGHT)
-        // Home: the address it was chosen as (older homes only have their coordinates).
-        findViewById<TextView>(R.id.nav_home_desc).text = MapPlaces.home(this)?.let { home ->
-            home.subtitle.takeUnless { it.isBlank() || it.startsWith("Set from") }
-                ?: String.format(java.util.Locale.US, "%.5f, %.5f", home.lat, home.lon)
-        } ?: getString(R.string.settings_home_none)
+        val home = MapPlaces.home(this)
+        findViewById<TextView>(R.id.nav_home_desc).text = when {
+            home == null -> getString(R.string.settings_home_none)
+            else -> MapPlaces.homeAddress(home) ?: getString(R.string.home_no_address)
+        }
         val routeMode = MapPrefs.routeMode(this)
         highlight(routeMode,
             R.id.nav_route_fast to RouteMode.FAST,

@@ -99,6 +99,31 @@ object NominatimSearch {
     }
 
     /**
+     * The street address at a point ("12 Rue de la Paix, 75002 Paris") from Photon's reverse
+     * lookup, for "home is where I am"; null when it can't tell (offline, nothing mapped there).
+     */
+    fun reverseAsync(lat: Double, lon: Double, onResult: (String?) -> Unit) {
+        thread(name = "place-reverse") {
+            onResult(runCatching { reverse(lat, lon) }.getOrNull())
+        }
+    }
+
+    private fun reverse(lat: Double, lon: Double): String? {
+        AppHttp.throttle("photon.komoot.io", 300)
+        val url = "https://photon.komoot.io/reverse?lat=$lat&lon=$lon&limit=1&lang=default"
+        val p = JSONObject(AppHttp.getText(url)).optJSONArray("features")
+            ?.optJSONObject(0)?.optJSONObject("properties") ?: return null
+        // The street when there is one: the nearest thing may be a shop or a theatre next door.
+        val first = street(p).ifBlank { p.optString("name") }
+        val town = listOf(p.optString("postcode"), p.optString("city")).filter { it.isNotBlank() }.joinToString(" ")
+        return listOf(first, town).filter { it.isNotBlank() }.joinToString(", ").ifBlank { null }
+    }
+
+    /** "12 Rue de la Paix": house number then street (just the street without a number). */
+    private fun street(p: JSONObject): String =
+        listOf(p.optString("housenumber"), p.optString("street")).filter { it.isNotBlank() }.joinToString(" ")
+
+    /**
      * Places of one OSM category ([key]=[value], e.g. amenity=parking) in a box around a point,
      * using Nominatim's category phrases: answers in under a second, even when Overpass is
      * overloaded. Unnamed places (most car parks) go by their brand, else by [unnamed] (the chip
@@ -221,8 +246,9 @@ object NominatimSearch {
                     val lon = coords.getDouble(0)
                     val lat = coords.getDouble(1)
                     val p = f.getJSONObject("properties")
+                    // A house has no name: "12 Rue de la Paix", the number matters for an address.
                     val name = p.optString("name").ifBlank {
-                        p.optString("street").ifBlank { "Place" }
+                        street(p).ifBlank { "Place" }
                     }
                     val type = p.optString("osm_value").ifBlank { p.optString("type") }
                     add(
@@ -452,8 +478,14 @@ object NominatimSearch {
     }
 
     private fun buildPhotonSubtitle(p: JSONObject): String {
+        // A street address keeps its postcode with the town: "75002 Paris".
+        val town = if (p.optString("housenumber").isNotBlank()) {
+            listOf(p.optString("postcode"), p.optString("city")).filter { it.isNotBlank() }.joinToString(" ")
+        } else {
+            p.optString("city")
+        }
         val parts = listOfNotNull(
-            p.optString("city").takeIf { it.isNotBlank() },
+            town.takeIf { it.isNotBlank() },
             p.optString("county").takeIf { it.isNotBlank() },
             p.optString("state").takeIf { it.isNotBlank() },
             p.optString("country").takeIf { it.isNotBlank() },

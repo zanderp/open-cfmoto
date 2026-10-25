@@ -42,6 +42,10 @@ object MapPlaces {
     /** Saved “Home” pin (navigate back from anywhere). */
     fun home(ctx: Context): MapPlace? = load(ctx, KEY_HOME).firstOrNull()
 
+    /** The address home was chosen as; null for a home saved without one (older versions). */
+    fun homeAddress(home: MapPlace): String? =
+        home.subtitle.takeUnless { it.isBlank() || it == "Home" || it.startsWith("Set from") }
+
     fun setParked(ctx: Context, place: MapPlace) {
         // Replace previous parked pin (only one active parking spot).
         parked(ctx)?.let { old ->
@@ -73,8 +77,14 @@ object MapPlaces {
         return same(p, place)
     }
 
+    /** One home, under its address ([MapPlace.subtitle]); the previous one leaves every list. */
     fun setHome(ctx: Context, place: MapPlace) {
-        val home = place.copy(category = "home", name = place.name.ifBlank { "Home" }, subtitle = "Home")
+        forgetHome(ctx)
+        val home = place.copy(
+            category = "home",
+            name = place.name.ifBlank { "Home" },
+            subtitle = place.subtitle.ifBlank { "Home" },
+        )
         save(ctx, KEY_HOME, listOf(home))
         addFavorite(ctx, home)
         addMarker(ctx, home)
@@ -82,7 +92,17 @@ object MapPlaces {
     }
 
     fun clearHome(ctx: Context) {
+        forgetHome(ctx)
         save(ctx, KEY_HOME, emptyList())
+    }
+
+    /** The home pin out of the favourites, markers and recent places it was added to. */
+    private fun forgetHome(ctx: Context) {
+        home(ctx)?.let { old ->
+            removeFavorite(ctx, old)
+            removeMarker(ctx, old)
+            removeHistory(ctx, old)
+        }
     }
 
     /** Full replace used by [MapDataBackup] import. */

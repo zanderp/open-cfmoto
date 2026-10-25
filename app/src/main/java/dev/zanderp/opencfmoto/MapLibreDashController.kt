@@ -61,6 +61,7 @@ class MapLibreDashController(
     private var pendingStyleUri: String? = null
     private var night = false
     private var buildings3d = true
+    private var gestures = true
 
     private var remainPts: List<LatLng> = emptyList()
     private var donePts: List<LatLng> = emptyList()
@@ -97,7 +98,7 @@ class MapLibreDashController(
             map = m
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
-            m.uiSettings.setAllGesturesEnabled(true)
+            m.uiSettings.setAllGesturesEnabled(gestures)
             // Hide MapLibre's built-in top compass — it sits under our full-width search pill.
             // We have our own compass FAB (gpx_btn_north) in the quick bar instead.
             m.uiSettings.isCompassEnabled = false
@@ -134,6 +135,12 @@ class MapLibreDashController(
         styleReady = false
     }
     fun onLowMemory() = mapView.onLowMemory()
+
+    /** A still map (a preview in a scrolling page) leaves pans, zooms and taps to the page. */
+    fun setGesturesEnabled(enabled: Boolean) {
+        gestures = enabled
+        map?.uiSettings?.setAllGesturesEnabled(enabled)
+    }
 
     fun setBuildings3d(enabled: Boolean) {
         buildings3d = enabled
