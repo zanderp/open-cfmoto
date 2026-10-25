@@ -9,6 +9,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.Configuration
 import android.hardware.Sensor
@@ -146,8 +147,9 @@ class GpxDashUi(
         val mapHost = root.findViewById<FrameLayout>(R.id.gpx_map_host)
         val dashLocal = DashMapEngine(context, mapHost).also { dash = it }
         dashLocal.setBuildings3d(buildings3d)
-        // Read at arm's length on the bike: the arrow and the pins a third bigger than on the phone.
-        dashLocal.setMarkerScale(1.35f)
+        // Read at arm's length on the bike: a bigger arrow and pins, a thicker route than the phone's.
+        dashLocal.setMarkerScale(1.3f)
+        dashLocal.setLineScale(1.8f)
         dashLocal.onCreate(null)
         dashLocal.onResume()
 
@@ -1607,8 +1609,9 @@ class GpxDashUi(
         if (projected) {
             var focusIdx = 0
             var focusedView: View? = null
-            val focusColor = 0xFFFF9800.toInt()
-            val focusFill = 0x66FF9800
+            // The app's blue (orange was off-theme).
+            val focusColor = ContextCompat.getColor(context, R.color.accent)
+            val focusFill = 0x3316BEE8
             val endBar = root.findViewById<View>(R.id.gpx_end_bar)
             fun clearFocusPaint(v: View?) {
                 if (v == null) return
@@ -1633,10 +1636,11 @@ class GpxDashUi(
                 v.alpha = 1f
                 try {
                     val d = context.resources.displayMetrics.density
+                    // Follows the shape: a circle on round buttons, a pill on rows.
                     val ring = android.graphics.drawable.GradientDrawable().apply {
                         setColor(focusFill)
-                        setStroke((5 * d).toInt(), focusColor)
-                        cornerRadius = 12 * d
+                        setStroke((3 * d).toInt(), focusColor)
+                        cornerRadius = minOf(v.width, v.height).coerceAtLeast(1) / 2f
                     }
                     v.foreground = ring
                 } catch (_: Exception) {
@@ -2220,7 +2224,8 @@ class GpxDashUi(
             val title = (tv.parent as? ViewGroup)?.getChildAt(0)
             if (title is TextView && title !== tv) title.visibility = View.GONE
         }
-        wEta?.setTextColor(0xFFC8D0D8.toInt())
+        wTime?.setTextColor(ContextCompat.getColor(context, R.color.accent))
+        listOfNotNull(wLeft, wEta).forEach { it.setTextColor(Color.WHITE) }
         // Distance before the arrival time: moved once, the views (and what writes them) stay.
         val leftCol = wLeft?.parent as? View
         val etaCol = wEta?.parent as? View
@@ -2293,14 +2298,17 @@ class GpxDashUi(
             bottom.setBackgroundResource(R.drawable.bg_nav_card)
             hud.gravity = Gravity.CENTER_VERTICAL
             // Directions centred in the map area, left of the round buttons.
-            // Same room on both sides (the round buttons' lane), so the cards sit mid-screen.
-            val side = fabLane + maxOf(insetL, insetR)
+            // Directions centred over the bottom bar (between the left edge and the round buttons).
+            // FrameLayout shifts a centred child by the whole margin difference: half of the
+            // bar's offset on the left keeps the card on the bar's axis.
+            val barStart = edge + insetL
+            val barEnd = fabLane + insetR
             lpOf(hud).apply {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                marginStart = side
+                marginStart = (barStart + barEnd) / 2
                 topMargin = edge + insetT
-                marginEnd = side
+                marginEnd = barEnd
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
@@ -2318,46 +2326,51 @@ class GpxDashUi(
                 if (row is LinearLayout) row.gravity = Gravity.CENTER_VERTICAL
             }
 
+            // Google Maps' bar: the whole width left of the round buttons; End, then time left,
+            // distance and arrival time in equal cells split by thin lines.
             lpOf(bottom).apply {
-                width = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                marginStart = side
+                width = ViewGroup.LayoutParams.MATCH_PARENT
+                gravity = Gravity.BOTTOM or Gravity.START
+                marginStart = edge + insetL
                 bottomMargin = bottomGap() + insetB
-                marginEnd = side
+                marginEnd = fabLane + insetR
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
-            bottom.setPadding(
-                (22 * d).toInt(), (14 * d).toInt(), (22 * d).toInt(), (14 * d).toInt(),
-            )
+            bottom.setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+            metricsRow?.let { row ->
+                row.layoutParams = row.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
+                row.gravity = Gravity.CENTER_VERTICAL
+                row.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+                row.dividerDrawable = GradientDrawable().apply {
+                    setColor(0xFF3A4352.toInt())
+                    setSize((1 * d).toInt().coerceAtLeast(1), (32 * d).toInt())
+                }
+            }
             wTime?.textSize = timeSp
             listOfNotNull(wLeft, wEta).forEach { it.textSize = detailSp }
-            listOfNotNull(wTime, wLeft, wEta).forEach {
-                it.includeFontPadding = false
-                it.gravity = Gravity.CENTER_HORIZONTAL
-            }
-            // Close, centered columns (also when portrait XML is reused after rotate because
-            // HudViewActivity keeps configChanges); End comes after the arrival time.
-            val colGap = (16 * d).toInt()
-            val shown = listOfNotNull(wTime, wLeft, wEta)
-            shown.forEachIndexed { i, tv ->
-                val col = tv.parent as? LinearLayout ?: return@forEachIndexed
-                col.gravity = Gravity.CENTER_HORIZONTAL
+            listOfNotNull(wTime, wLeft, wEta).forEach { tv ->
+                tv.includeFontPadding = false
+                tv.gravity = Gravity.CENTER
+                tv.maxLines = 1
+                val col = tv.parent as? LinearLayout ?: return@forEach
+                col.gravity = Gravity.CENTER
                 col.orientation = LinearLayout.VERTICAL
-                val lp = (col.layoutParams as? LinearLayout.LayoutParams)
-                    ?: LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    )
-                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
-                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                lp.weight = 0f
-                lp.marginEnd = if (i < shown.lastIndex) colGap else (20 * d).toInt()
-                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.WRAP_CONTENT }
                 col.minimumWidth = 0
+                val lp = (col.layoutParams as? LinearLayout.LayoutParams)
+                    ?: LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT)
+                lp.width = 0
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                lp.weight = 1f
+                lp.marginStart = 0
+                lp.marginEnd = 0
                 col.layoutParams = lp
+                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
             }
-            (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
+            (endBar?.layoutParams as? LinearLayout.LayoutParams)?.let { elp ->
+                elp.marginEnd = (10 * d).toInt()
+                endBar.layoutParams = elp
+            }
             // Status line under the metrics adds empty vertical space — fold into the row via End.
             root.findViewById<View>(R.id.gpx_status)?.visibility = View.GONE
 
@@ -2392,24 +2405,26 @@ class GpxDashUi(
             root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 32f
             root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = if (projected) 11f else 12f
             val limitTv = root.findViewById<TextView>(R.id.gpx_chip_limit)
-            limitTv?.textSize = if (projected) 20f else 22f
+            limitTv?.textSize = 26f
             (limitTv?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { mlp ->
                 mlp.topMargin = 0
-                mlp.marginStart = (12 * d).toInt()
+                mlp.marginStart = (10 * d).toInt()
+                mlp.width = (66 * d).toInt()
+                mlp.height = (66 * d).toInt()
                 limitTv.layoutParams = mlp
             }
             (speedChip as? LinearLayout)?.orientation = LinearLayout.HORIZONTAL
             (speedChip as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
             speedChip?.let {
+                // Bottom-left, just above the bar ([placeGauge] lifts it once the bar is laid out).
                 lpOf(it).apply {
-                    gravity = Gravity.BOTTOM or Gravity.END
-                    // Clear the FAB column on the right; sit on the same baseline as the metrics card.
-                    marginEnd = fabLane + insetR
-                    rightMargin = marginEnd
+                    gravity = Gravity.BOTTOM or Gravity.START
+                    marginStart = edge + insetL
+                    leftMargin = marginStart
                     bottomMargin = bottomGap() + insetB
                     topMargin = 0
-                    marginStart = 0
-                    leftMargin = 0
+                    marginEnd = 0
+                    rightMargin = 0
                 }
             }
         } else {
@@ -2452,6 +2467,7 @@ class GpxDashUi(
                 (12 * d).toInt() + insetR,
                 (10 * d).toInt(),
             )
+            metricsRow?.showDividers = LinearLayout.SHOW_DIVIDER_NONE
             // Compact metrics so "12.3 km" fits; End lives on the row below.
             listOfNotNull(wTime, wEta, wAlt).forEach {
                 it.textSize = 22f
@@ -2562,17 +2578,34 @@ class GpxDashUi(
     }
 
     /**
-     * End: in landscape a round red button with a white ✕ (beside the round map buttons, like
-     * Google Maps); in portrait a red "End" pill. Drawn here: the dash inflates plain Buttons,
-     * so the Material style of the layout doesn't apply on the bike.
+     * End: in landscape a round dark button with a white ✕, like the round map buttons; in
+     * portrait a dark "End" pill. Drawn here: the dash inflates plain Buttons, so the Material
+     * style of the layout doesn't apply on the bike.
      */
     private fun styleEndButton(end: Button, round: Boolean) {
         val d = root.resources.displayMetrics.density
+        // The map buttons' dark fill and fine edge (bg_fab_circle), not a red that clashes.
         val shape = GradientDrawable().apply {
-            setColor(ContextCompat.getColor(context, R.color.dash_end))
+            setColor(0xF01E2430.toInt())
+            setStroke((1 * d).toInt().coerceAtLeast(1), 0x33FFFFFF)
             if (round) shape = GradientDrawable.OVAL else cornerRadius = 24 * d
         }
-        end.background = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, null)
+        val ripple = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, null)
+        // Round: the ✕ is an icon laid exactly in the middle (a text glyph sits off-centre).
+        val cross = if (round) {
+            ContextCompat.getDrawable(context, R.drawable.ic_dash_close)?.mutate()?.apply { setTint(Color.WHITE) }
+        } else {
+            null
+        }
+        end.background = if (cross != null) {
+            LayerDrawable(arrayOf(ripple, cross)).apply {
+                val icon = (26 * d).toInt()
+                setLayerSize(1, icon, icon)
+                setLayerGravity(1, Gravity.CENTER)
+            }
+        } else {
+            ripple
+        }
         end.backgroundTintList = null
         end.stateListAnimator = null
         end.setTextColor(Color.WHITE)
@@ -2587,8 +2620,7 @@ class GpxDashUi(
         val lp = end.layoutParams
         if (round) {
             val size = (52 * d).toInt()
-            end.text = "✕"
-            end.textSize = 24f
+            end.text = null
             end.contentDescription = tr(R.string.dash_end)
             end.setPadding(0, 0, 0, 0)
             lp?.width = size

@@ -213,6 +213,11 @@ class DashMapEngine(
         libre?.setMarkerScale(scale)
     }
 
+    /** Thicker route lines (MapLibre; the classic map keeps its own). */
+    fun setLineScale(scale: Float) {
+        libre?.setLineScale(scale)
+    }
+
     fun applyTheme(night: Boolean) {
         libre?.applyTheme(night)
         osm?.applyTheme(night)

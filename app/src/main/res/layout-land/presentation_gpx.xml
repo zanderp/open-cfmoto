@@ -167,7 +167,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="2"
                     android:maxWidth="360dp"
-                    android:textColor="#8AB4F8"
+                    android:textColor="@color/dash_text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 

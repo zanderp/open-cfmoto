@@ -65,6 +65,8 @@ class MapLibreDashController(
     private var gestures = true
     /** Size of the rider arrow, pins and stops (1 = the phone map; the bike's is bigger). */
     private var markerScale = 1f
+    /** Width of the route lines, the same way. */
+    private var lineScale = 1f
 
     private var remainPts: List<LatLng> = emptyList()
     private var donePts: List<LatLng> = emptyList()
@@ -151,6 +153,18 @@ class MapLibreDashController(
             circleRadius(STOP_RADIUS * scale),
             circleStrokeWidth(STOP_EDGE * scale),
         )
+    }
+
+    /** Route lines [scale] times their phone width (the bike's are read at arm's length). */
+    fun setLineScale(scale: Float) {
+        lineScale = scale
+        val style = map?.style ?: return
+        if (!styleReady) return
+        style.getLayer(LAYER_ALTS)?.setProperties(lineWidth(ALT_WIDTH * scale))
+        style.getLayer(LAYER_DONE)?.setProperties(lineWidth(DONE_WIDTH * scale))
+        style.getLayer(LAYER_PREVIEW)?.setProperties(lineWidth(ROUTE_WIDTH * scale))
+        style.getLayer(LAYER_REMAIN)?.setProperties(lineWidth(ROUTE_WIDTH * scale))
+        style.getLayer(LAYER_TODEST)?.setProperties(lineWidth(TODEST_WIDTH * scale))
     }
 
     /** A still map (a preview in a scrolling page) leaves pans, zooms and taps to the page. */
@@ -504,7 +518,7 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_ALTS, SRC_ALTS).withProperties(
                 lineColor(Color.parseColor("#9AA0A6")),
-                lineWidth(5f),
+                lineWidth(ALT_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -512,7 +526,7 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_DONE, SRC_DONE).withProperties(
                 lineColor(Color.parseColor("#9AA0A6")),
-                lineWidth(5.5f),
+                lineWidth(DONE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -521,7 +535,7 @@ class MapLibreDashController(
             LineLayer(LAYER_PREVIEW, SRC_PREVIEW).withProperties(
                 // Same blue as the route while riding: the line you see is the line you follow.
                 lineColor(Color.parseColor("#1A73E8")),
-                lineWidth(6.5f),
+                lineWidth(ROUTE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -529,7 +543,7 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_REMAIN, SRC_REMAIN).withProperties(
                 lineColor(Color.parseColor("#1A73E8")),
-                lineWidth(6.5f),
+                lineWidth(ROUTE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -537,7 +551,7 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_TODEST, SRC_TODEST).withProperties(
                 lineColor(Color.parseColor("#FBBC04")),
-                lineWidth(3.5f),
+                lineWidth(TODEST_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -597,6 +611,9 @@ class MapLibreDashController(
         val w = (d.intrinsicWidth.takeIf { it > 0 } ?: 48)
         val h = (d.intrinsicHeight.takeIf { it > 0 } ?: 48)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        // The density it was drawn at: MapLibre sizes the image from it. Left to the phone's own,
+        // the bike's 160 dpi icons came out at less than half their size.
+        bmp.density = context.resources.displayMetrics.densityDpi
         val canvas = Canvas(bmp)
         d.setBounds(0, 0, w, h)
         d.draw(canvas)
@@ -716,5 +733,9 @@ class MapLibreDashController(
         private const val PIN_SIZE = 0.8f
         private const val STOP_RADIUS = 6.5f
         private const val STOP_EDGE = 2.5f
+        private const val ROUTE_WIDTH = 6.5f
+        private const val DONE_WIDTH = 5.5f
+        private const val ALT_WIDTH = 5f
+        private const val TODEST_WIDTH = 3.5f
     }
 }
