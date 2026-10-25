@@ -42,6 +42,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import java.io.File
 import java.io.FileOutputStream
@@ -340,9 +341,10 @@ class GpxActivity : AppCompatActivity() {
         }
 
         val chips = findViewById<ChipGroup>(R.id.gpx_poi_chips)
+        val flatSurface = android.view.ContextThemeWrapper(this, R.style.ThemeOverlay_OpenCfMoto_FlatSurface)
         for (chip in NominatimSearch.POI_CHIPS) {
             chips.addView(
-                Chip(this).apply {
+                Chip(flatSurface).apply {
                     text = NominatimSearch.chipLabel(this@GpxActivity, chip)
                     isClickable = true
                     isCheckable = false
@@ -404,9 +406,16 @@ class GpxActivity : AppCompatActivity() {
     /** Phone map in [R.id.map_container]; a long press drops a pin you can ride to. */
     private fun setupMap(savedInstanceState: Bundle?) {
         val ctl = try {
-            val view = MapView(this)
+            // Map credits (OpenStreetMap) top right, under the shortcuts: the bottom panel would hide them.
+            val options = MapLibreMapOptions.createFromAttributes(this, null)
+                .attributionGravity(Gravity.TOP or Gravity.END)
+                .attributionMargins(intArrayOf(0, dp(132), dp(16), 0))
+            val view = MapView(this, options)
             findViewById<FrameLayout>(R.id.map_container).addView(view)
-            MapLibreDashController(this, view).also { it.onCreate(savedInstanceState) }
+            MapLibreDashController(this, view).also {
+                it.onCreate(savedInstanceState)
+                it.applyTheme(NightPrefs.isNightForPhoneMap(this))
+            }
         } catch (e: Throwable) {
             LogBus.log("[MAP] phone map unavailable: $e")
             findViewById<View>(R.id.map_unavailable).isVisible = true
@@ -450,8 +459,14 @@ class GpxActivity : AppCompatActivity() {
         (getSystemService(LOCATION_SERVICE) as LocationManager).removeUpdates(fixListener)
     }
 
-    /** Jump the camera to the rider, asking for location first if needed. */
+    /** Jump the camera to the rider, asking for location (or for it to be switched on) first. */
     private fun centerOnMe() {
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        if (!lm.isLocationEnabled) {
+            Toast.makeText(this, R.string.map_location_off, Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            return
+        }
         val here = myFix ?: lastKnown()
         if (here == null) {
             ensureLocationPermission()
@@ -1423,8 +1438,15 @@ class GpxActivity : AppCompatActivity() {
             != PackageManager.PERMISSION_GRANTED
         ) return null
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-        val loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        // Newest of fused (Android 12+), GPS and network: GPS alone is often empty indoors.
+        val providers = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+            add(LocationManager.GPS_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER)
+        }
+        val loc = providers
+            .mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
+            .maxByOrNull { it.time }
         return loc?.let { it.latitude to it.longitude }
     }
 

@@ -882,11 +882,18 @@
         <item name="contentPadding">10dp</item>
     </style>
 
+    <!-- Keeps white surfaces white when they float with a shadow (no Material 3 tonal tint,
+         which greys them with the ink colour). -->
+    <style name="ThemeOverlay.OpenCfMoto.FlatSurface" parent="">
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+
     <!-- Search bar floating over the phone map. -->
     <style name="Card.OpenCfMoto.MapSearch" parent="Card.OpenCfMoto">
         <item name="cardCornerRadius">28dp</item>
         <item name="cardElevation">6dp</item>
         <item name="contentPadding">0dp</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.OpenCfMoto.FlatSurface</item>
     </style>
 
     <!-- Panel floating at the bottom of the phone map (ride, results, picked place). -->
@@ -894,6 +901,7 @@
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">8dp</item>
         <item name="contentPadding">0dp</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.OpenCfMoto.FlatSurface</item>
     </style>
 
     <!-- Trip computer stat tiles: quiet grey label, big bold number. -->

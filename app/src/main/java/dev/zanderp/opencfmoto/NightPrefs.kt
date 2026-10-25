@@ -58,6 +58,16 @@ object NightPrefs {
         MapTheme.AUTO -> phoneInNightMode(ctx) || clockSaysNight()
     }
 
+    /**
+     * Phone map on the light app screens: Auto follows the clock only, so a phone in dark mode
+     * still gets a day map in daylight.
+     */
+    fun isNightForPhoneMap(ctx: Context): Boolean = when (theme(ctx)) {
+        MapTheme.DAY -> false
+        MapTheme.NIGHT -> true
+        MapTheme.AUTO -> clockSaysNight()
+    }
+
     private fun phoneInNightMode(ctx: Context): Boolean =
         (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
