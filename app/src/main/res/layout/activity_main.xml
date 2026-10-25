@@ -58,8 +58,10 @@
                         android:tint="@color/text_primary" />
                 </LinearLayout>
 
-                <!-- Connection status pill (colour dot tinted by MainActivity.renderStatus). -->
+                <!-- Connection status pill (colour dot tinted by MainActivity.renderStatus). Hidden at
+                     rest; it only shows while connecting, connected or after an error. -->
                 <LinearLayout
+                    android:id="@+id/status_pill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -67,7 +69,8 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp">
+                    android:paddingVertical="6dp"
+                    android:visibility="gone">
 
                     <ImageView
                         android:id="@+id/status_icon"
@@ -88,21 +91,26 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Hero: the active bike's Garage photo, or a big faded name + silhouette. -->
+                <!-- Hero: the active bike's Garage photo, or a big faded name + silhouette. It takes the
+                     height the buttons leave, so Connect and every shortcut fit without scrolling; on
+                     short screens it stops at hero_min_height and the page scrolls instead. -->
                 <FrameLayout
                     android:id="@+id/hero"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/hero_height"
+                    android:layout_height="0dp"
                     android:layout_marginTop="12dp"
+                    android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/home_add_photo"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground">
+                    android:foreground="?attr/selectableItemBackground"
+                    android:minHeight="@dimen/hero_min_height">
 
                     <TextView
                         android:id="@+id/hero_name"
                         android:layout_width="match_parent"
-                        android:layout_height="140dp"
+                        android:layout_height="match_parent"
+                        android:maxHeight="@dimen/hero_min_height"
                         android:layout_gravity="top|start"
                         android:autoSizeMaxTextSize="64sp"
                         android:autoSizeMinTextSize="28sp"
@@ -117,10 +125,12 @@
 
                     <ImageView
                         android:id="@+id/hero_placeholder"
-                        android:layout_width="170dp"
-                        android:layout_height="170dp"
-                        android:layout_gravity="center"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
                         android:importantForAccessibility="no"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="28dp"
+                        android:scaleType="fitCenter"
                         android:src="@drawable/ic_ride"
                         android:tint="#B9C5CA" />
 

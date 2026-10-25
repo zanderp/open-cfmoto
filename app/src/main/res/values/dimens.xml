@@ -16,5 +16,5 @@
     <dimen name="radius_button">12dp</dimen>
     <dimen name="radius_card">16dp</dimen>
     <dimen name="icon_tile_size">64dp</dimen>
-    <dimen name="hero_height">230dp</dimen>
+    <dimen name="hero_min_height">140dp</dimen>
 </resources>

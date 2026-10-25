@@ -919,6 +919,9 @@ class MainActivity : AppCompatActivity() {
         }
         statusView.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
         statusIcon.setColorFilter(color)
+        // "Ready" / "Stopped" say nothing the Connect button doesn't; show the pill only when something is happening.
+        findViewById<View>(R.id.status_pill).visibility =
+            if (phase == Phase.IDLE || phase == Phase.STOPPED) View.GONE else View.VISIBLE
         statusProgress.visibility = if (phase.busy) View.VISIBLE else View.GONE
 
         // The bike's link ports are held by the official CFMoto app — offer to close it (see
