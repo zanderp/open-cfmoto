@@ -5,8 +5,10 @@ package dev.zanderp.opencfmoto
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -14,6 +16,7 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.ContextThemeWrapper
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -210,22 +213,37 @@ class HudViewActivity : AppCompatActivity() {
         stopGpxPreview()
         gpxPreview = true
         gpxHost.removeAllViews()
+        // Exactly what the bike shows: its screen size, density and orientation (so its layout
+        // variant and text sizes too), drawn at its own pixels then scaled as one to the phone.
+        val (bikeW, bikeH) = bikeScreenPx()
+        val dashCtx = bikeContext(bikeW, bikeH)
         val root = try {
-            LayoutInflater.from(this).inflate(R.layout.presentation_gpx, gpxHost, false)
+            LayoutInflater.from(dashCtx).inflate(R.layout.presentation_gpx, gpxHost, false)
         } catch (e: Exception) {
             gpxPreview = false
             LogBus.log("[HUD] inflate map chrome failed: $e")
             Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
-        gpxHost.addView(
-            root,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
+        val frame = FrameLayout(this).apply {
+            addView(root, FrameLayout.LayoutParams(bikeW, bikeH))
+        }
+        gpxHost.setBackgroundColor(Color.BLACK)
+        gpxHost.addView(frame, FrameLayout.LayoutParams(bikeW, bikeH))
+        gpxHost.addOnLayoutChangeListener(fitBikeFrame)
+        gpxHost.post { fitBikeFrame.onLayoutChange(gpxHost, 0, 0, 0, 0, 0, 0, 0, 0) }
+        // A landscape dash fills a phone turned sideways.
+        requestedOrientation = if (bikeW >= bikeH) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        }
+        LogBus.log("[HUD] preview as the bike: ${bikeW}x${bikeH} @${dashCtx.resources.configuration.densityDpi}dpi")
+        // projected: the bike's own chrome (no phone back / Hub buttons, its text sizes).
+        val ui = GpxDashUi(
+            dashCtx, root, { LogBus.log(it) },
+            isAlive = { !isFinishing && gpxPreview }, projected = true,
         )
-        val ui = GpxDashUi(this, root, { LogBus.log(it) }, isAlive = { !isFinishing && gpxPreview })
         val ok = try {
             ui.bind()
         } catch (e: Exception) {
@@ -272,9 +290,50 @@ class HudViewActivity : AppCompatActivity() {
         boundSessionKey = null
         try { gpxUi?.release() } catch (_: Exception) {}
         gpxUi = null
+        gpxHost.removeOnLayoutChangeListener(fitBikeFrame)
         gpxHost.removeAllViews()
         gpxHost.visibility = View.GONE
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         insetsController.show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /** The bike-sized frame scaled as one to fit the phone, centred (black around it). */
+    private val fitBikeFrame = View.OnLayoutChangeListener { host, _, _, _, _, _, _, _, _ ->
+        val frame = (host as FrameLayout).getChildAt(0) ?: return@OnLayoutChangeListener
+        val w = frame.layoutParams.width
+        val h = frame.layoutParams.height
+        if (host.width == 0 || host.height == 0 || w <= 0 || h <= 0) return@OnLayoutChangeListener
+        val s = minOf(host.width.toFloat() / w, host.height.toFloat() / h)
+        frame.pivotX = 0f
+        frame.pivotY = 0f
+        frame.scaleX = s
+        frame.scaleY = s
+        frame.translationX = (host.width - w * s) / 2f
+        frame.translationY = (host.height - h * s) / 2f
+    }
+
+    /**
+     * The bike's map screen in pixels: the paired dash's measured panel, else its profile's,
+     * else 800×480 — what most CFMOTO dashes have.
+     */
+    private fun bikeScreenPx(): Pair<Int, Int> {
+        val qr = BikeMemory.lastQr(this)
+        qr?.let { DashMemory.get(this, it.ssid) }?.let { return it }
+        val profile = BikeProfiles.selectByQr(qr, this)
+        return profile.panelSize ?: (profile.aaVideo.width to profile.aaVideo.height)
+    }
+
+    /** A context configured like the bike's screen (same density formula as [VideoPipeline]). */
+    private fun bikeContext(w: Int, h: Int): ContextThemeWrapper {
+        val dpi = Math.round(160.0 * w / VideoPipeline.TARGET_DASH_WIDTH_DP).toInt().coerceIn(160, 640)
+        val conf = Configuration(resources.configuration).apply {
+            densityDpi = dpi
+            screenWidthDp = w * 160 / dpi
+            screenHeightDp = h * 160 / dpi
+            smallestScreenWidthDp = minOf(screenWidthDp, screenHeightDp)
+            orientation = if (w >= h) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        }
+        return ContextThemeWrapper(createConfigurationContext(conf), R.style.Theme_OpenCfMoto_Dash)
     }
 
     private fun cycleMapTheme() {
