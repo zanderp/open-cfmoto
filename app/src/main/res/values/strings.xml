@@ -445,8 +445,8 @@
     <string name="setup_import">Import…</string>
     <string name="setup_supported_bikes">Supported bikes</string>
     <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">© 2026 Alexandru · OpenCfMoto · AGPL‑3.0</string>
-    <string name="trip_trip_computer">Trip computer</string>
-    <string name="trip_saved_trips">Saved trips</string>
+    <string name="trip_trip_computer">Trip meter</string>
+    <string name="trip_saved_trips">Ride history</string>
     <string name="trip_waiting_for_gps">Waiting for GPS…</string>
     <string name="trip_distance">Distance</string>
     <string name="trip_0_00_km">0.00 km</string>
@@ -652,7 +652,7 @@
     <string name="tab_me">Me</string>
     <string name="home_title">My bike</string>
     <string name="home_add_photo">Tap to add a photo of your bike</string>
-    <string name="rides_navigate_to">Navigate to</string>
+    <string name="rides_navigate_to">Plan a ride</string>
     <string name="rides_map_gpx">Map &amp; GPX</string>
     <string name="garage_manage_bikes">Manage my bikes</string>
     <string name="garage_active_bike">Active bike</string>
@@ -1163,4 +1163,17 @@
     <string name="about_original_title">Original project: OpenCfMoto</string>
     <string name="about_original_body">CF Liberty is built on OpenCfMoto by Alexandru. Join its Discord to talk bikes, and a tip supports its author.</string>
     <string name="me_support_original">Support OpenCfMoto</string>
+    <string name="home_trip_meter">Trip meter</string>
+    <string name="rides_open_map">Open the map</string>
+    <string name="rides_my_rides">My rides</string>
+    <string name="map_results_title">Results</string>
+    <string name="map_close">Close</string>
+    <string name="map_locate">My location</string>
+    <string name="map_preview_short">Preview</string>
+    <string name="map_twisty_short">Twisty loop</string>
+    <string name="map_sheet_hint">Search a place, or press and hold on the map.</string>
+    <string name="map_no_bike_preview">No bike paired yet: the ride opens on the phone.</string>
+    <string name="map_unavailable">The map could not load. Search and riding still work.</string>
+    <string name="map_dash_preview_title">Bike screen</string>
+    <string name="map_dash_preview_desc">See on the phone what the bike will show.</string>
 </resources>

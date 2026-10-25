@@ -8,8 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.TextUtils
@@ -18,6 +21,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -38,13 +42,16 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapView
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Locale
 
 /**
- * Map hub: free ride, GPX tracks, OSM search/POI, favorites, markers, history —
- * then project to the bike Presentation (no MediaProjection). The main page stays short; navigation
- * settings, offline maps and advanced options are sub-pages of the same layout ([showPage]).
+ * Map screen: a real map on the phone (search, nearby shortcuts, long-press pin, my position) with
+ * one bottom panel to ride, pick a result or go to a place — then project to the bike Presentation
+ * (no MediaProjection). Places, GPX tracks, offline maps and settings are the "More options" page
+ * and its sub-pages, all in the same layout ([showPage]).
  */
 class GpxActivity : AppCompatActivity() {
 
@@ -54,15 +61,43 @@ class GpxActivity : AppCompatActivity() {
     /** True while [refreshSettingsUi] syncs the switches, so their listeners don't write back. */
     private var syncingSwitches = false
 
-    /** Sub-page → (title, page it goes back to; null = main page). */
+    /** Sub-page → (title, page it goes back to; null = the map). */
     private val pages = mapOf(
-        R.id.map_page_settings to (R.string.map_nav_settings to null),
-        R.id.map_page_offline to (R.string.map_offline_row to null),
+        R.id.map_page_more to (R.string.map_more to null),
+        R.id.map_page_settings to (R.string.map_nav_settings to R.id.map_page_more),
+        R.id.map_page_offline to (R.string.map_offline_row to R.id.map_page_more),
         R.id.map_page_advanced to (R.string.map_advanced to R.id.map_page_settings),
     )
-    /** Open sub-page, or null on the main page. */
+    /** Open sub-page, or null on the map. */
     private var openPage: Int? = null
     private lateinit var pageBack: OnBackPressedCallback
+
+    /** What the panel at the bottom of the map shows. */
+    private enum class Sheet { RIDE, RESULTS, PLACE }
+    private var sheet = Sheet.RIDE
+    /** Phone map (same MapLibre look as the bike); null when MapLibre couldn't start. */
+    private var map: MapLibreDashController? = null
+    /** The place shown in the PLACE panel. */
+    private var pickedPlace: MapPlace? = null
+    /** Latest position from [fixListener] while the screen is open. */
+    private var myFix: Pair<Double, Double>? = null
+    /** False until the camera has jumped to the rider once, so later fixes don't fight panning. */
+    private var centeredOnMe = false
+    // All four methods are overridden: on Android 10 the others are still abstract.
+    private val fixListener = object : LocationListener {
+        override fun onLocationChanged(loc: Location) {
+            myFix = loc.latitude to loc.longitude
+            map?.setMe(loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing else 0f)
+            if (!centeredOnMe) {
+                centeredOnMe = true
+                map?.setCenter(loc.latitude, loc.longitude, 15.0)
+            }
+        }
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {}
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    }
 
     private lateinit var fileLabel: TextView
     private lateinit var progressLabel: TextView
@@ -176,7 +211,9 @@ class GpxActivity : AppCompatActivity() {
             v.setPadding(b.left, b.top, b.right, b.bottom)
             insets
         }
-        // Main page ⇄ sub-pages: the toolbar arrow and system back step up one level.
+        // Map ⇄ pages: the toolbar arrow and system back step up one level; on the map, back first
+        // closes the results or the picked place, then leaves.
+        findViewById<View>(R.id.map_open_more).setOnClickListener { showPage(R.id.map_page_more) }
         findViewById<View>(R.id.map_row_settings).setOnClickListener { showPage(R.id.map_page_settings) }
         findViewById<View>(R.id.map_row_offline).setOnClickListener { showPage(R.id.map_page_offline) }
         findViewById<View>(R.id.map_row_advanced).setOnClickListener { showPage(R.id.map_page_advanced) }
@@ -185,10 +222,25 @@ class GpxActivity : AppCompatActivity() {
             val page = openPage
             if (page != null) showPage(pages[page]?.second) else finish()
         }
+        findViewById<View>(R.id.map_main_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         pageBack = object : OnBackPressedCallback(false) {
-            override fun handleOnBackPressed() = showPage(openPage?.let { pages[it]?.second })
+            override fun handleOnBackPressed() {
+                val page = openPage
+                if (page != null) showPage(pages[page]?.second) else showSheet(Sheet.RIDE)
+            }
         }
         onBackPressedDispatcher.addCallback(this, pageBack)
+        findViewById<View>(R.id.map_results_close).setOnClickListener { showSheet(Sheet.RIDE) }
+        findViewById<View>(R.id.map_place_close).setOnClickListener { showSheet(Sheet.RIDE) }
+        findViewById<View>(R.id.map_place_go).setOnClickListener { pickedPlace?.let { goTo(it) } }
+        findViewById<View>(R.id.map_place_preview).setOnClickListener {
+            pickedPlace?.let { navigateTo(it, toBike = false) }
+        }
+        findViewById<View>(R.id.map_locate).setOnClickListener { centerOnMe() }
+        setupMap(savedInstanceState)
         GpxOsmdroid.configure(this)
         fileLabel = findViewById(R.id.gpx_file_label)
         progressLabel = findViewById(R.id.gpx_progress_label)
@@ -294,18 +346,172 @@ class GpxActivity : AppCompatActivity() {
                     text = NominatimSearch.chipLabel(this@GpxActivity, chip)
                     isClickable = true
                     isCheckable = false
+                    // Solid white with a small shadow so the shortcuts read over the map.
+                    chipBackgroundColor = ColorStateList.valueOf(
+                        ContextCompat.getColor(this@GpxActivity, R.color.surface),
+                    )
+                    chipStrokeWidth = 0f
+                    elevation = dp(2).toFloat()
                     setOnClickListener { runPoi(chip) }
                 },
             )
         }
         refreshSettingsUi()
         refreshLists()
+        showSheet(Sheet.RIDE)
         intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
             searchEdit.setText(q)
             searchEdit.post { runSearch() }
         }
         val saved = savedInstanceState?.getString(STATE_PAGE)
         showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
+        // A map screen is about where you are: ask once if the rider skipped location.
+        if (savedInstanceState == null) ensureLocationPermission()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        map?.onResume()
+        startFixUpdates()
+    }
+
+    override fun onPause() {
+        stopFixUpdates()
+        map?.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        map?.onDestroy()
+        map = null
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        map?.onLowMemory()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOCATION && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
+            startFixUpdates()
+            centerOnMe()
+        }
+    }
+
+    /** Phone map in [R.id.map_container]; a long press drops a pin you can ride to. */
+    private fun setupMap(savedInstanceState: Bundle?) {
+        val ctl = try {
+            val view = MapView(this)
+            findViewById<FrameLayout>(R.id.map_container).addView(view)
+            MapLibreDashController(this, view).also { it.onCreate(savedInstanceState) }
+        } catch (e: Throwable) {
+            LogBus.log("[MAP] phone map unavailable: $e")
+            findViewById<View>(R.id.map_unavailable).isVisible = true
+            null
+        } ?: return
+        map = ctl
+        // Flat, north-up map for planning; the tilted 3D view is for riding.
+        ctl.setBuildings3d(false)
+        ctl.setOnLongPress { lat, lon ->
+            val coords = String.format(Locale.US, "%.5f, %.5f", lat, lon)
+            selectPlace(MapPlace(getString(R.string.dash_dropped_pin), lat, lon, "pin", coords))
+        }
+        val here = lastKnown()
+        if (here != null) {
+            ctl.setMe(here.first, here.second)
+            ctl.setCenter(here.first, here.second, 15.0)
+            centeredOnMe = true
+        } else {
+            (MapPlaces.home(this) ?: MapPlaces.parked(this))?.let { ctl.setCenter(it.lat, it.lon, 13.0) }
+        }
+    }
+
+    /** Live position while the map is on screen (fused on Android 12+, else GPS). */
+    private fun startFixUpdates() {
+        if (map == null) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) return
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        val provider = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            lm.hasProvider(LocationManager.FUSED_PROVIDER)
+        ) LocationManager.FUSED_PROVIDER else LocationManager.GPS_PROVIDER
+        try {
+            lm.requestLocationUpdates(provider, 2_000L, 5f, fixListener, mainLooper)
+        } catch (e: Exception) {
+            LogBus.log("[MAP] phone map location updates failed: $e")
+        }
+    }
+
+    private fun stopFixUpdates() {
+        (getSystemService(LOCATION_SERVICE) as LocationManager).removeUpdates(fixListener)
+    }
+
+    /** Jump the camera to the rider, asking for location first if needed. */
+    private fun centerOnMe() {
+        val here = myFix ?: lastKnown()
+        if (here == null) {
+            ensureLocationPermission()
+            Toast.makeText(this, R.string.gpx_need_gps_nearby_poi, Toast.LENGTH_SHORT).show()
+            return
+        }
+        map?.setMe(here.first, here.second)
+        map?.setCenter(here.first, here.second, 15.0)
+        centeredOnMe = true
+    }
+
+    /**
+     * Bottom panel of the map: [Sheet.RIDE] (ride, twisty loop, more), [Sheet.RESULTS] (search
+     * list) or [Sheet.PLACE] (one place to go to). Back on the map returns to RIDE first.
+     */
+    private fun showSheet(target: Sheet) {
+        sheet = target
+        findViewById<View>(R.id.map_sheet_ride).isVisible = target == Sheet.RIDE
+        findViewById<View>(R.id.map_sheet_results).isVisible = target == Sheet.RESULTS
+        findViewById<View>(R.id.map_sheet_place).isVisible = target == Sheet.PLACE
+        if (target == Sheet.RIDE) {
+            pickedPlace = null
+            map?.setDestination(null)
+            showSavedPins()
+        }
+        updateBack()
+    }
+
+    /** Favourites, markers, home and the parked bike as dots on the map. */
+    private fun showSavedPins() {
+        map?.setPins(
+            MapPlaces.favorites(this) + MapPlaces.markers(this) +
+                listOfNotNull(MapPlaces.home(this), MapPlaces.parked(this)),
+        )
+    }
+
+    /** Show [place] on the map with Go / Preview, from a result, a saved place or a long press. */
+    private fun selectPlace(place: MapPlace) {
+        if (openPage != null) showPage(null)
+        pickedPlace = place
+        findViewById<TextView>(R.id.map_place_name).text = place.name
+        findViewById<TextView>(R.id.map_place_sub).apply {
+            text = place.subtitle
+            isVisible = place.subtitle.isNotBlank()
+        }
+        map?.setDestination(place)
+        map?.setCenter(place.lat, place.lon, 15.0)
+        showSheet(Sheet.PLACE)
+    }
+
+    /** Go to [place] on the bike, or on the phone when no bike is paired yet. */
+    private fun goTo(place: MapPlace) {
+        val live = ConnectionState.phase == Phase.STREAMING || ConnectionState.phase == Phase.MIRRORING
+        val toBike = live || BikeMemory.lastQr(this) != null
+        if (!toBike) Toast.makeText(this, R.string.map_no_bike_preview, Toast.LENGTH_LONG).show()
+        navigateTo(place, toBike)
+    }
+
+    private fun updateBack() {
+        pageBack.isEnabled = openPage != null || sheet != Sheet.RIDE
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -325,7 +531,15 @@ class GpxActivity : AppCompatActivity() {
         }
         PageSlide.swap(findViewById(fromId), findViewById(toId), forward)
         findViewById<TextView>(R.id.map_title).setText(target?.let { pages[it]?.first } ?: R.string.gpx_map)
-        pageBack.isEnabled = target != null
+        // The map has its own back button in the search bar; pages use the title bar.
+        findViewById<View>(R.id.map_toolbar).isVisible = target != null
+        if (target == null) hideKeyboard()
+        updateBack()
+    }
+
+    private fun hideKeyboard() {
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+            .hideSoftInputFromWindow(searchEdit.windowToken, 0)
     }
 
     /** How deep [pageId] sits under the main page (0), so a step up slides back. */
@@ -983,12 +1197,11 @@ class GpxActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.gpx_type_place_name), Toast.LENGTH_SHORT).show()
             return
         }
+        hideKeyboard()
         resultsBox.removeAllViews()
-        resultsBox.addView(TextView(this).apply {
-            text = getString(R.string.gpx_searching)
-            setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-        })
-        val near = lastKnown()
+        resultsBox.addView(emptyLabel(R.string.gpx_searching))
+        showSheet(Sheet.RESULTS)
+        val near = myFix ?: lastKnown()
         val offline = OfflinePoiIndex.search(this, q, near?.first, near?.second)
         // Prefer online location-biased results (Photon) so "Plo"/"Cons" surface major cities.
         NominatimSearch.searchAsync(
@@ -1000,7 +1213,7 @@ class GpxActivity : AppCompatActivity() {
                 if (offline.isNotEmpty()) {
                     showResults(offline)
                 } else {
-                    resultsBox.removeAllViews()
+                    showSheet(Sheet.RIDE)
                     Toast.makeText(this, err, Toast.LENGTH_LONG).show()
                 }
             } },
@@ -1008,17 +1221,17 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun runPoi(chip: NominatimSearch.PoiChip) {
-        val near = lastKnown()
+        val near = myFix ?: lastKnown()
         if (near == null) {
             Toast.makeText(this, getString(R.string.gpx_need_gps_nearby_poi), Toast.LENGTH_SHORT).show()
             ensureLocationPermission()
             return
         }
         resultsBox.removeAllViews()
-        resultsBox.addView(TextView(this).apply {
-            text = getString(R.string.gpx_finding_poi, NominatimSearch.chipLabel(this@GpxActivity, chip))
-            setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-        })
+        resultsBox.addView(
+            emptyLabel(getString(R.string.gpx_finding_poi, NominatimSearch.chipLabel(this, chip))),
+        )
+        showSheet(Sheet.RESULTS)
         val units = MapPrefs.units(this)
         fun withDistance(list: List<MapPlace>): List<MapPlace> =
             list.map { p ->
@@ -1039,14 +1252,19 @@ class GpxActivity : AppCompatActivity() {
             chip.query, near.first, near.second,
             onResult = { list -> runOnUiThread { showResults(withDistance(list)) } },
             onError = { err -> runOnUiThread {
-                resultsBox.removeAllViews()
+                showSheet(Sheet.RIDE)
                 Toast.makeText(this, err, Toast.LENGTH_LONG).show()
             } },
         )
     }
 
+    /** Results in the map panel (about four rows tall at most, then it scrolls) and as pins. */
     private fun showResults(list: List<MapPlace>) {
+        if (isFinishing || isDestroyed) return
         resultsBox.removeAllViews()
+        showSheet(Sheet.RESULTS)
+        findViewById<View>(R.id.map_results_scroll).layoutParams.height =
+            if (list.size > 4) dp(288) else LinearLayout.LayoutParams.WRAP_CONTENT
         if (list.isEmpty()) {
             resultsBox.addView(emptyLabel(R.string.gpx_no_results))
             return
@@ -1054,6 +1272,8 @@ class GpxActivity : AppCompatActivity() {
         for (p in list) {
             resultsBox.addView(placeRow(p, showFav = true, showMarker = true, showGo = true))
         }
+        map?.setPins(list)
+        map?.zoomToRoute(list.map { it.lat to it.lon })
     }
 
     private fun refreshLists() {
@@ -1085,11 +1305,12 @@ class GpxActivity : AppCompatActivity() {
                 historyBox.addView(placeRow(p, showFav = true, showMarker = true, showGo = true))
             }
         }
+        if (sheet == Sheet.RIDE) showSavedPins()
     }
 
     /**
-     * One place in a list: tapping the row goes there; the ⋮ button holds the rest (favourite, pin,
-     * remove), so each place is one clean line instead of a strip of buttons.
+     * One place in a list: tapping the row shows it on the map; the ⋮ button holds the rest (go,
+     * favourite, pin, remove), so each place is one clean line instead of a strip of buttons.
      */
     private fun placeRow(
         display: MapPlace,
@@ -1108,7 +1329,8 @@ class GpxActivity : AppCompatActivity() {
             setPadding(dp(18), dp(10), dp(6), dp(10))
             if (canGo) {
                 setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
-                setOnClickListener { navigateTo(place) }
+                // Show it on the map first; Go is one tap away in the panel.
+                setOnClickListener { selectPlace(place) }
             }
         }
         row.addView(ImageView(this).apply {
@@ -1143,7 +1365,7 @@ class GpxActivity : AppCompatActivity() {
         row.addView(texts)
 
         val actions = buildList<Pair<Int, () -> Unit>> {
-            if (canGo) add(R.string.map_go to { navigateTo(place) })
+            if (canGo) add(R.string.map_go to { goTo(place) })
             if (showFav) add(R.string.map_add_favorite to {
                 MapPlaces.addFavorite(this@GpxActivity, place)
                 Toast.makeText(this@GpxActivity, getString(R.string.gpx_favorite_saved), Toast.LENGTH_SHORT).show()
@@ -1182,8 +1404,10 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /** Grey one-liner shown in an empty list (inset like the rows). */
-    private fun emptyLabel(textRes: Int): TextView = TextView(this).apply {
-        text = getString(textRes)
+    private fun emptyLabel(textRes: Int): TextView = emptyLabel(getString(textRes))
+
+    private fun emptyLabel(message: CharSequence): TextView = TextView(this).apply {
+        text = message
         setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
         textSize = 14f
         setPadding(dp(18), dp(14), dp(18), dp(14))
@@ -1208,7 +1432,7 @@ class GpxActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 41)
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION)
         }
     }
 
@@ -1225,6 +1449,7 @@ class GpxActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SEARCH = "search_query"
         private const val STATE_PAGE = "page"
+        private const val REQ_LOCATION = 41
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,

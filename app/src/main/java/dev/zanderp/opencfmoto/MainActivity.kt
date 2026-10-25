@@ -442,9 +442,9 @@ class MainActivity : AppCompatActivity() {
         bindTile(R.id.btn_gpx, R.id.label_gpx, R.drawable.ic_place)
         bindTile(R.id.btn_mirror_start, R.id.label_mirror, R.drawable.ic_cast)
         bindTile(R.id.btn_aa_start, R.id.label_scan, R.drawable.ic_qr)
-        bindTile(R.id.btn_hud_view, R.id.label_hud_view, R.drawable.ic_speed)
-        bindTile(R.id.btn_controls, R.id.label_controls, R.drawable.ic_devices)
-        bindTile(R.id.btn_trip, R.id.label_trip, R.drawable.ic_tab_route)
+        bindTile(R.id.btn_hud_view, R.id.label_hud_view, R.drawable.ic_dash_screen)
+        bindTile(R.id.btn_controls, R.id.label_controls, R.drawable.ic_dpad)
+        bindTile(R.id.btn_trip, R.id.label_trip, R.drawable.ic_speed)
         (findViewById<View>(R.id.btn_aa_stop) as? MaterialButton)?.setIconResource(R.drawable.ic_stop)
 
         // Bottom tabs (menu inflated here for the same reason as the icons above).

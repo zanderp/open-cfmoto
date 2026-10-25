@@ -882,6 +882,20 @@
         <item name="contentPadding">10dp</item>
     </style>
 
+    <!-- Search bar floating over the phone map. -->
+    <style name="Card.OpenCfMoto.MapSearch" parent="Card.OpenCfMoto">
+        <item name="cardCornerRadius">28dp</item>
+        <item name="cardElevation">6dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <!-- Panel floating at the bottom of the phone map (ride, results, picked place). -->
+    <style name="Card.OpenCfMoto.MapPanel" parent="Card.OpenCfMoto">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">8dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
     <!-- Trip computer stat tiles: quiet grey label, big bold number. -->
     <style name="TripStatLabel">
         <item name="android:layout_width">match_parent</item>

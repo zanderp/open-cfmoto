@@ -308,7 +308,7 @@
                         <TextView
                             android:id="@+id/label_trip"
                             style="@style/TileLabel"
-                            android:text="@string/main_trip" />
+                            android:text="@string/home_trip_meter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -382,7 +382,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:background="@null"
-                                android:hint="@string/main_search_a_place_or_address"
+                                android:hint="@string/map_search_hint"
                                 android:imeOptions="actionGo"
                                 android:inputType="textPostalAddress"
                                 android:maxLines="1"
@@ -399,7 +399,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:text="@string/main_go" />
+                            android:text="@string/map_go" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -409,17 +409,26 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp">
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/row_map"
+                        style="@style/Widget.OpenCfMoto.Button.Row"
+                        android:text="@string/rides_open_map" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Rides already done: history and the live trip meter. -->
+                <TextView
+                    style="@style/SectionLabel"
+                    android:text="@string/rides_my_rides" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/row_map"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/rides_map_gpx" />
-
-                        <View style="@style/RowDivider" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/row_saved_trips"

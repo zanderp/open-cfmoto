@@ -71,6 +71,8 @@ class MapLibreDashController(
     private var dest: LatLng? = null
     private var pins: List<Pair<String, LatLng>> = emptyList()
     private var onLongPress: ((Double, Double) -> Unit)? = null
+    /** Camera asked for before the map was ready (target + zoom), applied once it is. */
+    private var pendingCenter: Pair<LatLng, Double>? = null
 
     fun setOnLongPress(cb: (Double, Double) -> Unit) {
         onLongPress = cb
@@ -97,6 +99,8 @@ class MapLibreDashController(
             }
             val uri = pendingStyleUri ?: styleUri(night = NightPrefs.isNightNow(context))
             loadStyle(uri)
+            pendingCenter?.let { (target, zoom) -> setCenter(target.latitude, target.longitude, zoom) }
+            pendingCenter = null
         }
     }
 
@@ -236,7 +240,10 @@ class MapLibreDashController(
     }
 
     fun setCenter(lat: Double, lon: Double, zoom: Double = 14.0) {
-        val m = map ?: return
+        val m = map ?: run {
+            pendingCenter = LatLng(lat, lon) to zoom
+            return
+        }
         m.moveCamera(
             CameraUpdateFactory.newCameraPosition(
                 CameraPosition.Builder()

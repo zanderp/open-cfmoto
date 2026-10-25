@@ -288,8 +288,8 @@
     <string name="setup_import">Importer…</string>
     <string name="setup_supported_bikes">Motos prises en charge</string>
     <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">© 2026 Alexandru · OpenCfMoto · AGPL‑3.0</string>
-    <string name="trip_trip_computer">Ordinateur de bord</string>
-    <string name="trip_saved_trips">Trajets enregistrés</string>
+    <string name="trip_trip_computer">Compteur</string>
+    <string name="trip_saved_trips">Historique des sorties</string>
     <string name="trip_waiting_for_gps">En attente du GPS…</string>
     <string name="trip_distance">Distance</string>
     <string name="trip_duration">Durée</string>
@@ -431,7 +431,7 @@
     <string name="tab_me">Moi</string>
     <string name="home_title">Ma moto</string>
     <string name="home_add_photo">Touchez pour ajouter une photo de votre moto</string>
-    <string name="rides_navigate_to">Naviguer vers</string>
+    <string name="rides_navigate_to">Programmer un trajet</string>
     <string name="rides_map_gpx">Carte et GPX</string>
     <string name="garage_manage_bikes">Gérer mes motos</string>
     <string name="garage_active_bike">Moto active</string>
@@ -1128,4 +1128,17 @@
     <string name="about_original_title">Projet d\'origine : OpenCfMoto</string>
     <string name="about_original_body">CF Liberty est basé sur OpenCfMoto, créé par Alexandru. Rejoignez son Discord pour parler motos, et un don soutient son auteur.</string>
     <string name="me_support_original">Soutenir OpenCfMoto</string>
+    <string name="home_trip_meter">Compteur</string>
+    <string name="rides_open_map">Voir la carte</string>
+    <string name="rides_my_rides">Mes sorties</string>
+    <string name="map_results_title">Résultats</string>
+    <string name="map_close">Fermer</string>
+    <string name="map_locate">Ma position</string>
+    <string name="map_preview_short">Aperçu</string>
+    <string name="map_twisty_short">Boucle sinueuse</string>
+    <string name="map_sheet_hint">Recherchez un lieu, ou faites un appui long sur la carte.</string>
+    <string name="map_no_bike_preview">Aucune moto associée : le trajet s\'ouvre sur le téléphone.</string>
+    <string name="map_unavailable">La carte n\'a pas pu se charger. La recherche et la conduite fonctionnent quand même.</string>
+    <string name="map_dash_preview_title">Écran de la moto</string>
+    <string name="map_dash_preview_desc">Voyez sur le téléphone ce que la moto affichera.</string>
 </resources>
