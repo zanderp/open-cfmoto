@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One handlebar gesture: name + hint on the left, the mapped action on the right; tap to change. -->
+<!-- One handlebar gesture: name, hint, then the mapped action under them; tap to change. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -36,23 +36,22 @@
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
             tools:text="dash sends volume up" />
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/tv_action"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:gravity="end"
-        android:maxWidth="160dp"
-        android:textColor="@color/accent_dark"
-        android:textSize="14sp"
-        tools:text="Knob back" />
+        <TextView
+            android:id="@+id/tv_action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/accent_dark"
+            android:textSize="14sp"
+            tools:text="Knob back" />
+    </LinearLayout>
 
     <ImageView
         android:layout_width="20dp"
         android:layout_height="20dp"
-        android:layout_marginStart="6dp"
+        android:layout_marginStart="12dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_chevron_right"
         android:tint="@color/outline_strong" />

@@ -1033,9 +1033,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.hero_photo_card).visibility = if (hasPhoto) View.VISIBLE else View.GONE
         findViewById<ImageView>(R.id.hero_photo).setImageBitmap(photo)
 
-        findViewById<TextView>(R.id.garage_bike_name).text = bike?.name ?: getString(R.string.garage_garage)
+        findViewById<TextView>(R.id.garage_bike_name).text = bike?.name ?: getString(R.string.main_no_bike_paired_yet)
         findViewById<TextView>(R.id.garage_bike_detail).text = getString(
-            if (bike != null) R.string.garage_manage_bikes else R.string.main_no_bike_paired,
+            if (bike != null) R.string.garage_manage_bikes else R.string.garage_tap_to_add,
         )
         findViewById<ImageView>(R.id.garage_bike_photo).apply {
             if (photo != null) {

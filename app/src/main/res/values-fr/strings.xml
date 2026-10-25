@@ -155,7 +155,7 @@
     <string name="gpx_map_gpx_uses_maplibre_vector_tiles_online_and_op">La carte utilise des tuiles vectorielles MapLibre (en ligne) et des zones hors ligne en option. La recherche, les itinéraires (OSRM) et les limitations de vitesse ont besoin d\'Internet sur le téléphone avant de passer sur le Wi‑Fi de la moto. Sur la moto : Fin / Garé / Recalcul, LIMITE, Cap / Nord, zoom, inclinaison 3D.</string>
     <string name="hud_start_android_auto_and_connect_to_your_bike_to_s">Démarrez Android Auto et connectez-vous à votre moto pour voir le tableau de bord ici.\n\nOu appuyez sur Carte pour un aperçu du téléphone sans la moto.</string>
     <string name="hud_str">✕</string>
-    <string name="hud_dash_view">Vue du tableau de bord</string>
+    <string name="hud_dash_view">Écran moto</string>
     <string name="hud_hub">Carte</string>
     <string name="hud_str_2">🌗</string>
     <string name="hud_str_3">⛶</string>
@@ -435,6 +435,7 @@
     <string name="rides_map_gpx">Carte et GPX</string>
     <string name="garage_manage_bikes">Gérer mes motos</string>
     <string name="garage_active_bike">Moto active</string>
+    <string name="garage_tap_to_add">Touchez pour ajouter votre moto</string>
     <string name="me_section_app">Application</string>
     <string name="me_section_support">Assistance</string>
 
