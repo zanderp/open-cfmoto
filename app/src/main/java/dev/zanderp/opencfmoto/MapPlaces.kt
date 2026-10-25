@@ -121,6 +121,9 @@ object MapPlaces {
         save(ctx, KEY_HOME, listOfNotNull(home))
     }
 
+    /** [place] is one of the favourites (same spot): it gets a star in lists and on the map. */
+    fun isFavorite(ctx: Context, place: MapPlace): Boolean = favorites(ctx).any { same(it, place) }
+
     fun addFavorite(ctx: Context, place: MapPlace) {
         save(ctx, KEY_FAV, (listOf(place) + favorites(ctx).filterNot { same(it, place) }).take(100))
     }

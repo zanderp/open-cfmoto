@@ -1877,6 +1877,27 @@ class GpxActivity : AppCompatActivity() {
         if (!fillsPoint) searchEdit.setText(PlaceSuggestionRow.label(this, place))
     }
 
+    /** A place's round icon: a house for home, a blue star for a favourite, else a pin. */
+    private fun paintPlaceIcon(icon: ImageView, place: MapPlace) {
+        val home = place.category == "home"
+        val favorite = !home && MapPlaces.isFavorite(this, place)
+        icon.setImageResource(
+            when {
+                home -> R.drawable.ic_home
+                favorite -> R.drawable.ic_star
+                else -> R.drawable.ic_place
+            },
+        )
+        icon.setColorFilter(ContextCompat.getColor(this, if (favorite) R.color.accent else R.color.text_primary))
+    }
+
+    /** The star follows at once: on this row, in the saved lists, and on the map's pins. */
+    private fun favoritesChanged(icon: ImageView, place: MapPlace) {
+        paintPlaceIcon(icon, place)
+        refreshLists()
+        map?.refreshPins()
+    }
+
     /**
      * Frame the best result and its neighbours; a namesake an ocean away keeps its pin but
      * doesn't zoom the map out to the whole world.
@@ -1946,14 +1967,14 @@ class GpxActivity : AppCompatActivity() {
                 setOnClickListener { selectPlace(place) }
             }
         }
-        row.addView(ImageView(this).apply {
+        val icon = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
             setBackgroundResource(R.drawable.bg_icon_circle)
             setPadding(dp(9), dp(9), dp(9), dp(9))
-            setImageResource(R.drawable.ic_place)
-            setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        })
+        }
+        paintPlaceIcon(icon, place)
+        row.addView(icon)
         val texts = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -1977,16 +1998,19 @@ class GpxActivity : AppCompatActivity() {
         }
         row.addView(texts)
 
-        val actions = buildList<Pair<Int, () -> Unit>> {
+        // Built when the menu opens: a place can become a favourite in the meantime.
+        fun actions() = buildList<Pair<Int, () -> Unit>> {
             if (canGo) add(R.string.map_go to { goTo(place) })
-            if (showFav) add(R.string.map_add_favorite to {
+            // Already a favourite: offer to remove it rather than to add it again.
+            val favorite = MapPlaces.isFavorite(this@GpxActivity, place)
+            if (showFav && !favorite) add(R.string.map_add_favorite to {
                 MapPlaces.addFavorite(this@GpxActivity, place)
                 Toast.makeText(this@GpxActivity, getString(R.string.gpx_favorite_saved), Toast.LENGTH_SHORT).show()
-                refreshLists()
+                favoritesChanged(icon, place)
             })
-            if (unfav) add(R.string.map_remove_favorite to {
+            if (unfav || (showFav && favorite)) add(R.string.map_remove_favorite to {
                 MapPlaces.removeFavorite(this@GpxActivity, place)
-                refreshLists()
+                favoritesChanged(icon, place)
             })
             if (showMarker) add(R.string.map_pin to {
                 MapPlaces.addMarker(this@GpxActivity, place)
@@ -2007,6 +2031,7 @@ class GpxActivity : AppCompatActivity() {
             setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
             contentDescription = getString(R.string.map_more)
             setOnClickListener { anchor ->
+                val actions = actions()
                 PopupMenu(this@GpxActivity, anchor).apply {
                     actions.forEachIndexed { i, (label, _) -> menu.add(0, i, i, label) }
                     setOnMenuItemClickListener { item -> actions[item.itemId].second(); true }

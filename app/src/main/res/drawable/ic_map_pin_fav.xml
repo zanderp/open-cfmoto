@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin of a favourite place: the CFMOTO-blue teardrop of ic_map_pin, with a white star
+     instead of the dot (phone map and bike map). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="36dp"
+    android:viewportWidth="44"
+    android:viewportHeight="52">
+    <group
+        android:translateX="2"
+        android:translateY="2">
+        <path
+            android:fillColor="@color/accent"
+            android:pathData="M20,0C11.16,0 4,7.16 4,16c0,12 16,32 16,32s16,-20 16,-32C36,7.16 28.84,0 20,0z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3" />
+        <group
+            android:scaleX="0.62"
+            android:scaleY="0.62"
+            android:translateX="12.56"
+            android:translateY="8.9">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z" />
+        </group>
+    </group>
+</vector>

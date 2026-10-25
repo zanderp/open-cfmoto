@@ -15,8 +15,8 @@ import androidx.core.content.ContextCompat
 import kotlin.math.roundToInt
 
 /**
- * One suggestion under a search field (the map's search bar, the Home page): a grey pin (a house
- * for home), the name, and where it is on one line.
+ * One suggestion under a search field (the map, the Rides tab, the Home page): a grey pin (a
+ * house for home, a blue star for a favourite), the name, and where it is on one line.
  */
 object PlaceSuggestionRow {
     /** Height of a line; a list caps at four and a half of them, so the half hints at the rest. */
@@ -37,10 +37,18 @@ object PlaceSuggestionRow {
         ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
         setBackgroundResource(ripple.resourceId)
         setOnClickListener { onClick() }
+        // Home a house, a favourite a blue star, anything else a grey pin.
+        val favorite = !home && MapPlaces.isFavorite(ctx, place)
         addView(ImageView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
-            setImageResource(if (home) R.drawable.ic_home else R.drawable.ic_place)
-            setColorFilter(ContextCompat.getColor(ctx, R.color.text_secondary))
+            setImageResource(
+                when {
+                    home -> R.drawable.ic_home
+                    favorite -> R.drawable.ic_star
+                    else -> R.drawable.ic_place
+                },
+            )
+            setColorFilter(ContextCompat.getColor(ctx, if (favorite) R.color.accent else R.color.text_secondary))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         })
         val texts = LinearLayout(ctx).apply {

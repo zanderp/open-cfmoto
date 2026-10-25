@@ -47,6 +47,7 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
+import kotlin.math.abs
 
 /**
  * MapLibre vector map for the dash (phone preview and bike, see [DashMapEngine]) — OpenFreeMap
@@ -227,6 +228,9 @@ class MapLibreDashController(
         pins = places.filter { !(it.lat == 0.0 && it.lon == 0.0) }
         pushPins()
     }
+
+    /** Pins again, after a place became (or stopped being) a favourite. */
+    fun refreshPins() = pushPins()
 
     /** A tap on a pin hands back its place (the phone map opens the place card). */
     fun setOnPinClick(cb: (MapPlace) -> Unit) {
@@ -534,7 +538,8 @@ class MapLibreDashController(
         // Places: CFMOTO-blue teardrops anchored at their point.
         style.addLayer(
             SymbolLayer(LAYER_PINS, SRC_PINS).withProperties(
-                iconImage(IMG_PIN),
+                // Each pin names its image: a star for favourites (see [pushPins]).
+                iconImage(Expression.get("img")),
                 iconSize(0.8f),
                 iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 iconAllowOverlap(true),
@@ -568,6 +573,7 @@ class MapLibreDashController(
         drawableToBitmap(R.drawable.ic_nav_arrow)?.let { style.addImage(IMG_ME, it) }
         drawableToBitmap(R.drawable.ic_dest_pin)?.let { style.addImage(IMG_DEST, it) }
         drawableToBitmap(R.drawable.ic_map_pin)?.let { style.addImage(IMG_PIN, it) }
+        drawableToBitmap(R.drawable.ic_map_pin_fav)?.let { style.addImage(IMG_PIN_FAV, it) }
     }
 
     private fun drawableToBitmap(resId: Int): Bitmap? {
@@ -610,10 +616,15 @@ class MapLibreDashController(
     private fun pushPins() {
         val style = map?.style ?: return
         if (!styleReady) return
+        val favorites = MapPlaces.favorites(context)
         val features = pins.mapIndexed { i, place ->
+            val favorite = place.category != "home" && favorites.any {
+                abs(it.lat - place.lat) < 1e-5 && abs(it.lon - place.lon) < 1e-5
+            }
             Feature.fromGeometry(Point.fromLngLat(place.lon, place.lat)).also {
                 it.addStringProperty("name", place.name)
                 it.addNumberProperty("i", i)
+                it.addStringProperty("img", if (favorite) IMG_PIN_FAV else IMG_PIN)
             }
         }
         (style.getSource(SRC_PINS) as? GeoJsonSource)
@@ -683,5 +694,6 @@ class MapLibreDashController(
         private const val IMG_ME = "ocm-me-arrow"
         private const val IMG_DEST = "ocm-dest-pin"
         private const val IMG_PIN = "ocm-place-pin"
+        private const val IMG_PIN_FAV = "ocm-place-pin-fav"
     }
 }
