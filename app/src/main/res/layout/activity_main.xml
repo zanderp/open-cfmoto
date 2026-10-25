@@ -348,58 +348,51 @@
                     style="@style/SectionLabel"
                     android:text="@string/rides_navigate_to" />
 
+                <!-- Same search bar as on the map: type where you are going; results open on the map
+                     (or go straight to Google Maps when Android Auto is on the dash). -->
                 <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto"
+                    style="@style/Card.OpenCfMoto.SearchPill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="6dp">
 
-                        <!-- The field itself has no background: the bike-search flash in
-                             MainActivity sets then clears it, so the pill lives on this row. -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_search"
+                            android:tint="@color/text_secondary" />
+
+                        <!-- No background of its own: the bike-search flash in MainActivity sets
+                             then clears it. -->
+                        <EditText
+                            android:id="@+id/et_destination"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_search_field"
-                            android:gravity="center_vertical"
-                            android:minHeight="48dp"
-                            android:orientation="horizontal"
-                            android:paddingStart="14dp">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_search"
-                                android:tint="@color/text_secondary" />
-
-                            <EditText
-                                android:id="@+id/et_destination"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@null"
-                                android:hint="@string/map_search_hint"
-                                android:imeOptions="actionGo"
-                                android:inputType="textPostalAddress"
-                                android:maxLines="1"
-                                android:paddingHorizontal="10dp"
-                                android:paddingVertical="12dp"
-                                android:textColor="@color/text_primary"
-                                android:textColorHint="@color/text_secondary"
-                                android:textSize="15sp" />
-                        </LinearLayout>
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/map_search_hint"
+                            android:imeOptions="actionSearch"
+                            android:inputType="textPostalAddress"
+                            android:maxLines="1"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="12dp"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_navigate"
-                            style="@style/Widget.OpenCfMoto.Button.Connect"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="@string/map_go" />
+                            style="@style/Widget.OpenCfMoto.Button.SearchGo"
+                            android:contentDescription="@string/gpx_search" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

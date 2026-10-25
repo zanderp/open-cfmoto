@@ -1178,4 +1178,9 @@
     <string name="map_dash_preview_desc">See on the phone what the bike will show.</string>
     <string name="map_location_off">Location is off on this phone. Turn it on to see where you are.</string>
     <string name="map_show_on_bike">Show the map on the bike</string>
+    <string name="map_zoom_or_locate">Zoom in on a town, or turn on location, to search nearby.</string>
+    <string name="map_waiting_fix">Looking for your position…</string>
+    <string name="map_route_short">Route</string>
+    <string name="map_route_computing">Working out the route…</string>
+    <string name="map_route_summary">%1$s · %2$s</string>
 </resources>

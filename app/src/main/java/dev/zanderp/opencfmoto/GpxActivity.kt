@@ -36,6 +36,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -238,7 +239,7 @@ class GpxActivity : AppCompatActivity() {
         findViewById<View>(R.id.map_place_close).setOnClickListener { showSheet(Sheet.NONE) }
         findViewById<View>(R.id.map_place_go).setOnClickListener { pickedPlace?.let { goTo(it) } }
         findViewById<View>(R.id.map_place_preview).setOnClickListener {
-            pickedPlace?.let { navigateTo(it, toBike = false) }
+            pickedPlace?.let { previewRoute(it) }
         }
         findViewById<View>(R.id.map_locate).setOnClickListener { centerOnMe() }
         setupMap(savedInstanceState)
@@ -463,7 +464,7 @@ class GpxActivity : AppCompatActivity() {
         val here = myFix ?: lastKnown()
         if (here == null) {
             ensureLocationPermission()
-            Toast.makeText(this, R.string.gpx_need_gps_nearby_poi, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.map_waiting_fix, Toast.LENGTH_SHORT).show()
             return
         }
         map?.setMe(here.first, here.second)
@@ -478,8 +479,13 @@ class GpxActivity : AppCompatActivity() {
     private fun showSheet(target: Sheet) {
         sheet = target
         findViewById<View>(R.id.map_panel).isVisible = target != Sheet.NONE
+        // Locate sits well clear of the gesture bar on the bare map, just above the panel otherwise.
+        findViewById<View>(R.id.map_locate).updateLayoutParams<LinearLayout.LayoutParams> {
+            bottomMargin = dp(if (target == Sheet.NONE) 36 else 12)
+        }
         findViewById<View>(R.id.map_sheet_results).isVisible = target == Sheet.RESULTS
         findViewById<View>(R.id.map_sheet_place).isVisible = target == Sheet.PLACE
+        if (target != Sheet.PLACE) map?.clearPreviewRoute()
         if (target == Sheet.NONE) {
             pickedPlace = null
             map?.setDestination(null)
@@ -500,11 +506,10 @@ class GpxActivity : AppCompatActivity() {
     private fun selectPlace(place: MapPlace) {
         if (openPage != null) showPage(null)
         pickedPlace = place
+        map?.clearPreviewRoute()
         findViewById<TextView>(R.id.map_place_name).text = place.name
-        findViewById<TextView>(R.id.map_place_sub).apply {
-            text = place.subtitle
-            isVisible = place.subtitle.isNotBlank()
-        }
+        setPlaceDetail(place.subtitle)
+        findViewById<View>(R.id.map_place_preview).isEnabled = true
         map?.setDestination(place)
         map?.setCenter(place.lat, place.lon, 15.0)
         showSheet(Sheet.PLACE)
@@ -535,8 +540,71 @@ class GpxActivity : AppCompatActivity() {
         HudViewActivity.startGpxPreview(this)
     }
 
-    /** Go to [place] on the bike, or on the phone when no bike is paired yet. */
+    private fun setPlaceDetail(text: CharSequence) {
+        findViewById<TextView>(R.id.map_place_sub).apply {
+            this.text = text
+            isVisible = text.isNotBlank()
+        }
+    }
+
+    /**
+     * Route from here to [place] drawn on the map with its distance and time — nothing starts;
+     * Go is still the button that rides.
+     */
+    private fun previewRoute(place: MapPlace) {
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        val from = myFix ?: lastKnown()
+        if (from == null) {
+            Toast.makeText(
+                this,
+                if (lm.isLocationEnabled) R.string.map_waiting_fix else R.string.map_location_off,
+                Toast.LENGTH_LONG,
+            ).show()
+            ensureLocationPermission()
+            return
+        }
+        findViewById<View>(R.id.map_place_preview).isEnabled = false
+        setPlaceDetail(getString(R.string.map_route_computing))
+        OfflineRouter.routeAsync(
+            this, from.first, from.second, place.lat, place.lon,
+            onResult = { route ->
+                runOnUiThread {
+                    if (isDestroyed || pickedPlace != place) return@runOnUiThread
+                    val pts = route.points.map { it.lat to it.lon }
+                    map?.setPreviewRoute(pts)
+                    map?.zoomToRoute(pts)
+                    val units = MapPrefs.units(this)
+                    setPlaceDetail(
+                        getString(
+                            R.string.map_route_summary,
+                            GpxNav.formatDistance(route.distanceM, units),
+                            GpxNav.formatEta(route.durationSec.toLong()),
+                        ),
+                    )
+                }
+            },
+            onError = { err ->
+                runOnUiThread {
+                    if (pickedPlace != place) return@runOnUiThread
+                    findViewById<View>(R.id.map_place_preview).isEnabled = true
+                    setPlaceDetail(place.subtitle)
+                    Toast.makeText(this, err, Toast.LENGTH_LONG).show()
+                }
+            },
+        )
+    }
+
+    /**
+     * Go to [place]: Google Maps when Android Auto is already on the dash, else our own map on
+     * the bike, or on the phone when no bike is paired yet.
+     */
     private fun goTo(place: MapPlace) {
+        if (AaVideoBridge.pipeline != null && !GpxSession.active) {
+            Toast.makeText(this, getString(R.string.main_sent_aa, place.name), Toast.LENGTH_SHORT).show()
+            NavLauncher.navigateLatLon(this, place.lat, place.lon, place.name) { LogBus.log(it) }
+            finish()
+            return
+        }
         val live = ConnectionState.phase == Phase.STREAMING || ConnectionState.phase == Phase.MIRRORING
         val toBike = live || BikeMemory.lastQr(this) != null
         if (!toBike) Toast.makeText(this, R.string.map_no_bike_preview, Toast.LENGTH_LONG).show()
@@ -1234,7 +1302,7 @@ class GpxActivity : AppCompatActivity() {
         resultsBox.removeAllViews()
         resultsBox.addView(emptyLabel(R.string.gpx_searching))
         showSheet(Sheet.RESULTS)
-        val near = myFix ?: lastKnown()
+        val near = searchCenter()
         val offline = OfflinePoiIndex.search(this, q, near?.first, near?.second)
         // Prefer online location-biased results (Photon) so "Plo"/"Cons" surface major cities.
         NominatimSearch.searchAsync(
@@ -1253,10 +1321,18 @@ class GpxActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * Where "nearby" means: the part of the map on screen once zoomed in to a town (so you can look
+     * for parking where you are going), else your position.
+     */
+    private fun searchCenter(): Pair<Double, Double>? =
+        map?.cameraTarget()?.takeIf { it.third >= 10.0 }?.let { it.first to it.second }
+            ?: myFix ?: lastKnown()
+
     private fun runPoi(chip: NominatimSearch.PoiChip) {
-        val near = myFix ?: lastKnown()
+        val near = searchCenter()
         if (near == null) {
-            Toast.makeText(this, getString(R.string.gpx_need_gps_nearby_poi), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.map_zoom_or_locate), Toast.LENGTH_SHORT).show()
             ensureLocationPermission()
             return
         }

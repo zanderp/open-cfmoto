@@ -83,6 +83,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="12dp"
                 android:paddingTop="8dp">
@@ -147,6 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:clipChildren="false"
                     android:clipToPadding="false"
                     android:paddingVertical="4dp"
                     android:scrollbars="none">
@@ -154,6 +157,8 @@
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/gpx_poi_chips"
                         android:layout_width="wrap_content"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
@@ -165,14 +170,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="16dp">
 
                 <ImageButton
                     android:id="@+id/map_locate"
                     android:layout_width="52dp"
                     android:layout_height="52dp"
                     android:layout_gravity="end"
+                    android:layout_marginBottom="36dp"
                     android:background="@drawable/bg_map_fab"
                     android:contentDescription="@string/map_locate"
                     android:elevation="6dp"
@@ -184,7 +192,6 @@
                     style="@style/Card.OpenCfMoto.MapPanel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:visibility="gone">
 
                     <FrameLayout
@@ -308,7 +315,7 @@
                                     android:layout_height="match_parent"
                                     android:layout_marginStart="4dp"
                                     android:layout_weight="1"
-                                    android:text="@string/map_preview_short" />
+                                    android:text="@string/map_route_short" />
                             </LinearLayout>
                         </LinearLayout>
                     </FrameLayout>

@@ -896,6 +896,12 @@
         <item name="materialThemeOverlay">@style/ThemeOverlay.OpenCfMoto.FlatSurface</item>
     </style>
 
+    <!-- The same rounded search bar on a page (Rides tab), flat because it sits on the grey page. -->
+    <style name="Card.OpenCfMoto.SearchPill" parent="Card.OpenCfMoto">
+        <item name="cardCornerRadius">28dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
     <!-- Panel floating at the bottom of the phone map (ride, results, picked place). -->
     <style name="Card.OpenCfMoto.MapPanel" parent="Card.OpenCfMoto">
         <item name="cardCornerRadius">20dp</item>

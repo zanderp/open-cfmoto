@@ -64,6 +64,47 @@ object NominatimSearch {
         }
     }
 
+    /**
+     * Places of one OSM category ([key]=[value], e.g. amenity=parking) in a box around a point,
+     * using Nominatim's category phrases: answers in under a second, even when Overpass is
+     * overloaded. Unnamed places (most car parks) take their street as the name.
+     */
+    fun nearbyCategory(
+        key: String,
+        value: String,
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+        maxResults: Int,
+    ): List<MapPlace> {
+        val dLat = radiusM / 111_000.0
+        val dLon = radiusM / (111_000.0 * cos(Math.toRadians(lat)).coerceAtLeast(0.2))
+        val url = "https://nominatim.openstreetmap.org/search?q=${AppHttp.encode(value.replace('_', ' '))}" +
+            "&format=jsonv2&addressdetails=1&limit=${maxResults.coerceIn(1, 50)}&bounded=1" +
+            "&viewbox=${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}"
+        AppHttp.throttle("nominatim.openstreetmap.org", 1_100)
+        val arr = JSONArray(AppHttp.getText(url))
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                // The phrase can also match names ("Rue du Parking"): keep the category only.
+                if (o.optString("category") != key || o.optString("type") != value) continue
+                val addr = o.optJSONObject("address")
+                val road = addr?.optString("road").orEmpty()
+                val town = listOf("village", "town", "city", "municipality")
+                    .map { addr?.optString(it).orEmpty() }
+                    .firstOrNull { it.isNotBlank() }
+                    .orEmpty()
+                val name = o.optString("name").ifBlank { road }
+                    .ifBlank { o.optString("display_name").substringBefore(',') }
+                val subtitle = listOf(road.takeIf { it != name }.orEmpty(), town)
+                    .filter { it.isNotBlank() }
+                    .joinToString(", ")
+                add(MapPlace(name, o.getDouble("lat"), o.getDouble("lon"), value, subtitle))
+            }
+        }
+    }
+
     fun search(query: String, nearLat: Double? = null, nearLon: Double? = null): List<MapPlace> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()

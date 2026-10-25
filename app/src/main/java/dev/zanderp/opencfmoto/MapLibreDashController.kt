@@ -239,6 +239,13 @@ class MapLibreDashController(
         if (easeMs > 0) m.easeCamera(update, easeMs) else m.moveCamera(update)
     }
 
+    /** Centre of the view and its zoom, or null before the map is ready. */
+    fun cameraTarget(): Triple<Double, Double, Double>? {
+        val cam = map?.cameraPosition ?: return null
+        val target = cam.target ?: return null
+        return Triple(target.latitude, target.longitude, cam.zoom)
+    }
+
     fun setCenter(lat: Double, lon: Double, zoom: Double = 14.0) {
         val m = map ?: run {
             pendingCenter = LatLng(lat, lon) to zoom

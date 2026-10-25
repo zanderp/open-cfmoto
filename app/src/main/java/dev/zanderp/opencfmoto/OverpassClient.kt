@@ -80,6 +80,16 @@ object OverpassClient {
         val key = tag.substringBefore('=').trim()
         val value = tag.substringAfter('=', "").trim()
         if (key.isEmpty() || value.isEmpty()) return emptyList()
+        // Nominatim first: it answers in under a second, while the public Overpass servers are
+        // often overloaded (timeouts or instant refusals). Overpass only if Nominatim fails.
+        val quick = runCatching {
+            for (r in intArrayOf(radiusM, radiusM * 3, radiusM * 8)) {
+                val found = NominatimSearch.nearbyCategory(key, value, lat, lon, r, maxResults)
+                if (found.isNotEmpty()) return found
+            }
+        }
+        if (quick.isSuccess) return emptyList()
+        LogBus.log("[poi] Nominatim nearby failed (${quick.exceptionOrNull()?.message}), trying Overpass")
         // Widen the search if the immediate area comes up empty (e.g. fuel out on the open road).
         for (r in intArrayOf(radiusM, radiusM * 3, radiusM * 8)) {
             val found = queryNearby(key, value, lat, lon, r, maxResults)
