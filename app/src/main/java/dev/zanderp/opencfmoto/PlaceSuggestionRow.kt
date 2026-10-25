@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
  * house for home, a blue star for a favourite), the name, and where it is on one line.
  */
 object PlaceSuggestionRow {
-    /** Height of a line; a list caps at four and a half of them, so the half hints at the rest. */
+    /** Height of a line; a list under a search bar shows four whole ones, then scrolls. */
     const val HEIGHT_DP = 56
 
     /** How a place reads in a suggestion: home is "Home", whatever it was saved as. */

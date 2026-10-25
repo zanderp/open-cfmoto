@@ -889,7 +889,8 @@ class GpxActivity : AppCompatActivity() {
         @Suppress("NotifyDataSetChanged") // icons depend on each line's place in the list
         routeAdapter.notifyDataSetChanged()
         findViewById<View>(R.id.map_route_list).updateLayoutParams<LinearLayout.LayoutParams> {
-            height = if (routeRows.size > 4) dp(ROUTE_ROW_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
+            // Four whole lines at most, then it scrolls: no half line cut at the bottom.
+            height = if (routeRows.size > 4) dp(ROUTE_ROW_DP * 4) else LinearLayout.LayoutParams.WRAP_CONTENT
         }
     }
 
@@ -1893,7 +1894,8 @@ class GpxActivity : AppCompatActivity() {
         box.removeAllViews()
         list.forEach { box.addView(suggestionRow(it)) }
         scroll.updateLayoutParams<LinearLayout.LayoutParams> {
-            height = if (list.size > 4) dp(PlaceSuggestionRow.HEIGHT_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
+            // Four whole lines (and the list's bottom padding), then it scrolls.
+            height = if (list.size > 4) dp(PlaceSuggestionRow.HEIGHT_DP * 4 + 8) else LinearLayout.LayoutParams.WRAP_CONTENT
         }
         scroll.scrollTo(0, 0)
         scroll.isVisible = true
