@@ -56,17 +56,6 @@
             android:textSize="16sp" />
 
         <TextView
-            android:id="@+id/gpx_pill_circuit"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
-            android:text="@string/gpx_circuit"
-            android:textColor="#E65100"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
             android:id="@+id/gpx_pill_lap"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
@@ -543,7 +532,7 @@
                 android:visibility="gone" />
         </HorizontalScrollView>
 
-        <!-- Save / Home / Marker / Circuit / Cancel — single-line TextViews, one baseline. -->
+        <!-- Save / Home / Marker / Cancel — single-line TextViews, one baseline. -->
         <HorizontalScrollView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -594,18 +583,6 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/gpx_preview_circuit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:paddingHorizontal="12dp"
-                    android:text="@string/gpx_circuit"
-                    android:textColor="#FFB74D"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/gpx_preview_cancel"
@@ -991,14 +968,6 @@
                     style="@style/Widget.OpenCfMoto.DashRow"
                     android:text="@string/dash_record_ride"
                     app:icon="@drawable/ic_dot" />
-
-                <View style="@style/DashRowDivider" />
-
-                <Button
-                    android:id="@+id/gpx_create_circuit"
-                    style="@style/Widget.OpenCfMoto.DashRow"
-                    android:text="@string/gpx_circuit"
-                    app:icon="@drawable/ic_tab_route" />
             </LinearLayout>
 
             <TextView

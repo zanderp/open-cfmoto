@@ -710,26 +710,16 @@ class GpxActivity : AppCompatActivity() {
     private fun showMapMenu(anchor: View) {
         PopupMenu(this, anchor).apply {
             menu.add(0, 1, 1, R.string.map_show_on_bike)
-            menu.add(0, 2, 2, R.string.map_twisty_short)
             menu.add(0, 3, 3, R.string.map_more)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     // Without a paired bike this used to fall back to the phone preview silently.
                     1 -> if (BikeMemory.lastQr(this@GpxActivity) == null) askToPairBike() else startFreeRide()
-                    2 -> startTwistyLoop()
                     else -> showPage(R.id.map_page_more)
                 }
                 true
             }
         }.show()
-    }
-
-    /** A loop of curvy roads from here, shown on the phone's dash preview first. */
-    private fun startTwistyLoop() {
-        MapPrefs.setRouteMode(this, RouteMode.FUN)
-        GpxSession.pendingCircuit = true
-        GpxSession.prepareFreeRide(overlays())
-        HudViewActivity.startGpxPreview(this)
     }
 
     private fun setPlaceDetail(text: CharSequence) {
@@ -1346,18 +1336,6 @@ class GpxActivity : AppCompatActivity() {
             MapPrefs.setRouteMode(this, RouteMode.FUN)
             refreshSettingsUi()
         }
-        findViewById<MaterialButton>(R.id.gpx_circuit_30).setOnClickListener {
-            MapPrefs.setFunCircuitKm(this, 30)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_circuit_60).setOnClickListener {
-            MapPrefs.setFunCircuitKm(this, 60)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_circuit_100).setOnClickListener {
-            MapPrefs.setFunCircuitKm(this, 100)
-            refreshSettingsUi()
-        }
         findViewById<MaterialButton>(R.id.gpx_offline_detail_std).setOnClickListener {
             offlineHighDetail = false
             refreshOfflineControls()
@@ -1378,12 +1356,6 @@ class GpxActivity : AppCompatActivity() {
             offlineRadiusKm = 50
             refreshOfflineControls()
         }
-    }
-
-    private fun nearestCircuitKm(km: Int): Int = when (km) {
-        in 0..45 -> 30
-        in 46..80 -> 60
-        else -> 100
     }
 
     /** Paint the segment matching [selected] in brand orange; the rest stay neutral. */
@@ -1435,12 +1407,6 @@ class GpxActivity : AppCompatActivity() {
         syncingSwitches = true
         for (binding in switches) binding.switch.isChecked = binding.read()
         syncingSwitches = false
-        highlight(
-            nearestCircuitKm(MapPrefs.funCircuitKm(this)),
-            R.id.gpx_circuit_30 to 30,
-            R.id.gpx_circuit_60 to 60,
-            R.id.gpx_circuit_100 to 100,
-        )
         refreshOfflineControls()
         refreshOfflineList()
         corridorBtn.text = if (corridorPois.isEmpty()) {

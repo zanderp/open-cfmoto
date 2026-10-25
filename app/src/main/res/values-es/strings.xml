@@ -134,16 +134,10 @@
     <string name="gpx_forest">Bosque</string>
     <string name="gpx_3d_buildings">Edificios 3D</string>
     <string name="gpx_route_mode">Modo de ruta</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rápido = las carreteras más rápidas. Divertido = más revirado. Circuito = ir a un sitio y volver a casa.</string>
     <string name="gpx_fast">Rápido</string>
     <string name="gpx_fun">Divertido</string>
-    <string name="gpx_circuit">Circuito</string>
     <string name="gpx_avoid_tolls">Evitar peajes</string>
     <string name="gpx_avoid_highways">Evitar autovías</string>
-    <string name="gpx_fun_circuit_length">Longitud del circuito divertido</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Mapas sin conexión</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Descarga un área para viajar sin conexión, como áreas sin conexión de Google Maps. Hazlo con la red Wi-Fi de casa; el Wi-Fi de la moto no tiene internet.</string>
     <string name="gpx_detail">Detalle</string>
@@ -448,10 +442,6 @@
     <string name="dashset_auto_finish">Finalizar automáticamente</string>
     <string name="dashset_chrome">Interfaz</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Longitud escénica heredada (sin usar: el circuito es de ida y vuelta)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Busca aquí</string>
     <string name="dash_next_maneuver">Próxima maniobra</string>
     <string name="dash_time">TIEMPO</string>

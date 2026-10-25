@@ -147,19 +147,13 @@
     <string name="gpx_forest">Bosc</string>
     <string name="gpx_3d_buildings">Edificis 3D</string>
     <string name="gpx_route_mode">Mode de ruta</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Ràpid = camins més ràpids. Diversió = més sinuós. Circuit = anar a un lloc i tornar a casa.</string>
     <string name="gpx_fast">Ràpid</string>
     <string name="gpx_fun">Divertit</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_lap">Volta</string>
     <string name="gpx_lap_stop">Atura</string>
     <string name="gpx_lap_pass_sf">Passa per sortida/meta</string>
     <string name="gpx_avoid_tolls">Evita peatges</string>
     <string name="gpx_avoid_highways">Evita autovies</string>
-    <string name="gpx_fun_circuit_length">Longitud del circuit divertit</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Mapes sense connexió</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Baixa una àrea per viatjar sense connexió, com les àrees sense connexió de Google Maps. Feu-ho amb la xarxa Wi-Fi de casa; el Wi-Fi de la moto no té internet.</string>
     <string name="gpx_detail">Detall</string>
@@ -486,10 +480,6 @@
     <string name="dashset_auto_finish">Finalització automàtica</string>
     <string name="dashset_chrome">Crom</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Longitud escènica llegada (no utilitzada: el circuit és d\'anada i tornada)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>    
     <string name="dash_search_here">Cerca aquí</string>
     <string name="dash_next_maneuver">Propera maniobra</string>
     <string name="dash_time">HORA</string>

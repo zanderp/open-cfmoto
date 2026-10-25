@@ -118,16 +118,10 @@
     <string name="gpx_forest">Las</string>
     <string name="gpx_3d_buildings">Budynki 3D</string>
     <string name="gpx_route_mode">Tryb trasy</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Szybka = najszybsza droga. Zabawa = więcej zakrętów. Pętla = udaj się w jakieś miejsce i wróć do domu.</string>
     <string name="gpx_fast">Szybka</string>
     <string name="gpx_fun">Zabawa</string>
-    <string name="gpx_circuit">Okrążenie</string>
     <string name="gpx_avoid_tolls">Unikaj opłat</string>
     <string name="gpx_avoid_highways">Unikaj autostrad</string>
-    <string name="gpx_fun_circuit_length">Długość pętli do zabawy</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Mapy offline</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Pobierz obszar, po którym możesz jeździć bez połączenia — np. obszary offline w Mapach Google. Zrób to w domowej sieci Wi-Fi; Wi-Fi motocykla nie ma połączenia z internetem.</string>
     <string name="gpx_detail">Szczegółowość</string>
@@ -339,7 +333,6 @@
     <string name="dashset_auto_finish">Automatyczne zakończenie</string>
     <string name="dashset_chrome">Chrom</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Starsza długość sceniczna (nieużywana — obwód jest tam i z powrotem)</string>
     <string name="dash_search_here">Szukaj tutaj</string>
     <string name="dash_next_maneuver">Następny manewr</string>
     <string name="dash_time">CZAS</string>

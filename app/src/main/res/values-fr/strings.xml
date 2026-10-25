@@ -117,16 +117,10 @@
     <string name="gpx_bike_classic_map">Carte classique sur la moto</string>
     <string name="gpx_bike_classic_map_desc">Ancien moteur de carte, plus simple. À activer seulement si la carte clignote ou reste vide sur votre tableau de bord.</string>
     <string name="gpx_route_mode">Type de route</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rapide = routes les plus rapides. Amusant = plus sinueux. Circuit = aller à un endroit et rentrer chez soi.</string>
     <string name="gpx_fast">Rapide</string>
     <string name="gpx_fun">Sinueuse</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Éviter les péages</string>
     <string name="gpx_avoid_highways">Éviter les autoroutes</string>
-    <string name="gpx_fun_circuit_length">Longueur de la boucle</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Cartes hors ligne</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Téléchargez une zone pour rouler sans connexion, comme les zones hors ligne de Google Maps. Faites-le en Wi‑Fi à la maison : le Wi‑Fi de la moto n\'a pas Internet.</string>
     <string name="gpx_detail">Niveau de détail</string>
@@ -309,7 +303,6 @@
     <string name="dashset_auto_finish">Fin automatique</string>
     <string name="dashset_chrome">Chrome</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Longueur panoramique héritée (inutilisée – le circuit est aller et retour)</string>
     <string name="dash_search_here">Rechercher ici</string>
     <string name="dash_next_maneuver">Prochaine manœuvre</string>
     <string name="dash_time">DURÉE</string>
@@ -342,7 +335,6 @@
     <string name="dashset_group_route">Itinéraire</string>
     <string name="dashset_group_guidance">Guidage</string>
     <string name="dashset_group_display">Affichage</string>
-    <string name="dashset_circuit_length">Longueur de la boucle sinueuse</string>
     <string name="dashset_yes">Oui</string>
     <string name="dashset_no">Non</string>
     <string name="row_saved_place_name_e_g_home">Nom (ex. Maison)</string>
@@ -572,7 +564,6 @@
     <string name="map_ride_desc">La carte de CF Liberty sur le tableau de bord, même sans Android Auto.</string>
     <string name="map_start_ride">Rouler avec la carte</string>
     <string name="map_preview_phone">Aperçu sur le téléphone</string>
-    <string name="map_twisty_loop">Ou faire une boucle sinueuse</string>
     <string name="map_my_places">Mes lieux</string>
     <string name="map_favorites">Favoris</string>
     <string name="map_recent">Récents</string>
@@ -1021,10 +1012,8 @@
     <string name="dash_arrived_at">Arrivé · %1$s</string>
     <string name="dash_avoid_not_applied">Réglage d\'évitement non appliqué</string>
     <string name="dash_back_on_track_status">Recalé · de retour sur la trace</string>
-    <string name="dash_building_circuit">Création de l\'aller-retour vers %1$s…</string>
     <string name="dash_cant_record">Enregistrement impossible : vérifiez le GPS ou l\'autorisation</string>
     <string name="dash_centered_gps">Centré sur la position GPS</string>
-    <string name="dash_circuit">Circuit</string>
     <string name="dash_count_nearby">%2$s à proximité : %1$d</string>
     <string name="dash_delete">Supprimer</string>
     <string name="dash_deleted">%1$s supprimé</string>
@@ -1057,9 +1046,7 @@
     <string name="dash_marker_added">Repère ajouté</string>
     <string name="dash_marker_added_for">Repère ajouté : %1$s</string>
     <string name="dash_nav_finished">Navigation terminée</string>
-    <string name="dash_need_gps_circuit">Il faut le GPS pour un circuit</string>
     <string name="dash_need_gps_lap">Il faut le GPS pour le chrono au tour</string>
-    <string name="dash_no_circuit">Aucun circuit trouvé</string>
     <string name="dash_no_gps">Pas de GPS</string>
     <string name="dash_no_gps_home">Pas de GPS pour enregistrer la maison</string>
     <string name="dash_no_gps_yet">Pas encore de GPS : patientez</string>
@@ -1075,8 +1062,6 @@
     <string name="dash_parked_cleared">Emplacement de la moto effacé</string>
     <string name="dash_parking_marked">Emplacement de la moto noté</string>
     <string name="dash_parking_updated">Emplacement de la moto mis à jour</string>
-    <string name="dash_pick_dest_circuit">Choisissez une destination, puis Circuit (aller-retour)</string>
-    <string name="dash_pick_far_circuit">Choisissez un lieu plus éloigné, puis Circuit</string>
     <string name="dash_places_count">Lieux : %1$d</string>
     <string name="dash_recent_favorites">Récents et favoris</string>
     <string name="dash_recentered">Recentré</string>
@@ -1094,15 +1079,12 @@
     <string name="dash_stop_recording">Arrêter l\'enregistrement</string>
     <string name="dash_straight_line">Ligne droite (pas d\'itinéraire routier)</string>
     <string name="dash_suggestions">Suggestions…</string>
-    <string name="dash_there_back_returning">Aller-retour · retour à la maison</string>
-    <string name="dash_there_back_returns">Aller-retour · revient à la maison</string>
     <string name="dash_to">Vers %1$s</string>
     <string name="dash_type_on_phone_hint">Tapez sur le clavier du TÉLÉPHONE…</string>
     <string name="dash_type_on_phone_status">⌨ Tapez sur le TÉLÉPHONE, les résultats s\'affichent ici</string>
     <string name="dash_type_or_category">Tapez sur le TÉLÉPHONE ou touchez une catégorie</string>
     <string name="dash_v_arriving_at">Vous arrivez à %1$s</string>
     <string name="dash_v_back_on_track">De retour sur la trace</string>
-    <string name="dash_v_building_circuit">Création du circuit aller-retour</string>
     <string name="dash_v_centered">Recentré</string>
     <string name="dash_v_destination_reached">Destination atteinte</string>
     <string name="dash_v_lap">Tour %1$s</string>
@@ -1135,7 +1117,6 @@
     <string name="map_close">Fermer</string>
     <string name="map_locate">Ma position</string>
     <string name="map_preview_short">Aperçu</string>
-    <string name="map_twisty_short">Boucle sinueuse</string>
     <string name="map_sheet_hint">Recherchez un lieu, ou faites un appui long sur la carte.</string>
     <string name="map_no_bike_preview">Aucune moto associée : le trajet s\'ouvre sur le téléphone.</string>
     <string name="map_unavailable">La carte n\'a pas pu se charger. La recherche et la conduite fonctionnent quand même.</string>

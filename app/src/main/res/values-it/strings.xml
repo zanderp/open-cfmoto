@@ -150,16 +150,10 @@
     <string name="gpx_forest">Foresta</string>
     <string name="gpx_3d_buildings">Edifici 3D</string>
     <string name="gpx_route_mode">Modalità percorso</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Veloce: strade più rapide. Divertente: percorso più tortuoso. Circuito: vai in un luogo e poi torni al punto di partenza.</string>
     <string name="gpx_fast">Veloce</string>
     <string name="gpx_fun">Divertimento</string>
-    <string name="gpx_circuit">Circuito</string>
     <string name="gpx_avoid_tolls">Evita i pedaggi</string>
     <string name="gpx_avoid_highways">Evita le autostrade</string>
-    <string name="gpx_fun_circuit_length">Distanza del circuito</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Mappe offline</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Scarica un’area da usare offline, come nelle mappe offline di Google Maps. Fallo con il Wi‑Fi di casa: il Wi‑Fi della moto non ha accesso a Internet.</string>
     <string name="gpx_detail">Dettagli</string>
@@ -342,7 +336,6 @@
     <string name="dashset_auto_finish">Stop automatico</string>
     <string name="dashset_chrome">Chrome</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Lunghezza panoramica legacy (non usata: il circuito prevede andata e ritorno.)</string>
     <string name="dash_search_here">Cerca qui</string>
     <string name="dash_next_maneuver">Prossima svolta</string>
     <string name="dash_time">TEMPO</string>

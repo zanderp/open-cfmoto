@@ -115,16 +115,10 @@
     <string name="gpx_forest">tmavě zelená</string>
     <string name="gpx_3d_buildings">3D budovy</string>
     <string name="gpx_route_mode">Režim trasy</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rychlé = nejrychlejší silnice. Zábava = klikatější. Okruh = jít na místo a vrátit se domů.</string>
     <string name="gpx_fast">Rychle</string>
     <string name="gpx_fun">Zábava</string>
-    <string name="gpx_circuit">Okruh</string>
     <string name="gpx_avoid_tolls">Vyhněte se mýtnému</string>
     <string name="gpx_avoid_highways">Vyhněte se dálnicím</string>
-    <string name="gpx_fun_circuit_length">Zábavná délka okruhu</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline mapy</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Stáhněte si oblast pro jízdu bez připojení – například offline oblasti Map Google. Udělejte to na domácí Wi-Fi; Wi-Fi na motorce nemá internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -307,7 +301,6 @@
     <string name="dashset_auto_finish">Automatické dokončení</string>
     <string name="dashset_chrome">Motiv</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Původní scénická délka (nepoužitá – okruh je tam a zpět)</string>
     <string name="dash_search_here">Hledejte zde</string>
     <string name="dash_next_maneuver">Další manévr</string>
     <string name="dash_time">ČAS</string>

@@ -120,16 +120,10 @@
     <string name="gpx_forest">Forest</string>
     <string name="gpx_3d_buildings">3D buildings</string>
     <string name="gpx_route_mode">Route mode</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Fast = quickest roads. Fun = twistier. Circuit = go to a place and return home.</string>
     <string name="gpx_fast">Fast</string>
     <string name="gpx_fun">Fun</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Avoid tolls</string>
     <string name="gpx_avoid_highways">Avoid highways</string>
-    <string name="gpx_fun_circuit_length">Fun circuit length</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline maps</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Download an area to ride without a connection — like Google Maps offline areas. Do it on home Wi‑Fi; bike Wi‑Fi has no internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -322,10 +316,6 @@
     <string name="dashset_auto_finish">Auto-finish</string>
     <string name="dashset_chrome">Chrome</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Legacy scenic length (unused — Circuit is there and back)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Search here</string>
     <string name="dash_next_maneuver">Next maneuver</string>
     <string name="dash_time">TIME</string>

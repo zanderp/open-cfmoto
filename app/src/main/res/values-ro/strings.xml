@@ -115,16 +115,10 @@
     <string name="gpx_forest">Pădure</string>
     <string name="gpx_3d_buildings">Clădiri 3D</string>
     <string name="gpx_route_mode">Mod traseu</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rapid = drumuri cele mai scurte. Distracție = mai șerpuite. Circuit = du-te undeva și întoarce-te acasă.</string>
     <string name="gpx_fast">Rapid</string>
     <string name="gpx_fun">Distracție</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Evită taxele</string>
     <string name="gpx_avoid_highways">Evită autostrăzile</string>
-    <string name="gpx_fun_circuit_length">Lungime circuit distractiv</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Hărți offline</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Descarcă o zonă ca să mergi fără internet — ca zonele offline din Google Maps. Fă-o pe Wi‑Fi de acasă; Wi‑Fi-ul de pe moto nu are internet.</string>
     <string name="gpx_detail">Detaliu</string>
@@ -307,7 +301,6 @@
     <string name="dashset_auto_finish">Închidere automată</string>
     <string name="dashset_chrome">Aspect</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Lungime scenică legacy (nefolosită — Circuit = dus-întors)</string>
     <string name="dash_search_here">Caută aici</string>
     <string name="dash_next_maneuver">Următoarea manevră</string>
     <string name="dash_time">TIMP</string>

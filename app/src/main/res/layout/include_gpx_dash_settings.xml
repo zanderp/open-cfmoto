@@ -82,35 +82,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <View style="@style/DashSettingDivider" />
-
-        <LinearLayout style="@style/DashSettingBlock">
-
-            <TextView
-                style="@style/DashSettingTitle"
-                android:text="@string/dashset_circuit_length" />
-
-            <LinearLayout style="@style/DashChoiceRow">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/gpx_circuit_30"
-                    style="@style/Widget.OpenCfMoto.DashSegment"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dashset_30" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/gpx_circuit_60"
-                    style="@style/Widget.OpenCfMoto.DashSegment"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dashset_60" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/gpx_circuit_100"
-                    style="@style/Widget.OpenCfMoto.DashSegment"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dashset_100" />
-            </LinearLayout>
-        </LinearLayout>
     </LinearLayout>
 
     <TextView

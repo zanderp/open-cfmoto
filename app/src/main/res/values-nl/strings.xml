@@ -115,16 +115,10 @@
     <string name="gpx_forest">Woud</string>
     <string name="gpx_3d_buildings">3D gebouwen</string>
     <string name="gpx_route_mode">Routemodus</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Snel = snelste wegen. Leuk = bochtiger. Circuit = naar een plaats gaan en naar huis terugkeren.</string>
     <string name="gpx_fast">Snel</string>
     <string name="gpx_fun">Plezier</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Vermijd tol</string>
     <string name="gpx_avoid_highways">Vermijd snelwegen</string>
-    <string name="gpx_fun_circuit_length">Leuke circuitlengte</string>
-    <string name="gpx_30_km">30 kilometer</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline kaarten</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Download een gebied om zonder verbinding te rijden, zoals offline gebieden van Google Maps. Doe het via wifi thuis; motor Wi‑Fi heeft geen internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -307,7 +301,6 @@
     <string name="dashset_auto_finish">Automatische voltooiing</string>
     <string name="dashset_chrome">Chroom</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Legacy landschappelijke lengte (ongebruikt - Circuit is heen en terug)</string>
     <string name="dash_search_here">Zoek hier</string>
     <string name="dash_next_maneuver">Volgende manoeuvre</string>
     <string name="dash_time">TIJD</string>

@@ -441,23 +441,20 @@ class GpxDashUi(
 
         fun applyPreviewModeChrome() {
             val go = root.findViewById<View>(R.id.gpx_preview_go)
-            val circuit = root.findViewById<View>(R.id.gpx_preview_circuit)
             val home = root.findViewById<View>(R.id.gpx_preview_home)
             val marker = root.findViewById<View>(R.id.gpx_preview_marker)
             val altsHost = root.findViewById<View>(R.id.gpx_preview_alts)?.parent as? View
             if (pinSetupOnly) {
                 // Dropped-pin sheet: Save / Home / Marker / Done only.
                 go?.visibility = View.GONE
-                circuit?.visibility = View.GONE
                 home?.visibility = View.VISIBLE
                 marker?.visibility = View.VISIBLE
                 previewAlts.visibility = View.GONE
                 altsHost?.visibility = View.GONE
                 root.findViewById<TextView>(R.id.gpx_preview_cancel)?.text = tr(R.string.dash_done)
             } else {
-                // Trip preview: Go / Save / Circuit / Cancel — Home & Marker are pin-only.
+                // Trip preview: Go / Save / Cancel — Home & Marker are pin-only.
                 go?.visibility = View.VISIBLE
-                circuit?.visibility = View.VISIBLE
                 home?.visibility = View.GONE
                 marker?.visibility = View.GONE
                 altsHost?.visibility = View.VISIBLE
@@ -554,17 +551,6 @@ class GpxDashUi(
                 R.id.gpx_avoid_hwy_on to true,
                 R.id.gpx_avoid_hwy_off to false,
             )
-            val circuitKm = when (MapPrefs.funCircuitKm(context)) {
-                in 0..45 -> 30
-                in 46..80 -> 60
-                else -> 100
-            }
-            highlight(
-                circuitKm,
-                R.id.gpx_circuit_30 to 30,
-                R.id.gpx_circuit_60 to 60,
-                R.id.gpx_circuit_100 to 100,
-            )
             muteBtn.text = tr(if (voiceOn) R.string.dash_voice_on else R.string.dash_voice_muted)
             followBtn.text = tr(if (follow) R.string.dash_follow_on else R.string.dash_free_pan)
             northBtn.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
@@ -576,8 +562,6 @@ class GpxDashUi(
             )
             // Auto-log (Setup ▸ Log trips) already runs while this UI is live; the button is a
             // manual override for riders who turned that setting off.
-            root.findViewById<Button>(R.id.gpx_create_circuit)?.text = tr(R.string.dash_circuit)
-            root.findViewById<TextView>(R.id.gpx_preview_circuit)?.text = tr(R.string.dash_circuit)
         }
         fun hideSheets() {
             menuPanel.visibility = View.GONE
@@ -1263,19 +1247,15 @@ class GpxDashUi(
         }
         val closePill = root.findViewById<View>(R.id.gpx_pill_close)
         val hubPill = root.findViewById<View>(R.id.gpx_pill_hub)
-        val circuitPill = root.findViewById<View>(R.id.gpx_pill_circuit)
         if (projected) {
             // On the bike HUD there's no "back" and no Hub — those are phone-only, and starting an
             // Activity from the Presentation's display context crashes. Hide them entirely.
             closePill.visibility = View.GONE
             hubPill.visibility = View.GONE
-            // Circuit stays — riders need a one-tap return loop on the bike.
-            circuitPill?.visibility = View.VISIBLE
         } else {
             // On the phone map the back arrow already returns to the hub, so the separate Hub
-            // button is redundant — keep just the back arrow + Circuit.
+            // button is redundant — keep just the back arrow.
             hubPill.visibility = View.GONE
-            circuitPill?.visibility = View.VISIBLE
             closePill.setOnClickListener { (context as? Activity)?.finish() }
         }
         root.findViewById<View>(R.id.gpx_btn_recenter).setOnClickListener {
@@ -1750,86 +1730,6 @@ class GpxDashUi(
             refreshSettingsLabels()
             pendingPlace?.let { previewPlace(it) }
         }
-        wireSeg(R.id.gpx_circuit_30) {
-            MapPrefs.setFunCircuitKm(context, 30)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_circuit_60) {
-            MapPrefs.setFunCircuitKm(context, 60)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_circuit_100) {
-            MapPrefs.setFunCircuitKm(context, 100)
-            refreshSettingsLabels()
-        }
-        fun startCircuit() {
-            val loc = lastLoc
-            if (loc == null) {
-                statusView.text = tr(R.string.dash_need_gps_circuit)
-                hideSheets()
-                return
-            }
-            val place = pendingPlace
-            if (place == null) {
-                statusView.text = tr(R.string.dash_pick_dest_circuit)
-                hideSheets()
-                return
-            }
-            val sameSpot = GpxNav.haversineM(
-                loc.latitude, loc.longitude, place.lat, place.lon,
-            ) < 120.0
-            if (sameSpot) {
-                statusView.text = tr(R.string.dash_pick_far_circuit)
-                hideSheets()
-                return
-            }
-            hideSheets()
-            statusView.text = tr(R.string.dash_building_circuit, place.name)
-            pendingRoute = null
-            pendingRoutes = emptyList()
-            selectedRouteIdx = 0
-            inPreview = true
-            follow = false
-            speedZoom = false
-            dashLocal.setDestination(place)
-            dashLocal.clearRoutes()
-            previewName.text = place.name
-            previewMeta.text = tr(R.string.dash_there_back_returning)
-            refreshChrome()
-            OfflineRouter.circuitAlternativesAsync(
-                context,
-                loc.latitude,
-                loc.longitude,
-                place.lat,
-                place.lon,
-                onResult = { routes ->
-                    main.post {
-                        if (!isAlive() || released || pendingPlace != place) return@post
-                        if (routes.isEmpty()) {
-                            previewMeta.text = tr(R.string.dash_no_circuit)
-                            return@post
-                        }
-                        pendingRoutes = routes
-                        selectRoute(0, loc, place)
-                        previewMeta.text = listOfNotNull(
-                            previewMeta.text?.toString()?.takeIf { it.isNotBlank() },
-                            tr(R.string.dash_there_back_returns),
-                        ).joinToString(" · ")
-                    }
-                },
-                onError = { err ->
-                    main.post {
-                        if (!isAlive() || released) return@post
-                        previewMeta.text = err
-                        statusView.text = err
-                    }
-                },
-            )
-            if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_building_circuit))
-        }
-        root.findViewById<Button>(R.id.gpx_create_circuit)?.setOnClickListener { startCircuit() }
-        wirePreviewAction(R.id.gpx_preview_circuit) { startCircuit() }
-        root.findViewById<View>(R.id.gpx_pill_circuit)?.setOnClickListener { startCircuit() }
         val lapTick = object : Runnable {
             override fun run() {
                 if (released || !lapTimer.isOn) return
@@ -1879,14 +1779,6 @@ class GpxDashUi(
                 if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_lap_armed))
                 log("[LAP] armed at ${loc.latitude},${loc.longitude}")
             }
-        }
-        if (GpxSession.pendingCircuit) {
-            GpxSession.pendingCircuit = false
-            main.postDelayed({
-                if (!isAlive() || released) return@postDelayed
-                if (pendingPlace != null) startCircuit()
-                else statusView.text = tr(R.string.dash_pick_dest_circuit)
-            }, 600)
         }
         // Legacy cycle buttons (gone in layout) — keep working if an old layout is inflated.
         root.findViewById<Button>(R.id.gpx_set_units)?.setOnClickListener {
@@ -2021,7 +1913,6 @@ class GpxDashUi(
                     }
                     previewCard.visibility == View.VISIBLE -> {
                         add(root.findViewById(R.id.gpx_preview_go))
-                        add(root.findViewById(R.id.gpx_preview_circuit))
                         add(root.findViewById(R.id.gpx_preview_cancel))
                         add(root.findViewById(R.id.gpx_preview_save))
                         add(root.findViewById(R.id.gpx_preview_home))
@@ -2041,7 +1932,6 @@ class GpxDashUi(
                         add(root.findViewById(R.id.gpx_set_home))
                         add(root.findViewById(R.id.gpx_recalc))
                         add(recordBtn)
-                        add(root.findViewById(R.id.gpx_create_circuit))
                         add(followBtn)
                         add(northBtn)
                         add(muteBtn)
@@ -2054,7 +1944,6 @@ class GpxDashUi(
                         if (hudBottom.visibility == View.VISIBLE) add(endBar)
                         if (searchPill.visibility == View.VISIBLE) {
                             add(searchPill)
-                            add(circuitPill)
                         }
                         add(root.findViewById(R.id.gpx_btn_recenter))
                         add(root.findViewById(R.id.gpx_btn_overview))

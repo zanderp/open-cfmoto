@@ -115,16 +115,10 @@
     <string name="gpx_forest">Wald</string>
     <string name="gpx_3d_buildings">3D-Gebäude</string>
     <string name="gpx_route_mode">Routenmodus</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Schnell = schnellste Straßen. Spaß = kurviger. Rundkurs = an einen Ort gehen und nach Hause zurückkehren.</string>
     <string name="gpx_fast">Schnell</string>
     <string name="gpx_fun">Spaß</string>
-    <string name="gpx_circuit">Schaltung</string>
     <string name="gpx_avoid_tolls">Vermeiden Sie Mautgebühren</string>
     <string name="gpx_avoid_highways">Vermeiden Sie Autobahnen</string>
-    <string name="gpx_fun_circuit_length">Lustige Streckenlänge</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline-Karten</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Laden Sie ein Gebiet herunter, um ohne Verbindung zu fahren – z. B. Offline-Gebiete von Google Maps. Machen Sie es über das WLAN zu Hause. Motorrad-WLAN hat kein Internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -307,7 +301,6 @@
     <string name="dashset_auto_finish">Auto-Finish</string>
     <string name="dashset_chrome">Chrom</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Alte landschaftliche Länge (unbenutzt – Strecke ist hin und zurück)</string>
     <string name="dash_search_here">Suchen Sie hier</string>
     <string name="dash_next_maneuver">Nächstes Manöver</string>
     <string name="dash_time">ZEIT</string>

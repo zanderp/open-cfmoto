@@ -38,8 +38,7 @@ object MapDataBackup {
                 .put("mapTheme", NightPrefs.theme(context).name)
                 .put("routeMode", MapPrefs.routeMode(context).name)
                 .put("avoidTolls", MapPrefs.avoidTolls(context))
-                .put("avoidHighways", MapPrefs.avoidHighways(context))
-                .put("funCircuitKm", MapPrefs.funCircuitKm(context)),
+                .put("avoidHighways", MapPrefs.avoidHighways(context)),
         )
         root.put("favorites", placesArray(MapPlaces.favorites(context)))
         root.put("markers", placesArray(MapPlaces.markers(context)))
@@ -84,7 +83,6 @@ object MapDataBackup {
                 }
                 if (p.has("avoidTolls")) MapPrefs.setAvoidTolls(context, p.optBoolean("avoidTolls"))
                 if (p.has("avoidHighways")) MapPrefs.setAvoidHighways(context, p.optBoolean("avoidHighways"))
-                if (p.has("funCircuitKm")) MapPrefs.setFunCircuitKm(context, p.optInt("funCircuitKm", 60))
             }
             MapPlaces.replaceAll(
                 context,

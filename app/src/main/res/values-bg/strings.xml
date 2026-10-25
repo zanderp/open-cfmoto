@@ -134,16 +134,10 @@
     <string name="gpx_forest">Горски</string>
     <string name="gpx_3d_buildings">3D сгради</string>
     <string name="gpx_route_mode">Режим на маршрута</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Бърз = най-бързите пътища. Забавен = повече завои. Обиколка = отиване до място и връщане.</string>
     <string name="gpx_fast">Бърз</string>
     <string name="gpx_fun">Забавен</string>
-    <string name="gpx_circuit">Обиколка</string>
     <string name="gpx_avoid_tolls">Избягвай такси</string>
     <string name="gpx_avoid_highways">Избягвай магистрали</string>
-    <string name="gpx_fun_circuit_length">Дължина на забавна обиколка</string>
-    <string name="gpx_30_km">30 км</string>
-    <string name="gpx_60_km">60 км</string>
-    <string name="gpx_100_km">100 км</string>
     <string name="gpx_offline_maps">Офлайн карти</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Изтеглете район, за да карате без връзка — подобно на офлайн картите в Google Maps. Направете го на домашния си Wi‑Fi; Wi‑Fi мрежата на мотора няма интернет.</string>
     <string name="gpx_detail">Детайли</string>
@@ -451,10 +445,6 @@
     <string name="dashset_auto_finish">Автоматично приключване</string>
     <string name="dashset_chrome">Интерфейс</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Стара живописна дължина (не се използва — Обиколка е отиване и връщане)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Търсене тук</string>
     <string name="dash_next_maneuver">Следваща маневра</string>
     <string name="dash_time">ВРЕМЕ</string>

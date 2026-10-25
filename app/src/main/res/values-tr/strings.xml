@@ -120,16 +120,10 @@
     <string name="gpx_forest">Orman Yeşili</string>
     <string name="gpx_3d_buildings">3D binalar</string>
     <string name="gpx_route_mode">Rota modu</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Hızlı = en çabuk yollar. Eğlenceli = daha virajlı. Tur = bir yere git ve eve dön.</string>
     <string name="gpx_fast">Hızlı</string>
     <string name="gpx_fun">Eğlenceli</string>
-    <string name="gpx_circuit">Tur (Gidiş-Dönüş)</string>
     <string name="gpx_avoid_tolls">Ücretli yollardan kaçın</string>
     <string name="gpx_avoid_highways">Otoyollardan kaçın</string>
-    <string name="gpx_fun_circuit_length">Eğlenceli tur uzunluğu</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Çevrimdışı haritalar</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Bağlantı olmadan sürmek için bir bölge indir — Google Haritalar çevrimdışı alanları gibi. Bunu evdeki Wi‑Fi ile yap; motorun Wi‑Fi\'sinde internet yoktur.</string>
     <string name="gpx_detail">Detay</string>
@@ -322,10 +316,6 @@
     <string name="dashset_auto_finish">Otomatik bitir</string>
     <string name="dashset_chrome">Ara yüz</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Eski manzaralı yol uzunluğu (kullanılmıyor — Tur gidiş-dönüştür)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Burada ara</string>
     <string name="dash_next_maneuver">Sonraki manevra</string>
     <string name="dash_time">ZAMAN</string>

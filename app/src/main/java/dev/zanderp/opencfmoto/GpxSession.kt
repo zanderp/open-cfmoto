@@ -37,9 +37,6 @@ object GpxSession {
 
     @Volatile private var touchTarget: View? = null
 
-    /** Hub asked the map to build a there-and-back circuit once a destination is set. */
-    @Volatile var pendingCircuit: Boolean = false
-
     /** Route already worked out on the phone (start, stops, destination), used as is on Go. */
     @Volatile var plannedRoute: OsrmRouter.Route? = null
         private set
@@ -104,7 +101,6 @@ object GpxSession {
         overlayPlaces = emptyList()
         navStartedAtMs = 0L
         touchTarget = null
-        pendingCircuit = false
     }
 
     /** Finish navigation — drop route, keep map as free ride. */

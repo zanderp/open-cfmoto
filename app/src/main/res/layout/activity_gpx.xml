@@ -151,7 +151,7 @@
                                     android:src="@drawable/ic_fab_gps"
                                     android:tint="@color/accent"
                                     android:visibility="gone" />
-                                <!-- Map on the bike without a destination, twisty loop, more options. -->
+                                <!-- Map on the bike without a destination, more options. -->
                                 <ImageButton
                                     android:id="@+id/map_menu"
                                     android:layout_width="44dp"
@@ -786,33 +786,6 @@
                                     android:id="@+id/gpx_route_fun"
                                     style="@style/Widget.OpenCfMoto.Choice"
                                     android:text="@string/gpx_fun" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout style="@style/SettingBlock">
-
-                            <TextView
-                                style="@style/SettingTitle"
-                                android:text="@string/gpx_fun_circuit_length" />
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_circuit_30"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_30_km" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_circuit_60"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_60_km" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_circuit_100"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_100_km" />
                             </LinearLayout>
                         </LinearLayout>
 

@@ -149,19 +149,13 @@
     <string name="gpx_bike_classic_map">Classic map on the bike</string>
     <string name="gpx_bike_classic_map_desc">Older, simpler map engine. Only turn on if the map flickers or stays blank on your dash.</string>
     <string name="gpx_route_mode">Route type</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Fast = quickest roads. Fun = twistier. Circuit = go to a place and return home.</string>
     <string name="gpx_fast">Fast</string>
     <string name="gpx_fun">Twisty</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_lap">Lap</string>
     <string name="gpx_lap_stop">Stop</string>
     <string name="gpx_lap_pass_sf">Pass start/finish</string>
     <string name="gpx_avoid_tolls">Avoid tolls</string>
     <string name="gpx_avoid_highways">Avoid highways</string>
-    <string name="gpx_fun_circuit_length">Fun circuit length</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline maps</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Download an area to ride without a connection — like Google Maps offline areas. Do it on home Wi‑Fi; bike Wi‑Fi has no internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -488,10 +482,6 @@
     <string name="dashset_auto_finish">Auto-finish</string>
     <string name="dashset_chrome">Chrome</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Legacy scenic length (unused — Circuit is there and back)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Search here</string>
     <string name="dash_next_maneuver">Next maneuver</string>
     <string name="dash_time">TIME</string>
@@ -526,7 +516,6 @@
     <string name="dashset_group_route">Route</string>
     <string name="dashset_group_guidance">Guidance</string>
     <string name="dashset_group_display">Display</string>
-    <string name="dashset_circuit_length">Twisty loop length</string>
     <string name="dashset_yes">Yes</string>
     <string name="dashset_no">No</string>
     <string name="row_saved_place_name_e_g_home">Name (e.g. Home)</string>
@@ -773,7 +762,6 @@
     <string name="map_ride_desc">CF Liberty\'s own map on the dash, even without Android Auto.</string>
     <string name="map_start_ride">Ride with the map</string>
     <string name="map_preview_phone">Preview on the phone</string>
-    <string name="map_twisty_loop">Or take a twisty loop</string>
     <string name="map_my_places">My places</string>
     <string name="map_favorites">Favourites</string>
     <string name="map_recent">Recent</string>
@@ -1056,10 +1044,8 @@
     <string name="dash_arrived_at">Arrived · %1$s</string>
     <string name="dash_avoid_not_applied">Avoid setting not applied</string>
     <string name="dash_back_on_track_status">Snap · back on track</string>
-    <string name="dash_building_circuit">Building there &amp; back to %1$s…</string>
     <string name="dash_cant_record">Can\'t record — check GPS / permission</string>
     <string name="dash_centered_gps">Centered on GPS</string>
-    <string name="dash_circuit">Circuit</string>
     <string name="dash_count_nearby">%1$d %2$s nearby</string>
     <string name="dash_delete">Delete</string>
     <string name="dash_deleted">Deleted %1$s</string>
@@ -1092,9 +1078,7 @@
     <string name="dash_marker_added">Marker added</string>
     <string name="dash_marker_added_for">Marker added for %1$s</string>
     <string name="dash_nav_finished">Navigation finished</string>
-    <string name="dash_need_gps_circuit">Need GPS for a circuit</string>
     <string name="dash_need_gps_lap">Need GPS for lap timer</string>
-    <string name="dash_no_circuit">No circuit found</string>
     <string name="dash_no_gps">No GPS</string>
     <string name="dash_no_gps_home">No GPS to set Home</string>
     <string name="dash_no_gps_yet">No GPS yet — wait for a fix</string>
@@ -1110,8 +1094,6 @@
     <string name="dash_parked_cleared">Parked spot cleared</string>
     <string name="dash_parking_marked">Parking marked</string>
     <string name="dash_parking_updated">Parking updated</string>
-    <string name="dash_pick_dest_circuit">Pick a destination, then Circuit (there &amp; back)</string>
-    <string name="dash_pick_far_circuit">Pick a place away from you, then Circuit</string>
     <string name="dash_places_count">Places: %1$d</string>
     <string name="dash_recent_favorites">Recent &amp; favorites</string>
     <string name="dash_recentered">Recentered</string>
@@ -1129,15 +1111,12 @@
     <string name="dash_stop_recording">Stop recording</string>
     <string name="dash_straight_line">Straight line (no road route)</string>
     <string name="dash_suggestions">Suggestions…</string>
-    <string name="dash_there_back_returning">There &amp; back · returning home</string>
-    <string name="dash_there_back_returns">There &amp; back · returns home</string>
     <string name="dash_to">To %1$s</string>
     <string name="dash_type_on_phone_hint">Type on your PHONE keyboard…</string>
     <string name="dash_type_on_phone_status">⌨ Type on PHONE — results show here</string>
     <string name="dash_type_or_category">Type on PHONE, or tap a category</string>
     <string name="dash_v_arriving_at">Arriving at %1$s</string>
     <string name="dash_v_back_on_track">Back on track</string>
-    <string name="dash_v_building_circuit">Building there and back circuit</string>
     <string name="dash_v_centered">Centered</string>
     <string name="dash_v_destination_reached">Destination reached</string>
     <string name="dash_v_lap">Lap %1$s</string>
@@ -1170,7 +1149,6 @@
     <string name="map_close">Close</string>
     <string name="map_locate">My location</string>
     <string name="map_preview_short">Preview</string>
-    <string name="map_twisty_short">Twisty loop</string>
     <string name="map_sheet_hint">Search a place, or press and hold on the map.</string>
     <string name="map_no_bike_preview">No bike paired yet: the ride opens on the phone.</string>
     <string name="map_unavailable">The map could not load. Search and riding still work.</string>

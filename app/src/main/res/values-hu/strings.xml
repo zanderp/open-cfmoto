@@ -127,16 +127,10 @@
     <string name="gpx_forest">Erdő</string>
     <string name="gpx_3d_buildings">3D épületek</string>
     <string name="gpx_route_mode">Útvonal mód</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Gyors = leggyorsabb utak. Szórakozás = kanyargósabb. Kör = menj egy helyre és térj haza.</string>
     <string name="gpx_fast">Gyors</string>
     <string name="gpx_fun">Szórakozás</string>
-    <string name="gpx_circuit">Kör</string>
     <string name="gpx_avoid_tolls">Útdíjak elkerülése</string>
     <string name="gpx_avoid_highways">Autópályák elkerülése</string>
-    <string name="gpx_fun_circuit_length">Szórakozás kör hossza</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline térképek</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Tölts le egy területet kapcsolat nélküli vezetéshez — mint a Google Maps offline területei. Otthoni Wi‑Fin tedd; a motor Wi‑Fi-jén nincs internet.</string>
     <string name="gpx_detail">Részletes</string>
@@ -436,10 +430,6 @@
     <string name="dashset_auto_finish">Automatikus befejezés</string>
     <string name="dashset_chrome">Megjelenés</string>
     <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Régi panoráma hossz (nem használt — a Kör oda-vissza)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Keresés itt</string>
     <string name="dash_next_maneuver">Következő manőver</string>
     <string name="dash_time">IDŐ</string>
