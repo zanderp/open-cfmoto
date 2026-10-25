@@ -18,12 +18,16 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.TextUtils
+import android.transition.ChangeBounds
+import android.transition.Fade
 import android.transition.TransitionManager
+import android.transition.TransitionSet
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.PathInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -756,14 +760,40 @@ class GpxActivity : AppCompatActivity() {
         setRouteChrome(false)
     }
 
-    /** Route card instead of the search bar, Start instead of Go / Route; animated both ways. */
+    /**
+     * Route card instead of the search bar, Start instead of Go / Route; animated both ways. In
+     * the route the name and the time / distance keep to one line each, so the answer of the
+     * calculation doesn't resize the panel after the animation.
+     */
     private fun setRouteChrome(on: Boolean) {
-        TransitionManager.beginDelayedTransition(findViewById(R.id.map_panel))
-        TransitionManager.beginDelayedTransition(findViewById(R.id.map_top_cards))
+        animateMapChrome()
         findViewById<View>(R.id.map_place_preview).isVisible = !on
         findViewById<MaterialButton>(R.id.map_place_go).setText(if (on) R.string.map_start else R.string.map_go)
+        findViewById<TextView>(R.id.map_place_name).maxLines = if (on) 1 else 2
+        findViewById<TextView>(R.id.map_place_sub).maxLines = if (on) 1 else 2
         findViewById<View>(R.id.map_search_card).isVisible = !on
         findViewById<View>(R.id.map_route_card).isVisible = on
+    }
+
+    /**
+     * One short move for the whole map screen, started before its changes: the top cards and the
+     * panel move together, a button fades while its neighbour stretches. The map, the shortcuts
+     * (they slide on their own) and the route lines (the list animates them) stay out of it.
+     */
+    private fun animateMapChrome() {
+        val move = TransitionSet().apply {
+            ordering = TransitionSet.ORDERING_TOGETHER
+            addTransition(ChangeBounds())
+            addTransition(Fade())
+            duration = 220
+            interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+            excludeChildren(R.id.map_container, true)
+            excludeTarget(R.id.map_container, true)
+            excludeChildren(R.id.map_chips, true)
+            excludeTarget(R.id.map_chips, true)
+            excludeChildren(RecyclerView::class.java, true)
+        }
+        TransitionManager.beginDelayedTransition(findViewById(R.id.map_page_main), move)
     }
 
     /** "My location" as a place, at the latest fix (null while there is none). */
@@ -1012,7 +1042,7 @@ class GpxActivity : AppCompatActivity() {
     private fun startPicking(index: Int, new: Boolean = false) {
         picking = index
         pickingNew = new
-        TransitionManager.beginDelayedTransition(findViewById(R.id.map_top_cards))
+        animateMapChrome()
         findViewById<View>(R.id.map_route_card).isVisible = false
         findViewById<View>(R.id.map_search_card).isVisible = true
         findViewById<View>(R.id.map_menu).isVisible = false

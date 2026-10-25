@@ -360,12 +360,14 @@
                                     <TextView
                                         android:id="@+id/map_place_name"
                                         style="@style/SettingTitle"
+                                        android:ellipsize="end"
                                         android:maxLines="2"
                                         android:textSize="18sp" />
 
                                     <TextView
                                         android:id="@+id/map_place_sub"
                                         style="@style/SettingDesc"
+                                        android:ellipsize="end"
                                         android:maxLines="2" />
                                 </LinearLayout>
 
