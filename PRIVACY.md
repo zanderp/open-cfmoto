@@ -113,7 +113,7 @@ overlay dimming/seamless-resume simply stays off unless granted.
 ## Contact
 
 CF Liberty is an independent, unofficial project. Questions about privacy or
-licensing: <https://github.com/titi21player/cf-liberty/issues>.
+licensing: <https://github.com/TISEPSE/cf-liberty/issues>.
 
 CFMOTO, MotoPlay, EasyConn, Android Auto, and Google are trademarks of their
 respective owners; this project is not affiliated with or endorsed by them.

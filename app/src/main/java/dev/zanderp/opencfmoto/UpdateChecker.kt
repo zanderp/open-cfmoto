@@ -15,7 +15,7 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    const val REPO = "titi21player/cf-liberty"
+    const val REPO = "TISEPSE/cf-liberty"
 
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
     private const val PREF = "updates"

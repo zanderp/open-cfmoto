@@ -16,7 +16,7 @@ android {
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
     defaultConfig {
-        applicationId = "io.github.titi21player.cfliberty"
+        applicationId = "io.github.tisepse.cfliberty"
         minSdk = 29
         targetSdk = 36
         versionCode = 77

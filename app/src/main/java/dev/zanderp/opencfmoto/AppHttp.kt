@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
 object AppHttp {
     /** Identifying UA required by the OSM/Nominatim/Overpass usage policies. */
     val USER_AGENT: String =
-        "CFLiberty/${BuildConfig.VERSION_NAME} (moto dash map; +https://github.com/titi21player/cf-liberty)"
+        "CFLiberty/${BuildConfig.VERSION_NAME} (moto dash map; +https://github.com/TISEPSE/cf-liberty)"
 
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 // guard against runaway responses
     /** Long road routes (steps + full geometry) routinely exceed 8 MB on public demos. */
