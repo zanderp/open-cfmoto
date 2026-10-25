@@ -2195,6 +2195,7 @@ class GpxDashUi(
         val speedChip = root.findViewById<View>(R.id.gpx_speed_chip)
         val cue = root.findViewById<TextView>(R.id.gpx_cue)
         val cueDist = root.findViewById<TextView>(R.id.gpx_cue_dist)
+        val cueIcon = root.findViewById<ImageView>(R.id.gpx_cue_icon)
         val altCol = (root.findViewById<View>(R.id.gpx_l_alt)?.parent as? View)
         val wTime = root.findViewById<TextView>(R.id.gpx_w_time)
         val wLeft = root.findViewById<TextView>(R.id.gpx_w_left)
@@ -2283,8 +2284,9 @@ class GpxDashUi(
             // Time left reads first; distance and arrival time are the detail.
             val timeSp = if (projected) 28f else 26f * k
             val detailSp = if (projected) 22f else 20f * k
-            val cueSp = if (projected) 18f else 19f * k
-            val cueDistSp = if (projected) 30f else 30f * k
+            // Directions read at a glance from the saddle: big distance, big street name.
+            val cueSp = if (projected) 24f else 19f * k
+            val cueDistSp = if (projected) 42f else 30f * k
             val fabEnd = if (projected) (6 * d).toInt() + insetR else (12 * d).toInt() + insetR
             val speedBottom = if (projected) {
                 // Clear the metrics card (~72dp) + gap so the gauge sits above TIME/ARRIVE/LEFT.
@@ -2297,7 +2299,6 @@ class GpxDashUi(
             hud.setBackgroundResource(R.drawable.bg_nav_card)
             bottom.setBackgroundResource(R.drawable.bg_nav_card)
             hud.gravity = Gravity.CENTER_VERTICAL
-            // Directions centred in the map area, left of the round buttons.
             // Directions centred over the bottom bar (between the left edge and the round buttons).
             // FrameLayout shifts a centred child by the whole margin difference: half of the
             // bar's offset on the left keeps the card on the bar's axis.
@@ -2313,10 +2314,18 @@ class GpxDashUi(
                 rightMargin = marginEnd
             }
             hud.setPadding(
-                (18 * d).toInt(), (14 * d).toInt(), (22 * d).toInt(), (14 * d).toInt(),
+                (20 * d).toInt(), (14 * d).toInt(), (26 * d).toInt(), (14 * d).toInt(),
             )
+            // The turn arrow as big as the distance beside it.
+            if (projected) {
+                (cueIcon?.layoutParams)?.let { ilp ->
+                    ilp.width = (84 * d).toInt()
+                    ilp.height = (84 * d).toInt()
+                    cueIcon.layoutParams = ilp
+                }
+            }
             // Plenty of width in landscape — don't clip road names early.
-            cue?.maxWidth = (420 * d).toInt()
+            cue?.maxWidth = (440 * d).toInt()
             cue?.maxEms = 24
             cue?.includeFontPadding = false
             cueDist?.includeFontPadding = false
@@ -2599,7 +2608,7 @@ class GpxDashUi(
         }
         end.background = if (cross != null) {
             LayerDrawable(arrayOf(ripple, cross)).apply {
-                val icon = (26 * d).toInt()
+                val icon = (34 * d).toInt()
                 setLayerSize(1, icon, icon)
                 setLayerGravity(1, Gravity.CENTER)
             }
@@ -2619,7 +2628,7 @@ class GpxDashUi(
         end.minimumHeight = 0
         val lp = end.layoutParams
         if (round) {
-            val size = (52 * d).toInt()
+            val size = (56 * d).toInt()
             end.text = null
             end.contentDescription = tr(R.string.dash_end)
             end.setPadding(0, 0, 0, 0)
