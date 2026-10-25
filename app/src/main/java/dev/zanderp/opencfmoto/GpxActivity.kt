@@ -862,9 +862,9 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * The route card's list (start, stops, destination; each can be dragged, and removed while
-     * there are more than two) and "Add a stop" under it. Past four lines the list scrolls
-     * instead of covering the map.
+     * The route card's list: start, stops, "Add a stop", destination. Each point can be dragged,
+     * and removed while there are more than two; past four lines the list scrolls instead of
+     * covering the map.
      */
     private fun setupRouteList() {
         val list = findViewById<RecyclerView>(R.id.map_route_list)
@@ -872,16 +872,25 @@ class GpxActivity : AppCompatActivity() {
         list.adapter = routeAdapter
         list.addItemDecoration(RouteDots())
         routeDrag.attachToRecyclerView(list)
-        findViewById<View>(R.id.map_route_add).setOnClickListener { startPicking(routePoints.lastIndex, new = true) }
+    }
+
+    /** The card's lines in order: an index in [routePoints], or [ADD_ROW] for "Add a stop". */
+    private val routeRows = mutableListOf<Int>()
+
+    /** Points in order, "Add a stop" just before the destination while stops can still be added. */
+    private fun buildRouteRows() {
+        routeRows.clear()
+        routeRows += routePoints.indices
+        if (routePoints.size >= 2 && routePoints.size - 2 < MAX_STOPS) routeRows.add(routeRows.lastIndex, ADD_ROW)
     }
 
     private fun renderRouteCard() {
+        buildRouteRows()
         @Suppress("NotifyDataSetChanged") // icons depend on each line's place in the list
         routeAdapter.notifyDataSetChanged()
         findViewById<View>(R.id.map_route_list).updateLayoutParams<LinearLayout.LayoutParams> {
-            height = if (routePoints.size > 4) dp(ROUTE_ROW_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
+            height = if (routeRows.size > 4) dp(ROUTE_ROW_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
         }
-        findViewById<View>(R.id.map_route_add).isVisible = routePoints.size - 2 < MAX_STOPS
     }
 
     private inner class RoutePointHolder(row: LinearLayout) : RecyclerView.ViewHolder(row) {
@@ -891,70 +900,102 @@ class GpxActivity : AppCompatActivity() {
         val handle = row.getChildAt(3) as ImageView
     }
 
-    private val routeAdapter: RecyclerView.Adapter<RoutePointHolder> = object : RecyclerView.Adapter<RoutePointHolder>() {
-        override fun getItemCount() = routePoints.size
+    /** "Add a stop": a grey line, not draggable; a point can still be dragged across it. */
+    private inner class AddStopHolder(row: View) : RecyclerView.ViewHolder(row)
 
-        @android.annotation.SuppressLint("ClickableViewAccessibility") // the row itself stays clickable
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoutePointHolder {
-            val row = routeRow(R.drawable.ic_route_stop, "") {}.apply {
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ROUTE_ROW_DP))
-                // Solid so the line being dragged lifts with its shadow over the others.
-                setBackgroundColor(ContextCompat.getColor(this@GpxActivity, R.color.surface))
-                foreground = ContextCompat.getDrawable(this@GpxActivity, themeRes(android.R.attr.selectableItemBackground))
-                addView(ImageButton(this@GpxActivity).apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-                    setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
-                    setImageResource(R.drawable.ic_dash_close)
-                    setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                })
-                addView(ImageView(this@GpxActivity).apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-                    scaleType = ImageView.ScaleType.CENTER_INSIDE
-                    setImageResource(R.drawable.ic_drag_handle)
-                    setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                })
-            }
-            val holder = RoutePointHolder(row)
-            row.setOnClickListener {
-                val i = holder.bindingAdapterPosition
-                if (i != RecyclerView.NO_POSITION) startPicking(i)
-            }
-            holder.remove.setOnClickListener {
-                val i = holder.bindingAdapterPosition
-                if (i == RecyclerView.NO_POSITION || routePoints.size <= 2) return@setOnClickListener
-                routePoints.removeAt(i)
-                computeRoute()
-            }
-            // The grip drags at once; a long press anywhere on the line does too.
-            holder.handle.setOnTouchListener { _, ev ->
-                if (ev.actionMasked == MotionEvent.ACTION_DOWN) routeDrag.startDrag(holder)
-                false
-            }
-            return holder
-        }
-
-        override fun onBindViewHolder(holder: RoutePointHolder, position: Int) {
-            val point = routePoints[position]
-            val label = point?.name ?: getString(R.string.map_route_start_me)
-            holder.icon.setImageResource(
-                when {
-                    position == routePoints.lastIndex -> R.drawable.ic_map_pin
-                    point == null -> R.drawable.ic_route_me
-                    position == 0 -> R.drawable.ic_route_start
-                    else -> R.drawable.ic_route_stop
-                },
-            )
-            holder.name.text = label
-            holder.remove.isVisible = routePoints.size > 2
-            holder.remove.contentDescription = getString(R.string.map_route_remove_stop, label)
-            holder.handle.contentDescription = getString(R.string.map_route_reorder, label)
-        }
+    /** The point a line shows, or null for "Add a stop" (or a line on its way out). */
+    private fun pointAt(holder: RecyclerView.ViewHolder): Int? {
+        val pos = holder.bindingAdapterPosition
+        if (pos == RecyclerView.NO_POSITION) return null
+        return routeRows.getOrNull(pos)?.takeIf { it != ADD_ROW }
     }
 
-    /** Drag a line up or down to change the order; the route is worked out again on release. */
+    private val routeAdapter: RecyclerView.Adapter<RecyclerView.ViewHolder> =
+        object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount() = routeRows.size
+
+            override fun getItemViewType(position: Int) = if (routeRows[position] == ADD_ROW) VIEW_ADD else VIEW_POINT
+
+            @android.annotation.SuppressLint("ClickableViewAccessibility") // the row itself stays clickable
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                if (viewType == VIEW_ADD) {
+                    val row = routeRow(R.drawable.ic_fab_plus, getString(R.string.map_route_add_stop)) {
+                        startPicking(routePoints.lastIndex, new = true)
+                    }.apply {
+                        layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ROUTE_ROW_DP))
+                        setBackgroundColor(ContextCompat.getColor(this@GpxActivity, R.color.surface))
+                        foreground = ContextCompat.getDrawable(this@GpxActivity, themeRes(android.R.attr.selectableItemBackground))
+                        val grey = ContextCompat.getColor(this@GpxActivity, R.color.text_secondary)
+                        (getChildAt(0) as ImageView).setColorFilter(grey)
+                        (getChildAt(1) as TextView).setTextColor(grey)
+                    }
+                    return AddStopHolder(row)
+                }
+                val row = routeRow(R.drawable.ic_route_stop, "") {}.apply {
+                    layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ROUTE_ROW_DP))
+                    // Solid so the line being dragged lifts with its shadow over the others.
+                    setBackgroundColor(ContextCompat.getColor(this@GpxActivity, R.color.surface))
+                    foreground = ContextCompat.getDrawable(this@GpxActivity, themeRes(android.R.attr.selectableItemBackground))
+                    addView(ImageButton(this@GpxActivity).apply {
+                        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                        setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
+                        setImageResource(R.drawable.ic_dash_close)
+                        setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+                    })
+                    addView(ImageView(this@GpxActivity).apply {
+                        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                        scaleType = ImageView.ScaleType.CENTER_INSIDE
+                        setImageResource(R.drawable.ic_drag_handle)
+                        setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+                    })
+                }
+                val holder = RoutePointHolder(row)
+                row.setOnClickListener { pointAt(holder)?.let { startPicking(it) } }
+                holder.remove.setOnClickListener {
+                    val i = pointAt(holder) ?: return@setOnClickListener
+                    if (routePoints.size <= 2) return@setOnClickListener
+                    routePoints.removeAt(i)
+                    computeRoute()
+                }
+                // The grip drags at once; a long press anywhere on the line does too.
+                holder.handle.setOnTouchListener { _, ev ->
+                    if (ev.actionMasked == MotionEvent.ACTION_DOWN) routeDrag.startDrag(holder)
+                    false
+                }
+                return holder
+            }
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                if (holder !is RoutePointHolder) return
+                val index = routeRows[position]
+                val point = routePoints[index]
+                val label = point?.name ?: getString(R.string.map_route_start_me)
+                holder.icon.setImageResource(
+                    when {
+                        index == routePoints.lastIndex -> R.drawable.ic_map_pin
+                        point == null -> R.drawable.ic_route_me
+                        index == 0 -> R.drawable.ic_route_start
+                        else -> R.drawable.ic_route_stop
+                    },
+                )
+                holder.name.text = label
+                holder.remove.isVisible = routePoints.size > 2
+                holder.remove.contentDescription = getString(R.string.map_route_remove_stop, label)
+                holder.handle.contentDescription = getString(R.string.map_route_reorder, label)
+            }
+        }
+
+    /**
+     * Drag a point up or down to change the order, across "Add a stop" too. On release the points
+     * are read in their new order, "Add a stop" goes back before the destination, and the route
+     * is worked out again.
+     */
     private val routeDrag: ItemTouchHelper = ItemTouchHelper(
         object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
             var moved = false
+
+            override fun getDragDirs(rv: RecyclerView, vh: RecyclerView.ViewHolder): Int =
+                if (vh is AddStopHolder) 0 else super.getDragDirs(rv, vh)
 
             override fun onMove(
                 rv: RecyclerView,
@@ -964,7 +1005,7 @@ class GpxActivity : AppCompatActivity() {
                 val from = vh.bindingAdapterPosition
                 val to = target.bindingAdapterPosition
                 if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false
-                Collections.swap(routePoints, from, to)
+                Collections.swap(routeRows, from, to)
                 routeAdapter.notifyItemMoved(from, to)
                 moved = true
                 return true
@@ -976,6 +1017,9 @@ class GpxActivity : AppCompatActivity() {
                 super.clearView(rv, vh)
                 if (!moved) return
                 moved = false
+                val order = routeRows.filter { it != ADD_ROW }.map { routePoints[it] }
+                routePoints.clear()
+                routePoints += order
                 // After the drop settles: icons follow the new order, then the new route.
                 rv.post { computeRoute() }
             }
@@ -993,7 +1037,7 @@ class GpxActivity : AppCompatActivity() {
             val r = dp(2) / 1.5f
             for (i in 0 until parent.childCount) {
                 val child = parent.getChildAt(i)
-                if (parent.getChildAdapterPosition(child) == routePoints.lastIndex) continue
+                if (parent.getChildAdapterPosition(child) == routeRows.lastIndex) continue
                 val y = child.bottom + child.translationY
                 for (k in -1..1) c.drawCircle(child.left + x, y + k * dp(7), r, paint)
             }
@@ -2096,6 +2140,10 @@ class GpxActivity : AppCompatActivity() {
         private const val MAX_STOPS = 8
         /** Height of a line in the route card. */
         private const val ROUTE_ROW_DP = 48
+        /** [routeRows] entry for the "Add a stop" line, and the route card's two kinds of line. */
+        private const val ADD_ROW = -1
+        private const val VIEW_POINT = 0
+        private const val VIEW_ADD = 1
         private const val RECENT_FIX_MS = 5 * 60_000L
 
         private val OFFLINE_SEGMENT_IDS = setOf(

@@ -187,8 +187,8 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Route (Google Maps style): one line per point (dragged to reorder), filled
-                         in by GpxActivity, then "Add a stop". -->
+                    <!-- Route (Google Maps style): one line per point (dragged to reorder) and "Add a
+                         stop" just before the destination, all filled in by GpxActivity. -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/map_route_card"
                         style="@style/Card.OpenCfMoto.MapPanel"
@@ -226,34 +226,6 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:overScrollMode="never" />
-
-                                <LinearLayout
-                                    android:id="@+id/map_route_add"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:background="?attr/selectableItemBackground"
-                                    android:gravity="center_vertical"
-                                    android:minHeight="44dp"
-                                    android:orientation="horizontal"
-                                    android:paddingStart="4dp">
-
-                                    <ImageView
-                                        android:layout_width="24dp"
-                                        android:layout_height="24dp"
-                                        android:importantForAccessibility="no"
-                                        android:scaleType="centerInside"
-                                        android:src="@drawable/ic_fab_plus"
-                                        android:tint="@color/text_secondary" />
-
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="14dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/map_route_add_stop"
-                                        android:textColor="@color/text_secondary"
-                                        android:textSize="15sp" />
-                                </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
