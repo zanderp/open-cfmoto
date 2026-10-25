@@ -38,6 +38,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -402,9 +403,13 @@ class GpxActivity : AppCompatActivity() {
         refreshSettingsUi()
         refreshLists()
         showSheet(Sheet.NONE)
-        intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
-            searchEdit.setText(q)
-            searchEdit.post { runSearch() }
+        if (savedInstanceState != null) {
+            restorePanel(savedInstanceState)
+        } else {
+            intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
+                searchEdit.setText(q)
+                searchEdit.post { runSearch() }
+            }
         }
         val saved = savedInstanceState?.getString(STATE_PAGE)
         showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
@@ -718,11 +723,13 @@ class GpxActivity : AppCompatActivity() {
      * "Route" (Google Maps style): the search bar becomes the route — start, stops, destination —
      * the Route button fades away and Go stretches into Start. Nothing rides until Start.
      */
-    private fun enterRoute(dest: MapPlace) {
-        routeFromResults = placeFromResults
-        routeOrigin = dest
+    private fun enterRoute(dest: MapPlace) = openRoute(dest, listOf(null, dest), placeFromResults)
+
+    private fun openRoute(origin: MapPlace?, points: List<MapPlace?>, fromResults: Boolean) {
+        routeFromResults = fromResults
+        routeOrigin = origin
         routePoints.clear()
-        routePoints += listOf(null, dest)
+        routePoints += points
         plannedRoute = null
         setRouteChrome(true)
         showSheet(Sheet.ROUTE)
@@ -1140,6 +1147,50 @@ class GpxActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         openPage?.let { outState.putString(STATE_PAGE, resources.getResourceEntryName(it)) }
+        // The panel too, so turning the phone keeps the results, the place or the route.
+        outState.putString(STATE_SHEET, sheet.name)
+        outState.putParcelableArrayList(STATE_RESULTS, ArrayList(lastResults.map(::placeBundle)))
+        outState.putCharSequence(STATE_RESULTS_HEADING, resultsHeading.text)
+        pickedPlace?.let { outState.putBundle(STATE_PLACE, placeBundle(it)) }
+        outState.putBoolean(STATE_FROM_RESULTS, if (sheet == Sheet.ROUTE) routeFromResults else placeFromResults)
+        // "My location" is an empty bundle.
+        outState.putParcelableArrayList(STATE_ROUTE, ArrayList(routePoints.map { it?.let(::placeBundle) ?: Bundle() }))
+        routeOrigin?.let { outState.putBundle(STATE_ROUTE_ORIGIN, placeBundle(it)) }
+    }
+
+    /** Back to the panel saved by [onSaveInstanceState]; a point being chosen goes back to the route. */
+    private fun restorePanel(state: Bundle) {
+        fun places(key: String) = BundleCompat.getParcelableArrayList(state, key, Bundle::class.java).orEmpty()
+        lastResults = places(STATE_RESULTS).mapNotNull(::bundlePlace)
+        val fromResults = state.getBoolean(STATE_FROM_RESULTS)
+        when (state.getString(STATE_SHEET)) {
+            Sheet.RESULTS.name -> {
+                showResults(lastResults)
+                state.getCharSequence(STATE_RESULTS_HEADING)?.let { resultsHeading.text = it }
+            }
+            Sheet.PLACE.name -> state.getBundle(STATE_PLACE)?.let(::bundlePlace)?.let { selectPlace(it, fromResults) }
+            Sheet.ROUTE.name -> {
+                val points = places(STATE_ROUTE).map(::bundlePlace)
+                if (points.size < 2) return
+                openRoute(state.getBundle(STATE_ROUTE_ORIGIN)?.let(::bundlePlace), points, fromResults)
+            }
+        }
+    }
+
+    private fun placeBundle(p: MapPlace) = Bundle().apply {
+        putString("name", p.name)
+        putDouble("lat", p.lat)
+        putDouble("lon", p.lon)
+        putString("category", p.category)
+        putString("subtitle", p.subtitle)
+    }
+
+    private fun bundlePlace(b: Bundle): MapPlace? {
+        val name = b.getString("name") ?: return null
+        return MapPlace(
+            name, b.getDouble("lat"), b.getDouble("lon"),
+            b.getString("category").orEmpty(), b.getString("subtitle").orEmpty(),
+        )
     }
 
     /** Show sub-page [pageId], or the main page when null. */
@@ -2119,6 +2170,13 @@ class GpxActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SEARCH = "search_query"
         private const val STATE_PAGE = "page"
+        private const val STATE_SHEET = "sheet"
+        private const val STATE_RESULTS = "results"
+        private const val STATE_RESULTS_HEADING = "results_heading"
+        private const val STATE_PLACE = "place"
+        private const val STATE_FROM_RESULTS = "from_results"
+        private const val STATE_ROUTE = "route"
+        private const val STATE_ROUTE_ORIGIN = "route_origin"
         private const val REQ_LOCATION = 41
         /** Stops in the route card; more turns it into a list nobody reads on a bike. */
         private const val MAX_STOPS = 8

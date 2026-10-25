@@ -323,8 +323,9 @@ class MapLibreDashController(
             return
         }
         fun apply(attempt: Int) {
-            val m = map ?: return
-            if (mapView.width <= 0 || mapView.height <= 0) {
+            // Also waits for the map itself: a screen recreated on rotation frames before it's ready.
+            val m = map
+            if (m == null || mapView.width <= 0 || mapView.height <= 0) {
                 if (attempt < 50) mapView.postDelayed({ apply(attempt + 1) }, 40)
                 return
             }
