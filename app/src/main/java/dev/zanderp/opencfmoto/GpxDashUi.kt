@@ -2207,8 +2207,24 @@ class GpxDashUi(
             return lp
         }
 
-        // Bottom bar always: TIME · ARRIVE · LEFT · ALT (speed/limit live on the gauge).
-        altCol?.visibility = View.VISIBLE
+        // Bottom bar, Google Maps style: time left, distance, arrival time — no altitude and no
+        // column titles (speed/limit live on the gauge).
+        altCol?.visibility = View.GONE
+        listOfNotNull(wTime, wLeft, wEta).forEach { tv ->
+            val title = (tv.parent as? ViewGroup)?.getChildAt(0)
+            if (title is TextView && title !== tv) title.visibility = View.GONE
+        }
+        wEta?.setTextColor(0xFFC8D0D8.toInt())
+        // Distance before the arrival time: moved once, the views (and what writes them) stay.
+        val leftCol = wLeft?.parent as? View
+        val etaCol = wEta?.parent as? View
+        val metricsCols = leftCol?.parent as? ViewGroup
+        if (metricsCols != null && etaCol?.parent === metricsCols &&
+            metricsCols.indexOfChild(leftCol) > metricsCols.indexOfChild(etaCol)
+        ) {
+            metricsCols.removeView(leftCol)
+            metricsCols.addView(leftCol, metricsCols.indexOfChild(etaCol))
+        }
 
         // End sits beside the metrics in landscape (one compact row) and on the row under them in
         // portrait (four stats + End never fit a narrow phone). HudViewActivity keeps its views
@@ -2249,8 +2265,9 @@ class GpxDashUi(
             // Phones: scale with the screen height so a small 360dp-tall phone gets compact
             // cards and a tablet gets bigger ones, instead of one fixed size for all.
             val k = (root.resources.configuration.screenHeightDp / 400f).coerceIn(0.85f, 1.3f)
-            val metricSp = if (projected) 26f else 24f * k
-            val leftSp = if (projected) 30f else 28f * k
+            // Time left reads first; distance and arrival time are the detail.
+            val timeSp = if (projected) 28f else 26f * k
+            val detailSp = if (projected) 22f else 20f * k
             val cueSp = if (projected) 18f else 19f * k
             val cueDistSp = if (projected) 30f else 30f * k
             val fabEnd = if (projected) (6 * d).toInt() + insetR else (12 * d).toInt() + insetR
@@ -2292,7 +2309,7 @@ class GpxDashUi(
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
                 gravity = Gravity.BOTTOM or Gravity.START
                 marginStart = edge + insetL
-                bottomMargin = edge + insetB
+                bottomMargin = bottomGap() + insetB
                 marginEnd = fabLane + insetR
                 leftMargin = marginStart
                 rightMargin = marginEnd
@@ -2300,19 +2317,17 @@ class GpxDashUi(
             bottom.setPadding(
                 (22 * d).toInt(), (14 * d).toInt(), (22 * d).toInt(), (14 * d).toInt(),
             )
-            listOfNotNull(wTime, wEta, wAlt).forEach {
-                it.textSize = metricSp
+            wTime?.textSize = timeSp
+            listOfNotNull(wLeft, wEta).forEach { it.textSize = detailSp }
+            listOfNotNull(wTime, wLeft, wEta).forEach {
                 it.includeFontPadding = false
                 it.gravity = Gravity.CENTER_HORIZONTAL
             }
-            wLeft?.textSize = leftSp
-            wLeft?.includeFontPadding = false
-            wLeft?.gravity = Gravity.CENTER_HORIZONTAL
-            // Equal, centered columns with breathing room (also when portrait XML is reused
-            // after rotate because HudViewActivity keeps configChanges).
-            val colGap = ((if (projected) 20f else 22f * k) * d).toInt()
-            val colMin = ((if (projected) 80f else 76f * k) * d).toInt()
-            listOfNotNull(wTime, wEta, wLeft, wAlt).forEachIndexed { i, tv ->
+            // Close, centered columns (also when portrait XML is reused after rotate because
+            // HudViewActivity keeps configChanges); End comes after the arrival time.
+            val colGap = (16 * d).toInt()
+            val shown = listOfNotNull(wTime, wLeft, wEta)
+            shown.forEachIndexed { i, tv ->
                 val col = tv.parent as? LinearLayout ?: return@forEachIndexed
                 col.gravity = Gravity.CENTER_HORIZONTAL
                 col.orientation = LinearLayout.VERTICAL
@@ -2324,9 +2339,9 @@ class GpxDashUi(
                 lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
                 lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
                 lp.weight = 0f
-                lp.marginEnd = if (i < 3) colGap else (24 * d).toInt()
+                lp.marginEnd = if (i < shown.lastIndex) colGap else (20 * d).toInt()
                 tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.WRAP_CONTENT }
-                col.minimumWidth = if (tv === wLeft) ((if (projected) 90f else 84f * k) * d).toInt() else colMin
+                col.minimumWidth = 0
                 col.layoutParams = lp
             }
             (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
@@ -2377,7 +2392,7 @@ class GpxDashUi(
                     // Clear the FAB column on the right; sit on the same baseline as the metrics card.
                     marginEnd = fabLane + insetR
                     rightMargin = marginEnd
-                    bottomMargin = edge + insetB
+                    bottomMargin = bottomGap() + insetB
                     topMargin = 0
                     marginStart = 0
                     leftMargin = 0
@@ -2500,6 +2515,9 @@ class GpxDashUi(
      * above the card; landscape keeps it beside the card, or lifts it above the card when the
      * screen is too narrow for both side by side. Uses measured sizes, not guesses.
      */
+    /** Space under the bottom card and the speed bubble in landscape: clear of the panel's edge. */
+    private fun bottomGap(): Int = (18 * root.resources.displayMetrics.density).toInt()
+
     private fun placeGauge() {
         val chip = root.findViewById<View>(R.id.gpx_speed_chip) ?: return
         val bottom = root.findViewById<View>(R.id.gpx_hud_bottom) ?: return
@@ -2507,13 +2525,12 @@ class GpxDashUi(
         val d = root.resources.displayMetrics.density
         val land = root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val gap = (12 * d).toInt()
-        val edge = (8 * d).toInt()
         val card = bottom.visibility == View.VISIBLE && bottom.height > 0
         val want = when {
-            !card -> (if (land) edge else gap) + insetB
+            !card -> (if (land) bottomGap() else gap) + insetB
             !land -> insetB + bottom.height + gap
-            chip.width > 0 && bottom.right + gap > chip.left -> edge + insetB + bottom.height + gap
-            else -> edge + insetB
+            chip.width > 0 && bottom.right + gap > chip.left -> bottomGap() + insetB + bottom.height + gap
+            else -> bottomGap() + insetB
         }
         if (lp.bottomMargin != want) {
             lp.bottomMargin = want
