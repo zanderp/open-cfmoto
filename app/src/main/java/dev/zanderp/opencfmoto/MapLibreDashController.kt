@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.RectF
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 import org.maplibre.android.camera.CameraPosition
@@ -69,9 +70,10 @@ class MapLibreDashController(
     private var me: LatLng? = null
     private var meBearing = 0f
     private var dest: LatLng? = null
-    private var pins: List<Pair<String, LatLng>> = emptyList()
+    private var pins: List<MapPlace> = emptyList()
     private var stops: List<LatLng> = emptyList()
     private var onLongPress: ((Double, Double) -> Unit)? = null
+    private var onPinClick: ((MapPlace) -> Unit)? = null
     /** Camera asked for before the map was ready (target + zoom), applied once it is. */
     private var pendingCenter: Pair<LatLng, Double>? = null
     /**
@@ -101,6 +103,12 @@ class MapLibreDashController(
             m.uiSettings.isCompassEnabled = false
             m.addOnMapLongClickListener { ll ->
                 onLongPress?.invoke(ll.latitude, ll.longitude)
+                true
+            }
+            m.addOnMapClickListener { ll ->
+                val cb = onPinClick ?: return@addOnMapClickListener false
+                val place = pinAt(ll) ?: return@addOnMapClickListener false
+                cb(place)
                 true
             }
             val uri = pendingStyleUri ?: styleUri(night = NightPrefs.isNightNow(context))
@@ -209,10 +217,25 @@ class MapLibreDashController(
     }
 
     fun setPins(places: List<MapPlace>) {
-        pins = places
-            .filter { !(it.lat == 0.0 && it.lon == 0.0) }
-            .map { it.name to LatLng(it.lat, it.lon) }
+        pins = places.filter { !(it.lat == 0.0 && it.lon == 0.0) }
         pushPins()
+    }
+
+    /** A tap on a pin hands back its place (the phone map opens the place card). */
+    fun setOnPinClick(cb: (MapPlace) -> Unit) {
+        onPinClick = cb
+    }
+
+    /** The pin drawn under a tap, if any: the pin icon sits above its point, so search around it. */
+    private fun pinAt(ll: LatLng): MapPlace? {
+        val m = map ?: return null
+        if (!styleReady) return null
+        val p = m.projection.toScreenLocation(ll)
+        val r = 12 * mapView.resources.displayMetrics.density
+        val hit = m.queryRenderedFeatures(RectF(p.x - r, p.y - r, p.x + r, p.y + r), LAYER_PINS)
+            .firstOrNull() ?: return null
+        val i = runCatching { hit.getNumberProperty("i").toInt() }.getOrNull() ?: return null
+        return pins.getOrNull(i)
     }
 
     /** Route stops (and a chosen start) as white rings on the line, Google Maps style. */
@@ -579,9 +602,10 @@ class MapLibreDashController(
     private fun pushPins() {
         val style = map?.style ?: return
         if (!styleReady) return
-        val features = pins.map { (name, ll) ->
-            Feature.fromGeometry(Point.fromLngLat(ll.longitude, ll.latitude)).also {
-                it.addStringProperty("name", name)
+        val features = pins.mapIndexed { i, place ->
+            Feature.fromGeometry(Point.fromLngLat(place.lon, place.lat)).also {
+                it.addStringProperty("name", place.name)
+                it.addNumberProperty("i", i)
             }
         }
         (style.getSource(SRC_PINS) as? GeoJsonSource)

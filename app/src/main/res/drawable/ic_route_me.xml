@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Route card: "my position" as the start, a blue dot like the rider arrow's colour. -->
+<!-- Route card: "my position" as the start, a CFMOTO-blue dot, the colour of the rider arrow and the pins. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <size
         android:width="14dp"
         android:height="14dp" />
-    <solid android:color="#1A73E8" />
+    <solid android:color="@color/accent" />
 </shape>

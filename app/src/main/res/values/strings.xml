@@ -1190,6 +1190,7 @@
     <string name="map_route_pick_stop">Where do you want to stop?</string>
     <string name="map_start">Start</string>
     <string name="map_route_remove_stop">Remove %1$s</string>
+    <string name="map_route_reorder">Move %1$s</string>
     <string name="map_route_no_start">Turn on location or choose a start.</string>
     <string name="map_no_bike_paired">No bike paired yet. Scan the QR code on the dashboard first.</string>
     <string name="map_pair_bike">Pair</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rider chevron — flat on the map, rotated by bearing (Google Maps navigation style):
-     white outline around a solid blue arrow, readable on day and night maps.
+     white outline around a solid CFMOTO-blue arrow (the cyan of the place pins), readable on
+     day and night maps.
      Fully opaque on purpose: MapLibre's icon atlas renders translucent fills as solid blobs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="56dp"
@@ -11,8 +12,8 @@
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M24,3 L42,40 L24,32.5 L6,40 Z" />
-    <!-- Blue arrow -->
+    <!-- Cyan arrow -->
     <path
-        android:fillColor="#1A73E8"
+        android:fillColor="@color/accent"
         android:pathData="M24,9 L37,35.4 L24,30 L11,35.4 Z" />
 </vector>

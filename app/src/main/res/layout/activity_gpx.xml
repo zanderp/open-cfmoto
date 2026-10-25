@@ -136,6 +136,16 @@
                                 android:textColor="@color/text_primary"
                                 android:textColorHint="@color/text_secondary"
                                 android:textSize="16sp" />
+                            <!-- While choosing a route point: "my location" in one tap. -->
+                            <ImageButton
+                                android:id="@+id/map_pick_me"
+                                android:layout_width="44dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/map_route_start_me"
+                                android:src="@drawable/ic_fab_gps"
+                                android:tint="@color/accent"
+                                android:visibility="gone" />
                             <!-- Map on the bike without a destination, twisty loop, more options. -->
                             <ImageButton
                                 android:id="@+id/map_menu"
@@ -148,7 +158,8 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Route (Google Maps style): one line per point, filled in by GpxActivity. -->
+                    <!-- Route (Google Maps style): one line per point (dragged to reorder), filled
+                         in by GpxActivity, then "Add a stop". -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/map_route_card"
                         style="@style/Card.OpenCfMoto.MapPanel"
@@ -179,7 +190,42 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:orientation="vertical" />
+                                android:orientation="vertical">
+
+                                <androidx.recyclerview.widget.RecyclerView
+                                    android:id="@+id/map_route_list"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:overScrollMode="never" />
+
+                                <LinearLayout
+                                    android:id="@+id/map_route_add"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="44dp"
+                                    android:orientation="horizontal"
+                                    android:paddingStart="4dp">
+
+                                    <ImageView
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:importantForAccessibility="no"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/ic_fab_plus"
+                                        android:tint="@color/text_secondary" />
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="14dp"
+                                        android:layout_weight="1"
+                                        android:text="@string/map_route_add_stop"
+                                        android:textColor="@color/text_secondary"
+                                        android:textSize="15sp" />
+                                </LinearLayout>
+                            </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </FrameLayout>

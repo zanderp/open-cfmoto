@@ -1155,6 +1155,7 @@
     <string name="map_route_pick_stop">Où voulez-vous vous arrêter ?</string>
     <string name="map_start">Démarrer</string>
     <string name="map_route_remove_stop">Retirer %1$s</string>
+    <string name="map_route_reorder">Déplacer %1$s</string>
     <string name="map_route_no_start">Activez la localisation ou choisissez un départ.</string>
     <string name="map_no_bike_paired">Aucune moto associée. Scannez d\'abord le QR code du tableau de bord.</string>
     <string name="map_pair_bike">Associer</string>

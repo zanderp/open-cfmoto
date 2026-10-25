@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -19,7 +21,9 @@ import android.text.TextUtils
 import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -38,6 +42,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -49,6 +56,7 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Collections
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -91,18 +99,19 @@ class GpxActivity : AppCompatActivity() {
     private var chipAnchor: MapPlace? = null
     private var chipsShown = false
 
-    // Route ([Sheet.ROUTE]): start (null = my position), stops in order, destination.
-    private var routeStart: MapPlace? = null
-    private val routeStops = mutableListOf<MapPlace>()
-    private var routeDest: MapPlace? = null
+    // Route ([Sheet.ROUTE]): its points in order — start, stops, destination; null = my location.
+    private val routePoints = mutableListOf<MapPlace?>()
+    /** The place whose card the route was opened from (back returns to it). */
+    private var routeOrigin: MapPlace? = null
     private var routeFromResults = false
     private var plannedRoute: OsrmRouter.Route? = null
     /** Bumped for each calculation, so a slower, older answer is dropped. */
     private var routeRequest = 0
     /** True while "my position" is the start and no fix has come yet. */
     private var routeWaitingFix = false
-    /** Point being chosen with the search bar: -1 = the start, n = stop n (n == size: a new stop). */
+    /** Point being chosen with the search bar (its index), or a new stop when [pickingNew]. */
     private var picking: Int? = null
+    private var pickingNew = false
 
     /** Latest position from [fixListener] while the screen is open. */
     private var myFix: Pair<Double, Double>? = null
@@ -262,6 +271,8 @@ class GpxActivity : AppCompatActivity() {
             it.navHaptic()
             exitRoute()
         }
+        findViewById<View>(R.id.map_pick_me).setOnClickListener { fillSlot(null) }
+        setupRouteList()
         pageBack = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
                 val page = openPage
@@ -455,6 +466,8 @@ class GpxActivity : AppCompatActivity() {
         // Flat, north-up map for planning; the tilted 3D view is for riding.
         ctl.setBuildings3d(false)
         ctl.overviewPadding = ::framePadding
+        // A pin opens its place (Route / Go), so places can be picked by looking at the map.
+        ctl.setOnPinClick { selectPlace(it) }
         ctl.setOnLongPress { lat, lon ->
             val coords = String.format(Locale.US, "%.5f, %.5f", lat, lon)
             selectPlace(MapPlace(getString(R.string.dash_dropped_pin), lat, lon, "pin", coords))
@@ -707,28 +720,27 @@ class GpxActivity : AppCompatActivity() {
      */
     private fun enterRoute(dest: MapPlace) {
         routeFromResults = placeFromResults
-        routeDest = dest
-        routeStart = null
-        routeStops.clear()
+        routeOrigin = dest
+        routePoints.clear()
+        routePoints += listOf(null, dest)
         plannedRoute = null
         setRouteChrome(true)
         showSheet(Sheet.ROUTE)
         computeRoute()
     }
 
-    /** Back from the route to the place card, with the Route button back. */
+    /** Back from the route to the card of the place it started from, with the Route button back. */
     private fun exitRoute() {
-        val dest = routeDest
+        val origin = routeOrigin
         val fromList = routeFromResults
         clearRoute()
-        if (dest != null) selectPlace(dest, fromList) else showSheet(Sheet.NONE)
+        if (origin != null) selectPlace(origin, fromList) else showSheet(Sheet.NONE)
     }
 
     private fun clearRoute() {
         routeRequest++
-        routeDest = null
-        routeStart = null
-        routeStops.clear()
+        routeOrigin = null
+        routePoints.clear()
         plannedRoute = null
         routeWaitingFix = false
         picking = null
@@ -747,20 +759,30 @@ class GpxActivity : AppCompatActivity() {
         findViewById<View>(R.id.map_route_card).isVisible = on
     }
 
+    /** "My location" as a place, at the latest fix (null while there is none). */
+    private fun myPositionPlace(): MapPlace? {
+        val here = (if (locationOn()) myFix ?: lastKnown() else null) ?: return null
+        return MapPlace(getString(R.string.map_route_start_me), here.first, here.second, "me")
+    }
+
+    /** The route's points with "my location" filled in; null while it has no fix. */
+    private fun resolvedPoints(): List<MapPlace>? {
+        val me by lazy { myPositionPlace() }
+        return routePoints.map { it ?: me ?: return null }
+    }
+
     /** Draw the route's points, then ask for the road route through them. */
     private fun computeRoute() {
-        val dest = routeDest ?: return
+        if (routePoints.size < 2) return
         renderRouteCard()
-        drawRoutePoints()
         plannedRoute = null
         map?.clearPreviewRoute()
+        drawRoutePoints()
         val request = ++routeRequest
         val go = findViewById<View>(R.id.map_place_go)
-        val start = routeStart
-        val from = start?.let { it.lat to it.lon }
-            ?: if (locationOn()) myFix ?: lastKnown() else null
-        routeWaitingFix = from == null && start == null && locationOn()
-        if (from == null) {
+        val points = resolvedPoints()
+        routeWaitingFix = points == null && locationOn()
+        if (points == null) {
             go.isEnabled = false
             if (routeWaitingFix) {
                 setPlaceDetail(getString(R.string.map_waiting_fix))
@@ -771,10 +793,14 @@ class GpxActivity : AppCompatActivity() {
             }
             return
         }
+        val from = points.first()
+        val dest = points.last()
         go.isEnabled = false
         setPlaceDetail(getString(R.string.map_route_computing))
         OfflineRouter.routeViaAsync(
-            this, from.first, from.second, routeStops.map { it.lat to it.lon }, dest.lat, dest.lon,
+            this, from.lat, from.lon,
+            points.subList(1, points.lastIndex).map { it.lat to it.lon },
+            dest.lat, dest.lon,
             onResult = { route ->
                 runOnUiThread {
                     if (isDestroyed || request != routeRequest) return@runOnUiThread
@@ -795,13 +821,19 @@ class GpxActivity : AppCompatActivity() {
         )
     }
 
-    /** Start and stops as rings, the destination pin, and the line once it is known. */
+    /**
+     * Rings on the start and stops (my location is the rider arrow), the destination pin, and
+     * the line once it is known.
+     */
     private fun drawRoutePoints() {
-        val dest = routeDest ?: return
-        findViewById<TextView>(R.id.map_place_name).text = dest.name
+        if (routePoints.size < 2) return
+        val me = myPositionPlace()
+        val last = routePoints.last() ?: me
+        findViewById<TextView>(R.id.map_place_name).text =
+            routePoints.last()?.name ?: getString(R.string.map_route_start_me)
         map?.setPins(emptyList())
-        map?.setStops((listOfNotNull(routeStart) + routeStops).map { it.lat to it.lon })
-        map?.setDestination(dest)
+        map?.setStops(routePoints.dropLast(1).filterNotNull().map { it.lat to it.lon })
+        map?.setDestination(last)
         val route = plannedRoute
         if (route != null) {
             val pts = route.points.map { it.lat to it.lon }
@@ -816,10 +848,7 @@ class GpxActivity : AppCompatActivity() {
                 ),
             )
         } else {
-            map?.zoomToRoute(
-                (listOfNotNull(routeStart) + routeStops + dest).map { it.lat to it.lon } +
-                    listOfNotNull(if (routeStart == null) myFix else null),
-            )
+            map?.zoomToRoute(routePoints.mapNotNull { it ?: me }.map { it.lat to it.lon })
         }
     }
 
@@ -829,117 +858,170 @@ class GpxActivity : AppCompatActivity() {
         return if (min < 60) "$min min" else String.format(Locale.US, "%d h %02d", min / 60, min % 60)
     }
 
-    /** One line per point: start, stops (each removable), destination, then "Add a stop". */
+    /**
+     * The route card's list (start, stops, destination; each can be dragged, and removed while
+     * there are more than two) and "Add a stop" under it. Past four lines the list scrolls
+     * instead of covering the map.
+     */
+    private fun setupRouteList() {
+        val list = findViewById<RecyclerView>(R.id.map_route_list)
+        list.layoutManager = LinearLayoutManager(this)
+        list.adapter = routeAdapter
+        list.addItemDecoration(RouteDots())
+        routeDrag.attachToRecyclerView(list)
+        findViewById<View>(R.id.map_route_add).setOnClickListener { startPicking(routePoints.lastIndex, new = true) }
+    }
+
     private fun renderRouteCard() {
-        val rows = findViewById<LinearLayout>(R.id.map_route_rows)
-        rows.removeAllViews()
-        val start = routeStart
-        rows.addView(
-            routeRow(
-                if (start == null) R.drawable.ic_route_me else R.drawable.ic_route_start,
-                start?.name ?: getString(R.string.map_route_start_me),
-            ) { startPicking(-1) },
-        )
-        routeStops.forEachIndexed { i, stop ->
-            rows.addView(routeConnector())
-            rows.addView(
-                routeRow(
-                    R.drawable.ic_route_stop, stop.name,
-                    onRemove = {
-                        routeStops.removeAt(i)
-                        computeRoute()
-                    },
-                ) { startPicking(i) },
-            )
+        @Suppress("NotifyDataSetChanged") // icons depend on each line's place in the list
+        routeAdapter.notifyDataSetChanged()
+        findViewById<View>(R.id.map_route_list).updateLayoutParams<LinearLayout.LayoutParams> {
+            height = if (routePoints.size > 4) dp(ROUTE_ROW_DP * 9 / 2) else LinearLayout.LayoutParams.WRAP_CONTENT
         }
-        rows.addView(routeConnector())
-        rows.addView(routeRow(R.drawable.ic_map_pin, routeDest?.name.orEmpty(), onClick = null))
-        if (routeStops.size < MAX_STOPS) {
-            rows.addView(
-                routeRow(R.drawable.ic_fab_plus, getString(R.string.map_route_add_stop), secondary = true) {
-                    startPicking(routeStops.size)
+        findViewById<View>(R.id.map_route_add).isVisible = routePoints.size - 2 < MAX_STOPS
+    }
+
+    private inner class RoutePointHolder(row: LinearLayout) : RecyclerView.ViewHolder(row) {
+        val icon = row.getChildAt(0) as ImageView
+        val name = row.getChildAt(1) as TextView
+        val remove = row.getChildAt(2) as ImageButton
+        val handle = row.getChildAt(3) as ImageView
+    }
+
+    private val routeAdapter: RecyclerView.Adapter<RoutePointHolder> = object : RecyclerView.Adapter<RoutePointHolder>() {
+        override fun getItemCount() = routePoints.size
+
+        @android.annotation.SuppressLint("ClickableViewAccessibility") // the row itself stays clickable
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoutePointHolder {
+            val row = routeRow(R.drawable.ic_route_stop, "") {}.apply {
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ROUTE_ROW_DP))
+                // Solid so the line being dragged lifts with its shadow over the others.
+                setBackgroundColor(ContextCompat.getColor(this@GpxActivity, R.color.surface))
+                foreground = ContextCompat.getDrawable(this@GpxActivity, themeRes(android.R.attr.selectableItemBackground))
+                addView(ImageButton(this@GpxActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                    setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
+                    setImageResource(R.drawable.ic_dash_close)
+                    setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+                })
+                addView(ImageView(this@GpxActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setImageResource(R.drawable.ic_drag_handle)
+                    setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+                })
+            }
+            val holder = RoutePointHolder(row)
+            row.setOnClickListener {
+                val i = holder.bindingAdapterPosition
+                if (i != RecyclerView.NO_POSITION) startPicking(i)
+            }
+            holder.remove.setOnClickListener {
+                val i = holder.bindingAdapterPosition
+                if (i == RecyclerView.NO_POSITION || routePoints.size <= 2) return@setOnClickListener
+                routePoints.removeAt(i)
+                computeRoute()
+            }
+            // The grip drags at once; a long press anywhere on the line does too.
+            holder.handle.setOnTouchListener { _, ev ->
+                if (ev.actionMasked == MotionEvent.ACTION_DOWN) routeDrag.startDrag(holder)
+                false
+            }
+            return holder
+        }
+
+        override fun onBindViewHolder(holder: RoutePointHolder, position: Int) {
+            val point = routePoints[position]
+            val label = point?.name ?: getString(R.string.map_route_start_me)
+            holder.icon.setImageResource(
+                when {
+                    position == routePoints.lastIndex -> R.drawable.ic_map_pin
+                    point == null -> R.drawable.ic_route_me
+                    position == 0 -> R.drawable.ic_route_start
+                    else -> R.drawable.ic_route_stop
                 },
             )
+            holder.name.text = label
+            holder.remove.isVisible = routePoints.size > 2
+            holder.remove.contentDescription = getString(R.string.map_route_remove_stop, label)
+            holder.handle.contentDescription = getString(R.string.map_route_reorder, label)
         }
     }
 
-    private fun routeRow(
-        icon: Int,
-        label: String,
-        secondary: Boolean = false,
-        onRemove: (() -> Unit)? = null,
-        onClick: (() -> Unit)?,
-    ): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(44)
-        setPadding(dp(4), 0, 0, 0)
-        if (onClick != null) {
-            setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
-            setOnClickListener { onClick() }
+    /** Drag a line up or down to change the order; the route is worked out again on release. */
+    private val routeDrag: ItemTouchHelper = ItemTouchHelper(
+        object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+            var moved = false
+
+            override fun onMove(
+                rv: RecyclerView,
+                vh: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder,
+            ): Boolean {
+                val from = vh.bindingAdapterPosition
+                val to = target.bindingAdapterPosition
+                if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false
+                Collections.swap(routePoints, from, to)
+                routeAdapter.notifyItemMoved(from, to)
+                moved = true
+                return true
+            }
+
+            override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) = Unit
+
+            override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
+                super.clearView(rv, vh)
+                if (!moved) return
+                moved = false
+                // After the drop settles: icons follow the new order, then the new route.
+                rv.post { computeRoute() }
+            }
+        },
+    )
+
+    /** The dotted link between the icons of two lines, drawn so it follows a dragged line. */
+    private inner class RouteDots : RecyclerView.ItemDecoration() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ContextCompat.getColor(this@GpxActivity, R.color.outline_strong)
         }
-        addView(ImageView(this@GpxActivity).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setImageResource(icon)
-            if (secondary) setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        })
-        addView(TextView(this@GpxActivity).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                .apply { marginStart = dp(14) }
-            text = label
-            textSize = 15f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            setTextColor(
-                ContextCompat.getColor(
-                    this@GpxActivity,
-                    if (secondary) R.color.text_secondary else R.color.text_primary,
-                ),
-            )
-        })
-        if (onRemove != null) {
-            addView(ImageButton(this@GpxActivity).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-                setBackgroundResource(themeRes(android.R.attr.selectableItemBackgroundBorderless))
-                setImageResource(R.drawable.ic_dash_close)
-                setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
-                contentDescription = getString(R.string.map_route_remove_stop, label)
-                setOnClickListener { onRemove() }
-            })
+
+        override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+            val x = dp(4 + 12).toFloat()
+            val r = dp(2) / 1.5f
+            for (i in 0 until parent.childCount) {
+                val child = parent.getChildAt(i)
+                if (parent.getChildAdapterPosition(child) == routePoints.lastIndex) continue
+                val y = child.bottom + child.translationY
+                for (k in -1..1) c.drawCircle(child.left + x, y + k * dp(7), r, paint)
+            }
         }
     }
 
-    /** The dotted link between two points of the route card. */
-    private fun routeConnector(): ImageView = ImageView(this).apply {
-        layoutParams = LinearLayout.LayoutParams(dp(24), dp(12)).apply { marginStart = dp(4) }
-        scaleType = ImageView.ScaleType.CENTER_INSIDE
-        setImageResource(R.drawable.ic_more_vert)
-        setColorFilter(ContextCompat.getColor(this@GpxActivity, R.color.outline_strong))
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-
-    /** Choose a route point with the search bar: [index] -1 = the start, n = stop n (size = new). */
-    private fun startPicking(index: Int) {
+    /**
+     * Choose a route point with the search bar: point [index], or a new stop before the
+     * destination when [new]. No panel until something is searched; "my location" is the ⌖ in
+     * the bar (and the first result) while no point is already there.
+     */
+    private fun startPicking(index: Int, new: Boolean = false) {
         picking = index
+        pickingNew = new
         TransitionManager.beginDelayedTransition(findViewById(R.id.map_top_cards))
         findViewById<View>(R.id.map_route_card).isVisible = false
         findViewById<View>(R.id.map_search_card).isVisible = true
         findViewById<View>(R.id.map_menu).isVisible = false
+        findViewById<View>(R.id.map_pick_me).isVisible = canPickMe()
         searchEdit.text = null
-        searchEdit.setHint(if (index < 0) R.string.map_route_pick_start else R.string.map_route_pick_stop)
+        searchEdit.setHint(
+            when {
+                new -> R.string.map_route_pick_stop
+                index == 0 -> R.string.map_route_pick_start
+                index == routePoints.lastIndex -> R.string.map_search_hint
+                else -> R.string.map_route_pick_stop
+            },
+        )
         lastResults = emptyList()
         resultsBox.removeAllViews()
-        findViewById<View>(R.id.map_results_scroll).layoutParams.height = LinearLayout.LayoutParams.WRAP_CONTENT
-        if (index < 0) {
-            // Back to "my position" in one tap.
-            resultsHeading.setText(R.string.map_route_pick_start)
-            resultsBox.addView(myPositionRow())
-            showSheet(Sheet.RESULTS)
-        } else {
-            showSheet(Sheet.NONE)
-        }
+        showSheet(Sheet.NONE)
         searchEdit.requestFocus()
         searchEdit.post {
             (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
@@ -947,20 +1029,21 @@ class GpxActivity : AppCompatActivity() {
         }
     }
 
+    /** "My location" is offered for an existing point while the route doesn't use it already. */
+    private fun canPickMe(): Boolean = picking != null && !pickingNew && routePoints.none { it == null }
+
     private fun myPositionRow(): View =
         routeRow(R.drawable.ic_route_me, getString(R.string.map_route_start_me)) { fillSlot(null) }.apply {
             minimumHeight = dp(56)
             setPadding(dp(18), 0, dp(18), 0)
         }
 
-    /** The place chosen for the point being picked (null = my position, for the start). */
+    /** The place chosen for the point being picked (null = my location). */
     private fun fillSlot(place: MapPlace?) {
         val index = picking ?: return
         when {
-            index < 0 -> routeStart = place
-            place == null -> Unit
-            index < routeStops.size -> routeStops[index] = place
-            else -> routeStops.add(place)
+            pickingNew -> if (place != null) routePoints.add(routePoints.lastIndex, place)
+            index in routePoints.indices -> routePoints[index] = place
         }
         endPicking()
         computeRoute()
@@ -974,20 +1057,56 @@ class GpxActivity : AppCompatActivity() {
 
     private fun endPicking() {
         picking = null
+        pickingNew = false
         hideKeyboard()
         searchEdit.text = null
         searchEdit.setHint(R.string.map_search_hint)
         findViewById<View>(R.id.map_menu).isVisible = true
+        findViewById<View>(R.id.map_pick_me).isVisible = false
         setRouteChrome(true)
         showSheet(Sheet.ROUTE)
     }
 
-    /** Start: ride the planned route; a start other than "my position" is ridden to first. */
+    /**
+     * Start: from my location the planned route is ridden as is; from anywhere else the start
+     * becomes the first stop, so the ride leads there first.
+     */
     private fun startRoute() {
-        val dest = routeDest ?: return
-        val start = routeStart
-        goTo(dest, route = if (start == null) plannedRoute else null, stops = listOfNotNull(start) + routeStops)
+        val points = resolvedPoints() ?: return
+        val dest = points.last()
+        val middle = points.subList(1, points.lastIndex)
+        if (routePoints.first() == null) {
+            goTo(dest, route = plannedRoute, stops = middle)
+        } else {
+            goTo(dest, route = null, stops = listOf(points.first()) + middle)
+        }
     }
+
+    /** A line of the route card: icon, then the label; also "My location" in the results. */
+    private fun routeRow(icon: Int, label: String, onClick: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(44)
+            setPadding(dp(4), 0, 0, 0)
+            setBackgroundResource(themeRes(android.R.attr.selectableItemBackground))
+            setOnClickListener { onClick() }
+            addView(ImageView(this@GpxActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setImageResource(icon)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+            addView(TextView(this@GpxActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { marginStart = dp(14) }
+                text = label
+                textSize = 15f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_primary))
+            })
+        }
 
     /**
      * Go to [place] (through [stops]): Google Maps when Android Auto is already on the dash, else
@@ -1794,7 +1913,7 @@ class GpxActivity : AppCompatActivity() {
         showSheet(Sheet.RESULTS)
         findViewById<View>(R.id.map_results_scroll).layoutParams.height =
             if (list.size > 4) dp(288) else LinearLayout.LayoutParams.WRAP_CONTENT
-        if (picking == -1) resultsBox.addView(myPositionRow())
+        if (canPickMe()) resultsBox.addView(myPositionRow())
         if (list.isEmpty()) {
             resultsBox.addView(emptyLabel(R.string.gpx_no_results))
             return
@@ -2002,7 +2121,9 @@ class GpxActivity : AppCompatActivity() {
         private const val STATE_PAGE = "page"
         private const val REQ_LOCATION = 41
         /** Stops in the route card; more turns it into a list nobody reads on a bike. */
-        private const val MAX_STOPS = 3
+        private const val MAX_STOPS = 8
+        /** Height of a line in the route card. */
+        private const val ROUTE_ROW_DP = 48
         private const val RECENT_FIX_MS = 5 * 60_000L
 
         private val OFFLINE_SEGMENT_IDS = setOf(
