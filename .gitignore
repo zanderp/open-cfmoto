@@ -61,7 +61,3 @@ docs/**/*discord-ops*
 agent-tools/
 **/mcp.json
 
-
-# Screenshots of the official CFMOTO app used as a design reference — not ours to publish.
-design-ref/
-/image de références/
