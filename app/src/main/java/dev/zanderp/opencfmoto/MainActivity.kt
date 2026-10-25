@@ -1626,18 +1626,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopEverything() {
         log("→ stopping everything (Android Auto + bike)")
-        try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
-        try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }
-        try { if (::prober.isInitialized) prober.stop() } catch (e: Exception) { log("prober stop: $e") }
+        try { if (::prober.isInitialized && prober !== BikeLink.prober) prober.stop() } catch (e: Exception) {
+            log("prober stop: $e")
+        }
         try { bleWakeUp?.stop() } catch (_: Exception) {}
         bleWakeUp = null
-        ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
-        ProjectionHolder.projection = null
-        try { GpxSession.clear() } catch (_: Exception) {}
-        try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
-        try { DashClockBle.stop() } catch (_: Exception) {}
-        try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
-        ConnectionState.set(Phase.STOPPED, "")
+        BikeLink.stopProjection(this, ::log)
     }
 
     /**

@@ -23,6 +23,23 @@ object BikeLink {
     @Volatile var prober: EasyConnProber? = null
     @Volatile private var appContext: Context? = null
 
+    /**
+     * Stop projecting to the bike (Android Auto, map, mirror) and leave its Wi‑Fi: the dash goes
+     * back to its own screen. Shared by the home Stop control and the map's End on the bike.
+     */
+    fun stopProjection(ctx: Context, log: (String) -> Unit) {
+        try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
+        try { AndroidAutoService.stop(ctx) } catch (e: Exception) { log("AA stop: $e") }
+        try { prober?.stop() } catch (e: Exception) { log("prober stop: $e") }
+        ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
+        ProjectionHolder.projection = null
+        try { GpxSession.clear() } catch (_: Exception) {}
+        try { ProjectionService.stop(ctx) } catch (e: Exception) { log("projection stop: $e") }
+        try { DashClockBle.stop() } catch (_: Exception) {}
+        try { BikeWifi.releaseSession(ctx, log) } catch (e: Exception) { log("wifi leave: $e") }
+        ConnectionState.set(Phase.STOPPED, "")
+    }
+
     // ---- Android Auto → bike start coordination (parallel-startup gate) ----
     // The two slow steps used to be serial: wait for AA "steady video", THEN pop the Wi-Fi join
     // dialog, THEN probe the bike. We now kick off the Wi-Fi join IN PARALLEL with AA boot and only

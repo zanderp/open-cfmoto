@@ -57,6 +57,11 @@ class GpxDashUi(
     private val isAlive: () -> Boolean,
     /** True when this dash is projected to the bike HUD: hide the phone-only back/Hub chrome. */
     private val projected: Boolean = false,
+    /**
+     * End tapped by the rider: leave the map (the bike back to its own screen, the phone preview
+     * back to the phone's map page). Null keeps the map up in free ride.
+     */
+    private val onRiderEnd: (() -> Unit)? = null,
 ) {
     private val main = Handler(Looper.getMainLooper())
     /** Dash text in the phone's language (the voice reads some of it too). */
@@ -1445,6 +1450,14 @@ class GpxDashUi(
         fun endRouteNow() {
             if (inPreview) {
                 cancelPreview()
+                return
+            }
+            // End by hand leaves the map: the ride is saved, searching happens on the phone.
+            onRiderEnd?.let { leave ->
+                TripAutoLog.endRide(context)
+                hideSheets()
+                log("[GPX] End tapped → leaving the map")
+                main.post { leave() }
                 return
             }
             if (liveMode == GpxSession.Mode.FREE_RIDE) {

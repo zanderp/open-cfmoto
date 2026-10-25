@@ -242,9 +242,15 @@ class HudViewActivity : AppCompatActivity() {
         }
         LogBus.log("[HUD] preview as the bike: ${bikeW}x${bikeH} @${dashCtx.resources.configuration.densityDpi}dpi")
         // projected: the bike's own chrome (no phone back / Hub buttons, its text sizes).
+        // End: back to the phone's map page, where the next search starts.
         val ui = GpxDashUi(
             dashCtx, root, { LogBus.log(it) },
             isAlive = { !isFinishing && gpxPreview }, projected = true,
+            onRiderEnd = {
+                GpxSession.clear()
+                GpxActivity.start(this)
+                finish()
+            },
         )
         val ok = try {
             ui.bind()

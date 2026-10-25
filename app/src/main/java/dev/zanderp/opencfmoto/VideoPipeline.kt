@@ -492,7 +492,11 @@ class VideoPipeline(
             // ?attr/… then fail with InflateException "Error inflating class <unknown>".
             val themed = ContextThemeWrapper(pres.context, R.style.Theme_OpenCfMoto_Dash)
             val root = LayoutInflater.from(themed).inflate(R.layout.presentation_gpx, null)
-            val ui = GpxDashUi(themed, root, log, isAlive = { running }, projected = true)
+            // End on the bike stops the projection: the dash goes back to its own screen.
+            val ui = GpxDashUi(
+                themed, root, log, isAlive = { running }, projected = true,
+                onRiderEnd = { BikeLink.stopProjection(context, log) },
+            )
             if (!ui.bind()) {
                 ui.release()
                 setupDisplayAndPresentation()

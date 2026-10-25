@@ -603,13 +603,12 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Nearby shortcuts only once there is somewhere to search around: a picked place or the
-     * rider's position. They slide in and out instead of popping.
+     * Nearby shortcuts (fuel, parking…) only once a place is picked, not as soon as the map
+     * opens. They slide in and out instead of popping.
      */
     private fun updateChips() {
         val view = findViewById<View>(R.id.map_chips)
-        val want = sheet != Sheet.ROUTE && picking == null && !suggestionsShown() &&
-            (chipAnchor != null || myFix != null)
+        val want = sheet != Sheet.ROUTE && picking == null && !suggestionsShown() && chipAnchor != null
         if (want == chipsShown) return
         chipsShown = want
         view.animate().cancel()
