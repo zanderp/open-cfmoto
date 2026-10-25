@@ -67,7 +67,8 @@ object NominatimSearch {
     /**
      * Places of one OSM category ([key]=[value], e.g. amenity=parking) in a box around a point,
      * using Nominatim's category phrases: answers in under a second, even when Overpass is
-     * overloaded. Unnamed places (most car parks) take their street as the name.
+     * overloaded. Unnamed places (most car parks) go by their brand, else by [unnamed] (the chip
+     * label, e.g. "Parking"), with the street in the subtitle.
      */
     fun nearbyCategory(
         key: String,
@@ -76,11 +77,12 @@ object NominatimSearch {
         lon: Double,
         radiusM: Int,
         maxResults: Int,
+        unnamed: String? = null,
     ): List<MapPlace> {
         val dLat = radiusM / 111_000.0
         val dLon = radiusM / (111_000.0 * cos(Math.toRadians(lat)).coerceAtLeast(0.2))
         val url = "https://nominatim.openstreetmap.org/search?q=${AppHttp.encode(value.replace('_', ' '))}" +
-            "&format=jsonv2&addressdetails=1&limit=${maxResults.coerceIn(1, 50)}&bounded=1" +
+            "&format=jsonv2&addressdetails=1&extratags=1&limit=${maxResults.coerceIn(1, 50)}&bounded=1" +
             "&viewbox=${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}"
         AppHttp.throttle("nominatim.openstreetmap.org", 1_100)
         val arr = JSONArray(AppHttp.getText(url))
@@ -95,7 +97,11 @@ object NominatimSearch {
                     .map { addr?.optString(it).orEmpty() }
                     .firstOrNull { it.isNotBlank() }
                     .orEmpty()
-                val name = o.optString("name").ifBlank { road }
+                val extra = o.optJSONObject("extratags")
+                val name = o.optString("name")
+                    .ifBlank { extra?.optString("brand").orEmpty() }
+                    .ifBlank { unnamed.orEmpty() }
+                    .ifBlank { road }
                     .ifBlank { o.optString("display_name").substringBefore(',') }
                 val subtitle = listOf(road.takeIf { it != name }.orEmpty(), town)
                     .filter { it.isNotBlank() }

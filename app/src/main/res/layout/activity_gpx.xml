@@ -216,6 +216,7 @@
                                 android:paddingEnd="4dp">
 
                                 <TextView
+                                    android:id="@+id/map_results_heading"
                                     style="@style/SettingTitle"
                                     android:layout_width="0dp"
                                     android:layout_weight="1"
@@ -311,6 +312,7 @@
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/map_place_preview"
                                     style="@style/Widget.OpenCfMoto.Button.Outlined"
+                                    android:textSize="@dimen/btn_connect_text"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_marginStart="4dp"

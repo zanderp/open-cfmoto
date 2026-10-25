@@ -33,6 +33,10 @@
         <item name="colorSurfaceContainerHighest">@color/surface_high</item>
         <item name="colorOutline">@color/outline_strong</item>
         <item name="colorOutlineVariant">@color/outline</item>
+        <!-- Snackbars: ink bar, white text, cyan action. -->
+        <item name="colorSurfaceInverse">@color/ink</item>
+        <item name="colorOnSurfaceInverse">@color/on_ink</item>
+        <item name="colorPrimaryInverse">@color/accent</item>
 
         <item name="colorError">@color/status_error</item>
         <item name="colorOnError">@color/white</item>

@@ -1081,6 +1081,7 @@ class GpxDashUi(
             }
             OverpassClient.nearbyByTagAsync(
                 chip.query, loc.latitude, loc.longitude,
+                unnamed = NominatimSearch.chipLabel(context, chip),
                 onResult = { list ->
                     main.post {
                         if (!isAlive() || released) return@post
