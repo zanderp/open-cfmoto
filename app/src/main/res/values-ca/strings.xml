@@ -182,7 +182,6 @@
     <string name="gpx_navigate_to_parked_name">Navega fins a aparcat · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Navega fins a la bicicleta aparcada</string>
     <string name="gpx_update_parking_here">Actualitza l\'aparcament aquí</string>
-    <string name="gpx_navigate_home_name">Navega cap a l\'inici · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Necessito una ubicació GPS per marcar l\'aparcament</string>
     <string name="gpx_parking_spot_updated">Plaça d\'aparcament actualitzada</string>
     <string name="gpx_parking_spot_saved">Plaça d\'aparcament desada</string>

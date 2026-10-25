@@ -444,7 +444,7 @@ class MainActivity : AppCompatActivity() {
         bindTile(R.id.btn_aa_start, R.id.label_scan, R.drawable.ic_qr)
         bindTile(R.id.btn_hud_view, R.id.label_hud_view, R.drawable.ic_dash_screen)
         bindTile(R.id.btn_controls, R.id.label_controls, R.drawable.ic_dpad)
-        bindTile(R.id.btn_trip, R.id.label_trip, R.drawable.ic_speed)
+        bindTile(R.id.btn_go_home, R.id.label_go_home, R.drawable.ic_home)
         (findViewById<View>(R.id.btn_aa_stop) as? MaterialButton)?.setIconResource(R.drawable.ic_stop)
 
         // Bottom tabs (menu inflated here for the same reason as the icons above).
@@ -634,7 +634,8 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.row_screen_margins).setOnClickListener { ScreenMarginsActivity.start(this) }
 
-        findViewById<View>(R.id.btn_trip).setOnClickListener { TripActivity.start(this) }
+        // One tap home: the map opens on the route home (or asks where home is first).
+        findViewById<View>(R.id.btn_go_home).setOnClickListener { GpxActivity.startGoHome(this) }
 
         findViewById<Button>(R.id.btn_share_log).setOnClickListener { shareLog() }
 

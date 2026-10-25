@@ -527,21 +527,10 @@
                             android:paddingVertical="12dp">
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/gpx_set_home_hub"
-                                style="@style/Widget.OpenCfMoto.Button.Outlined"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_marginEnd="4dp"
-                                android:layout_weight="1"
-                                android:maxLines="2"
-                                android:text="@string/gpx_set_home_here" />
-
-                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/gpx_park_here"
                                 style="@style/Widget.OpenCfMoto.Button.Outlined"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
-                                android:layout_marginStart="4dp"
                                 android:layout_weight="1"
                                 android:maxLines="2"
                                 android:text="@string/gpx_mark_parking_here" />

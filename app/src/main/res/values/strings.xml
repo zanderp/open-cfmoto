@@ -184,7 +184,6 @@
     <string name="gpx_navigate_to_parked_name">Navigate to parked · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Navigate to parked bike</string>
     <string name="gpx_update_parking_here">Update parking here</string>
-    <string name="gpx_navigate_home_name">Navigate Home · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Need a GPS fix to mark parking</string>
     <string name="gpx_parking_spot_updated">Parking spot updated</string>
     <string name="gpx_parking_spot_saved">Parking spot saved</string>
@@ -770,6 +769,9 @@
     <string name="map_parked_cleared">Parked spot cleared</string>
     <string name="map_need_gps_home">Need a GPS fix to set Home</string>
     <string name="map_home_saved">Home saved</string>
+    <string name="settings_home_none">Not set yet: tap to choose it</string>
+    <string name="map_home_pick">Your home address</string>
+    <string name="map_home_first">Choose your home first</string>
     <string name="ctl_title">Controls</string>
     <string name="ctl_pad_title">Remote control</string>
     <string name="ctl_pad_desc">Drive Android Auto or the map from your phone, like with the bike\'s buttons.</string>
@@ -1128,7 +1130,6 @@
     <string name="about_original_title">Original project: OpenCfMoto</string>
     <string name="about_original_body">CF Liberty is built on OpenCfMoto by Alexandru. Join its Discord to talk bikes, and a tip supports its author.</string>
     <string name="me_support_original">Support OpenCfMoto</string>
-    <string name="home_trip_meter">Trip meter</string>
     <string name="rides_open_map">Open the map</string>
     <string name="rides_my_rides">My rides</string>
     <string name="map_results_title">Results</string>

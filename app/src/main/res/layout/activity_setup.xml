@@ -195,6 +195,31 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
+                        <LinearLayout
+                            android:id="@+id/nav_home_row"
+                            style="@style/IconRow">
+
+                            <ImageView
+                                style="@style/IconRowIcon"
+                                android:src="@drawable/ic_home" />
+
+                            <LinearLayout style="@style/IconRowText">
+
+                                <TextView
+                                    style="@style/IconRowTitle"
+                                    android:text="@string/dash_home" />
+
+                                <TextView
+                                    android:id="@+id/nav_home_desc"
+                                    style="@style/IconRowDesc"
+                                    android:text="@string/settings_home_none" />
+                            </LinearLayout>
+
+                            <ImageView style="@style/IconRowChevron" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
                         <LinearLayout style="@style/SettingBlock">
 
                             <TextView

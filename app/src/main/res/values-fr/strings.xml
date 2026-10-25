@@ -536,7 +536,6 @@
     <string name="gpx_update_parking_here">Mettre à jour l\'emplacement de la moto</string>
     <string name="gpx_navigate_to_parked_bike">Retourner à ma moto</string>
     <string name="gpx_navigate_to_parked_name">Retourner à ma moto · %1$s</string>
-    <string name="gpx_navigate_home_name">Rentrer à la maison · %1$s</string>
     <string name="gpx_no_favorites_yet">Aucun favori pour l\'instant.</string>
     <string name="gpx_no_history_yet">Aucun lieu récent.</string>
     <string name="gpx_no_results">Aucun résultat</string>
@@ -572,6 +571,9 @@
     <string name="map_parked_cleared">Emplacement de la moto oublié</string>
     <string name="map_need_gps_home">Il faut une position GPS pour définir la maison</string>
     <string name="map_home_saved">Maison enregistrée</string>
+    <string name="settings_home_none">Pas encore choisie : touchez pour la choisir</string>
+    <string name="map_home_pick">Adresse de votre maison</string>
+    <string name="map_home_first">Choisissez d\'abord votre maison</string>
     <string name="ctl_title">Commandes</string>
     <string name="ctl_pad_title">Télécommande</string>
     <string name="ctl_pad_desc">Pilotez Android Auto ou la carte depuis votre téléphone, comme avec les boutons de la moto.</string>
@@ -1096,7 +1098,6 @@
     <string name="about_original_title">Projet d\'origine : OpenCfMoto</string>
     <string name="about_original_body">CF Liberty est basé sur OpenCfMoto, créé par Alexandru. Rejoignez son Discord pour parler motos, et un don soutient son auteur.</string>
     <string name="me_support_original">Soutenir OpenCfMoto</string>
-    <string name="home_trip_meter">Compteur</string>
     <string name="rides_open_map">Voir la carte</string>
     <string name="rides_my_rides">Mes sorties</string>
     <string name="map_results_title">Résultats</string>

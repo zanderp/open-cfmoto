@@ -159,7 +159,6 @@
     <string name="gpx_navigate_to_parked_name">Navigálás a parkolthoz · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Navigálás a parkolt motorhoz</string>
     <string name="gpx_update_parking_here">Parkolás frissítése itt</string>
-    <string name="gpx_navigate_home_name">Navigálás haza · %1$s</string>
     <string name="gpx_need_gps_mark_parking">GPS jel kell a parkolás jelöléséhez</string>
     <string name="gpx_parking_spot_updated">Parkolóhely frissítve</string>
     <string name="gpx_parking_spot_saved">Parkolóhely mentve</string>

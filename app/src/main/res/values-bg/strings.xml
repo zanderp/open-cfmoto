@@ -166,7 +166,6 @@
     <string name="gpx_navigate_to_parked_name">Навигирай към паркиран · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Навигирай към паркиран мотор</string>
     <string name="gpx_update_parking_here">Обнови паркирането тук</string>
-    <string name="gpx_navigate_home_name">Навигирай към Начало · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Нужен е GPS сигнал за маркиране на паркиране</string>
     <string name="gpx_parking_spot_updated">Паркомястото е обновено</string>
     <string name="gpx_parking_spot_saved">Паркомястото е запазено</string>

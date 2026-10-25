@@ -166,7 +166,6 @@
     <string name="gpx_navigate_to_parked_name">Ir a la moto aparcada · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Ir a la moto aparcada</string>
     <string name="gpx_update_parking_here">Actualizar el aparcamiento aquí</string>
-    <string name="gpx_navigate_home_name">Ir a casa · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Hace falta señal GPS para marcar el aparcamiento</string>
     <string name="gpx_parking_spot_updated">Aparcamiento actualizado</string>
     <string name="gpx_parking_spot_saved">Aparcamiento guardado</string>

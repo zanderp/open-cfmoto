@@ -447,7 +447,6 @@
     <string name="gpx_navigate_to_parked_name">Naviga verso la moto parcheggiata · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Naviga verso la moto parcheggiata</string>
     <string name="gpx_update_parking_here">Aggiorna il parcheggio qui</string>
-    <string name="gpx_navigate_home_name">Naviga verso casa · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Serve un segnale GPS per segnare il parcheggio</string>
     <string name="gpx_parking_spot_updated">Posizione parcheggio aggiornata</string>
     <string name="gpx_parking_spot_saved">Posizione parcheggio salvata</string>

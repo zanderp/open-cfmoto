@@ -302,13 +302,13 @@
                         android:tag="tile">
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_trip"
+                            android:id="@+id/btn_go_home"
                             style="@style/Widget.OpenCfMoto.Button.IconTile" />
 
                         <TextView
-                            android:id="@+id/label_trip"
+                            android:id="@+id/label_go_home"
                             style="@style/TileLabel"
-                            android:text="@string/home_trip_meter" />
+                            android:text="@string/dash_home" />
                     </LinearLayout>
                 </LinearLayout>
 
