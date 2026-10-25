@@ -105,8 +105,6 @@
     <string name="gpx_project_gpx">Wyświetlaj GPX</string>
     <string name="gpx_map_settings">Ustawienia mapy</string>
     <string name="gpx_units">Jednostki</string>
-    <string name="gpx_metric">Metryczne</string>
-    <string name="gpx_imperial">Imperialne</string>
     <string name="gpx_voice_prompts">Komunikaty głosowe</string>
     <string name="gpx_on">Włączone</string>
     <string name="gpx_next_stop_details">Szczegóły następnego przystanku</string>
@@ -327,12 +325,6 @@
     <string name="trips_next_day">Następny dzień</string>
     <string name="trips_today">Dzisiaj</string>
     <string name="trips_no_rides_this_day">Brak wycieczek tego dnia.</string>
-    <string name="dashset_settings">Ustawienia</string>
-    <string name="dashset_theme">Motyw</string>
-    <string name="dashset_next_stop">Następny przystanek</string>
-    <string name="dashset_auto_finish">Automatyczne zakończenie</string>
-    <string name="dashset_chrome">Chrom</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Szukaj tutaj</string>
     <string name="dash_next_maneuver">Następny manewr</string>
     <string name="dash_time">CZAS</string>

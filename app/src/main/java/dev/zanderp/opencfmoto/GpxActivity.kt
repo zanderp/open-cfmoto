@@ -54,7 +54,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -74,18 +73,10 @@ import kotlin.math.roundToInt
  */
 class GpxActivity : AppCompatActivity() {
 
-    /** A yes/no map preference shown as a switch, and how to read its saved value. */
-    private class SwitchBinding(val switch: MaterialSwitch, val read: () -> Boolean)
-    private val switches = mutableListOf<SwitchBinding>()
-    /** True while [refreshSettingsUi] syncs the switches, so their listeners don't write back. */
-    private var syncingSwitches = false
-
     /** Sub-page → (title, page it goes back to; null = the map). */
     private val pages = mapOf(
         R.id.map_page_more to (R.string.map_more to null),
-        R.id.map_page_settings to (R.string.map_nav_settings to R.id.map_page_more),
         R.id.map_page_offline to (R.string.map_offline_row to R.id.map_page_more),
-        R.id.map_page_advanced to (R.string.map_advanced to R.id.map_page_settings),
     )
     /** Open sub-page, or null on the map. */
     private var openPage: Int? = null
@@ -264,9 +255,7 @@ class GpxActivity : AppCompatActivity() {
         // Map ⇄ pages: the toolbar arrow and system back step up one level; on the map, back first
         // closes the results or the picked place, then leaves.
         findViewById<View>(R.id.map_menu).setOnClickListener { showMapMenu(it) }
-        findViewById<View>(R.id.map_row_settings).setOnClickListener { showPage(R.id.map_page_settings) }
         findViewById<View>(R.id.map_row_offline).setOnClickListener { showPage(R.id.map_page_offline) }
-        findViewById<View>(R.id.map_row_advanced).setOnClickListener { showPage(R.id.map_page_advanced) }
         findViewById<View>(R.id.map_back).setOnClickListener {
             it.navHaptic()
             val page = openPage
@@ -340,7 +329,7 @@ class GpxActivity : AppCompatActivity() {
         searchEdit.setOnFocusChangeListener { _, focused ->
             if (!focused) hideSuggestions() else if (searchEdit.text.isNullOrEmpty()) showHomeSuggestion()
         }
-        wireSettingsSegments()
+        wireOfflineSegments()
         findViewById<MaterialButton>(R.id.gpx_park_here).setOnClickListener { markParkingHere() }
         goParkedBtn.setOnClickListener {
             // Walking back to the bike → navigate on the phone, not the (parked) bike screen.
@@ -378,22 +367,6 @@ class GpxActivity : AppCompatActivity() {
         offlineTrackBtn.setOnClickListener { downloadAreaAroundTrack() }
         offlineClearRasterBtn.setOnClickListener { clearRasterCache() }
 
-        val orsKeyEdit = findViewById<EditText>(R.id.gpx_ors_key)
-        orsKeyEdit.setText(MapPrefs.orsApiKey(this))
-        findViewById<MaterialButton>(R.id.gpx_ors_save).setOnClickListener {
-            val key = orsKeyEdit.text?.toString()?.trim().orEmpty()
-            MapPrefs.setOrsApiKey(this, key)
-            val msg = if (key.isEmpty()) {
-                "ORS key cleared — Avoid still works via free Valhalla routing"
-            } else {
-                "ORS key saved — stricter avoid highways/tolls enabled"
-            }
-            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-            currentFocus?.let {
-                (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
-                    .hideSoftInputFromWindow(it.windowToken, 0)
-            }
-        }
         findViewById<MaterialButton>(R.id.gpx_export_map).setOnClickListener { exportMapData() }
         findViewById<MaterialButton>(R.id.gpx_import_map).setOnClickListener {
             importMapLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -1257,85 +1230,8 @@ class GpxActivity : AppCompatActivity() {
     /** How deep [pageId] sits under the main page (0), so a step up slides back. */
     private fun depth(pageId: Int?): Int = if (pageId == null) 0 else 1 + depth(pages[pageId]?.second)
 
-    /** Yes/no preference as a switch row: the row toggles it, [write] saves and refreshes. */
-    private fun bindSwitch(rowId: Int, switchId: Int, read: () -> Boolean, write: (Boolean) -> Unit) {
-        val switch = findViewById<MaterialSwitch>(switchId)
-        findViewById<View>(rowId).setOnClickListener { switch.toggle() }
-        switch.setOnCheckedChangeListener { _, checked ->
-            if (!syncingSwitches && checked != read()) {
-                write(checked)
-                refreshSettingsUi()
-            }
-        }
-        switches += SwitchBinding(switch, read)
-    }
-
-    private fun wireSettingsSegments() {
-        findViewById<MaterialButton>(R.id.gpx_units_metric).setOnClickListener {
-            MapPrefs.setUnits(this, MapUnits.METRIC)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_units_imperial).setOnClickListener {
-            MapPrefs.setUnits(this, MapUnits.IMPERIAL)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_theme_auto).setOnClickListener {
-            NightPrefs.setTheme(this, MapTheme.AUTO)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_theme_day).setOnClickListener {
-            NightPrefs.setTheme(this, MapTheme.DAY)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_theme_night).setOnClickListener {
-            NightPrefs.setTheme(this, MapTheme.NIGHT)
-            refreshSettingsUi()
-        }
-        bindSwitch(R.id.map_voice_row, R.id.gpx_voice_switch, { MapPrefs.voicePrompts(this) }) {
-            MapPrefs.setVoicePrompts(this, it)
-        }
-        bindSwitch(R.id.map_next_stop_row, R.id.gpx_next_stop_switch, { MapPrefs.showNextStop(this) }) {
-            MapPrefs.setShowNextStop(this, it)
-        }
-        bindSwitch(R.id.map_auto_finish_row, R.id.gpx_auto_finish_switch, { MapPrefs.autoFinishOnArrive(this) }) {
-            MapPrefs.setAutoFinishOnArrive(this, it)
-        }
-        bindSwitch(R.id.map_buildings_row, R.id.gpx_buildings_switch, { MapPrefs.buildings3d(this) }) {
-            MapPrefs.setBuildings3d(this, it)
-        }
-        bindSwitch(R.id.map_bike_classic_row, R.id.gpx_bike_classic_switch, { MapPrefs.bikeClassicMap(this) }) {
-            MapPrefs.setBikeClassicMap(this, it)
-        }
-        bindSwitch(R.id.map_tolls_row, R.id.gpx_avoid_tolls_switch, { MapPrefs.avoidTolls(this) }) {
-            MapPrefs.setAvoidTolls(this, it)
-        }
-        bindSwitch(R.id.map_hwy_row, R.id.gpx_avoid_hwy_switch, { MapPrefs.avoidHighways(this) }) {
-            MapPrefs.setAvoidHighways(this, it)
-        }
-        findViewById<MaterialButton>(R.id.gpx_chrome_dark).setOnClickListener {
-            MapPrefs.setChrome(this, MapChrome.DARK)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_chrome_black).setOnClickListener {
-            MapPrefs.setChrome(this, MapChrome.BLACK)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_chrome_slate).setOnClickListener {
-            MapPrefs.setChrome(this, MapChrome.SLATE)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_chrome_forest).setOnClickListener {
-            MapPrefs.setChrome(this, MapChrome.FOREST)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_route_fast).setOnClickListener {
-            MapPrefs.setRouteMode(this, RouteMode.FAST)
-            refreshSettingsUi()
-        }
-        findViewById<MaterialButton>(R.id.gpx_route_fun).setOnClickListener {
-            MapPrefs.setRouteMode(this, RouteMode.FUN)
-            refreshSettingsUi()
-        }
+    /** Offline area size and detail. */
+    private fun wireOfflineSegments() {
         findViewById<MaterialButton>(R.id.gpx_offline_detail_std).setOnClickListener {
             offlineHighDetail = false
             refreshOfflineControls()
@@ -1377,36 +1273,6 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun refreshSettingsUi() {
-        highlight(
-            MapPrefs.units(this),
-            R.id.gpx_units_metric to MapUnits.METRIC,
-            R.id.gpx_units_imperial to MapUnits.IMPERIAL,
-        )
-        highlight(
-            NightPrefs.theme(this),
-            R.id.gpx_theme_auto to MapTheme.AUTO,
-            R.id.gpx_theme_day to MapTheme.DAY,
-            R.id.gpx_theme_night to MapTheme.NIGHT,
-        )
-        highlight(
-            MapPrefs.chrome(this),
-            R.id.gpx_chrome_dark to MapChrome.DARK,
-            R.id.gpx_chrome_black to MapChrome.BLACK,
-            R.id.gpx_chrome_slate to MapChrome.SLATE,
-            R.id.gpx_chrome_forest to MapChrome.FOREST,
-        )
-        val routeMode = MapPrefs.routeMode(this)
-        highlight(
-            routeMode,
-            R.id.gpx_route_fast to RouteMode.FAST,
-            R.id.gpx_route_fun to RouteMode.FUN,
-        )
-        findViewById<TextView>(R.id.map_route_desc).setText(
-            if (routeMode == RouteMode.FUN) R.string.map_route_fun_desc else R.string.map_route_fast_desc,
-        )
-        syncingSwitches = true
-        for (binding in switches) binding.switch.isChecked = binding.read()
-        syncingSwitches = false
         refreshOfflineControls()
         refreshOfflineList()
         corridorBtn.text = if (corridorPois.isEmpty()) {

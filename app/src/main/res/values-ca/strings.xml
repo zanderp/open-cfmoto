@@ -134,8 +134,6 @@
     <string name="gpx_project_gpx">Projecte GPX</string>
     <string name="gpx_map_settings">Configuració del mapa</string>
     <string name="gpx_units">Unitats</string>
-    <string name="gpx_metric">Mètric</string>
-    <string name="gpx_imperial">Imperial</string>
     <string name="gpx_voice_prompts">Indicacions de veu</string>
     <string name="gpx_on">Activat</string>
     <string name="gpx_next_stop_details">Detalls de la propera parada</string>
@@ -474,12 +472,6 @@
     <string name="trips_export_failed">Error d\'exportació: %1$s</string>
     <string name="trips_delete_trip_title">Voleu suprimir el viatge?</string>
     <string name="trips_delete">Suprimir</string>
-    <string name="dashset_settings">Paràmetres</string>
-    <string name="dashset_theme">Tema</string>
-    <string name="dashset_next_stop">Propera parada</string>
-    <string name="dashset_auto_finish">Finalització automàtica</string>
-    <string name="dashset_chrome">Crom</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Cerca aquí</string>
     <string name="dash_next_maneuver">Propera maniobra</string>
     <string name="dash_time">HORA</string>

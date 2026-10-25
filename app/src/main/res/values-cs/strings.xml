@@ -102,8 +102,6 @@
     <string name="gpx_project_gpx">Projekt GPX</string>
     <string name="gpx_map_settings">Nastavení mapy</string>
     <string name="gpx_units">Jednotky</string>
-    <string name="gpx_metric">Metrické</string>
-    <string name="gpx_imperial">Imperiální</string>
     <string name="gpx_voice_prompts">Hlasové příkazy</string>
     <string name="gpx_on">Zapnuto</string>
     <string name="gpx_next_stop_details">Podrobnosti o další zastávce</string>
@@ -295,12 +293,6 @@
     <string name="trips_next_day">Další den</string>
     <string name="trips_today">Dnes</string>
     <string name="trips_no_rides_this_day">Tento den bez jízdy.</string>
-    <string name="dashset_settings">Nastavení</string>
-    <string name="dashset_theme">Téma</string>
-    <string name="dashset_next_stop">Další zastávka</string>
-    <string name="dashset_auto_finish">Automatické dokončení</string>
-    <string name="dashset_chrome">Motiv</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Hledejte zde</string>
     <string name="dash_next_maneuver">Další manévr</string>
     <string name="dash_time">ČAS</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Map screen: a real map on the phone with the search on top and one panel at the bottom (ride,
-     search results, or the place you picked). Places, GPX tracks, offline maps and settings live on
+     search results, or the place you picked). Places, GPX tracks and offline maps live on
      the "More options" page; every page is part of this same layout (GpxActivity.showPage()), so
      every existing control id and its wiring stays as it was. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -676,7 +676,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Offline maps + settings -->
+                <!-- Offline maps -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
@@ -709,167 +709,10 @@
 
                             <ImageView style="@style/IconRowChevron" />
                         </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_row_settings"
-                            style="@style/IconRow">
-
-                            <ImageView
-                                style="@style/IconRowIcon"
-                                android:src="@drawable/ic_settings" />
-
-                            <LinearLayout style="@style/IconRowText">
-
-                                <TextView
-                                    style="@style/IconRowTitle"
-                                    android:text="@string/map_nav_settings" />
-
-                                <TextView
-                                    style="@style/IconRowDesc"
-                                    android:text="@string/map_nav_settings_desc" />
-                            </LinearLayout>
-
-                            <ImageView style="@style/IconRowChevron" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-        </ScrollView>
-
-        <!-- ============================== Navigation settings ============================== -->
-        <ScrollView
-            android:id="@+id/map_page_settings"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="24dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <LinearLayout style="@style/SettingBlock">
-
-                            <TextView
-                                style="@style/SettingTitle"
-                                android:text="@string/gpx_route_mode" />
-
-                            <TextView
-                                android:id="@+id/map_route_desc"
-                                style="@style/SettingDesc"
-                                android:text="@string/map_route_fast_desc" />
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_route_fast"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_fast" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_route_fun"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_fun" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_tolls_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_avoid_tolls" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_avoid_tolls_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_hwy_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_avoid_highways" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_avoid_hwy_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_voice_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_voice_prompts" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_voice_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout style="@style/SettingBlock">
-
-                            <TextView
-                                style="@style/SettingTitle"
-                                android:text="@string/gpx_units" />
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_units_metric"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/map_units_km" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_units_imperial"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/map_units_mi" />
-                            </LinearLayout>
-                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Map data tools. -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
@@ -877,27 +720,43 @@
                     android:layout_marginTop="16dp">
 
                     <LinearLayout
-                        android:id="@+id/map_row_advanced"
-                        style="@style/IconRow">
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
 
-                        <ImageView
-                            style="@style/IconRowIcon"
-                            android:src="@drawable/ic_settings" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gpx_corridor_poi"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/gpx_download_roadside_poi_track" />
 
-                        <LinearLayout style="@style/IconRowText">
+                        <View style="@style/RowDivider" />
 
-                            <TextView
-                                style="@style/IconRowTitle"
-                                android:text="@string/map_advanced" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gpx_export_map"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/gpx_export_map_data" />
 
-                            <TextView
-                                style="@style/IconRowDesc"
-                                android:text="@string/map_advanced_desc" />
-                        </LinearLayout>
+                        <View style="@style/RowDivider" />
 
-                        <ImageView style="@style/IconRowChevron" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gpx_import_map"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/gpx_import_map_data" />
+
+                        <View style="@style/RowDivider" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gpx_clear_parked"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/gpx_clear_parked_spot" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/SettingHelp"
+                    android:layout_marginTop="16dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/gpx_map_gpx_uses_maplibre_vector_tiles_online_and_op" />
             </LinearLayout>
         </ScrollView>
 
@@ -1024,260 +883,5 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- ============================== Advanced ============================== -->
-        <ScrollView
-            android:id="@+id/map_page_advanced"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="24dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <LinearLayout style="@style/SettingBlock">
-
-                            <TextView
-                                style="@style/SettingTitle"
-                                android:text="@string/controls_map_theme" />
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_theme_auto"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/controls_auto" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_theme_day"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/controls_day" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_theme_night"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/controls_night" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_next_stop_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_next_stop_details" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_next_stop_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_auto_finish_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_auto_finish_on_arrive" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_auto_finish_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_buildings_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_3d_buildings" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_buildings_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout style="@style/SettingBlock">
-
-                            <TextView
-                                style="@style/SettingTitle"
-                                android:text="@string/gpx_dash_chrome" />
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_chrome_dark"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_dark" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_chrome_black"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_black" />
-                            </LinearLayout>
-
-                            <LinearLayout style="@style/ChoiceRow">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_chrome_slate"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_slate" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/gpx_chrome_forest"
-                                    style="@style/Widget.OpenCfMoto.Choice"
-                                    android:text="@string/gpx_forest" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <View style="@style/RowDivider" />
-
-                        <LinearLayout
-                            android:id="@+id/map_bike_classic_row"
-                            style="@style/SwitchRow">
-
-                            <LinearLayout style="@style/SwitchRowText">
-
-                                <TextView
-                                    style="@style/SettingTitle"
-                                    android:text="@string/gpx_bike_classic_map" />
-
-                                <TextView
-                                    style="@style/SettingDesc"
-                                    android:text="@string/gpx_bike_classic_map_desc" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/gpx_bike_classic_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
-
-                    <LinearLayout style="@style/SettingBlock">
-
-                        <TextView
-                            style="@style/SettingTitle"
-                            android:text="@string/gpx_routing" />
-
-                        <TextView
-                            style="@style/SettingDesc"
-                            android:text="@string/gpx_advanced_optional_personal_openrouteservice_key_" />
-
-                        <EditText
-                            android:id="@+id/gpx_ors_key"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_search_field"
-                            android:hint="@string/gpx_openrouteservice_api_key"
-                            android:inputType="textNoSuggestions"
-                            android:maxLines="1"
-                            android:minHeight="48dp"
-                            android:paddingHorizontal="14dp"
-                            android:textColor="@color/text_primary"
-                            android:textColorHint="@color/text_secondary"
-                            android:textSize="15sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_ors_save"
-                            style="@style/Widget.OpenCfMoto.Button.Outlined"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/gpx_save_routing_key" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_corridor_poi"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/gpx_download_roadside_poi_track" />
-
-                        <View style="@style/RowDivider" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_export_map"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/gpx_export_map_data" />
-
-                        <View style="@style/RowDivider" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_import_map"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/gpx_import_map_data" />
-
-                        <View style="@style/RowDivider" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_clear_parked"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/gpx_clear_parked_spot" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    style="@style/SettingHelp"
-                    android:layout_marginTop="16dp"
-                    android:paddingHorizontal="4dp"
-                    android:text="@string/gpx_map_gpx_uses_maplibre_vector_tiles_online_and_op" />
-            </LinearLayout>
-        </ScrollView>
     </FrameLayout>
 </LinearLayout>

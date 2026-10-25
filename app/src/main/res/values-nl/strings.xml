@@ -102,8 +102,6 @@
     <string name="gpx_project_gpx">Project-GPX</string>
     <string name="gpx_map_settings">Kaartinstellingen</string>
     <string name="gpx_units">Eenheden</string>
-    <string name="gpx_metric">Metrisch</string>
-    <string name="gpx_imperial">Imperiaal</string>
     <string name="gpx_voice_prompts">Gesproken aanwijzingen</string>
     <string name="gpx_on">Op</string>
     <string name="gpx_next_stop_details">Gegevens volgende stop</string>
@@ -295,12 +293,6 @@
     <string name="trips_next_day">Volgende dag</string>
     <string name="trips_today">Vandaag</string>
     <string name="trips_no_rides_this_day">Geen ritten deze dag.</string>
-    <string name="dashset_settings">Instellingen</string>
-    <string name="dashset_theme">Thema</string>
-    <string name="dashset_next_stop">Volgende halte</string>
-    <string name="dashset_auto_finish">Automatische voltooiing</string>
-    <string name="dashset_chrome">Chroom</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Zoek hier</string>
     <string name="dash_next_maneuver">Volgende manoeuvre</string>
     <string name="dash_time">TIJD</string>

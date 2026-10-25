@@ -102,8 +102,6 @@
     <string name="gpx_project_gpx">Rouler cette trace</string>
     <string name="gpx_map_settings">Paramètres de la carte</string>
     <string name="gpx_units">Unités</string>
-    <string name="gpx_metric">Métrique</string>
-    <string name="gpx_imperial">Impérial</string>
     <string name="gpx_voice_prompts">Instructions vocales</string>
     <string name="gpx_on">Activé</string>
     <string name="gpx_next_stop_details">Détails de la prochaine étape</string>
@@ -297,12 +295,6 @@
     <string name="trips_next_day">Jour suivant</string>
     <string name="trips_today">Aujourd\'hui</string>
     <string name="trips_no_rides_this_day">Pas de balade ce jour.</string>
-    <string name="dashset_settings">Paramètres</string>
-    <string name="dashset_theme">Thème</string>
-    <string name="dashset_next_stop">Prochain arrêt</string>
-    <string name="dashset_auto_finish">Fin automatique</string>
-    <string name="dashset_chrome">Chrome</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Rechercher ici</string>
     <string name="dash_next_maneuver">Prochaine manœuvre</string>
     <string name="dash_time">DURÉE</string>
@@ -332,11 +324,6 @@
     <string name="dash_follow">Suivre</string>
     <string name="dash_heading_up">Cap en haut</string>
     <string name="dash_close">Fermer</string>
-    <string name="dashset_group_route">Itinéraire</string>
-    <string name="dashset_group_guidance">Guidage</string>
-    <string name="dashset_group_display">Affichage</string>
-    <string name="dashset_yes">Oui</string>
-    <string name="dashset_no">Non</string>
     <string name="row_saved_place_name_e_g_home">Nom (ex. Maison)</string>
     <string name="row_saved_place_address_or_place">Adresse ou lieu</string>
     <string name="dash_cancel">Annuler</string>
@@ -503,6 +490,9 @@
 
     <!-- Paramètres : page principale courte + réglages experts -->
     <string name="settings_general">Général</string>
+    <string name="settings_navigation">Navigation</string>
+    <string name="settings_cat_map">Carte et guidage</string>
+    <string name="settings_cat_map_desc">Prochain arrêt, arrivée, bâtiments 3D, couleurs, clé d\'itinéraire</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_help">Aide</string>
     <string name="set_autoconnect">Connexion automatique</string>
@@ -569,10 +559,6 @@
     <string name="map_recent">Récents</string>
     <string name="map_offline_row">Cartes hors ligne</string>
     <string name="map_offline_row_desc">Pour rouler sans réseau</string>
-    <string name="map_nav_settings">Réglages de navigation</string>
-    <string name="map_nav_settings_desc">Type de route, péages, voix, unités</string>
-    <string name="map_advanced">Options avancées de la carte</string>
-    <string name="map_advanced_desc">Thème, couleurs, clé de routage, données</string>
     <string name="map_more">Plus d\'options</string>
     <string name="map_go">Y aller</string>
     <string name="map_add_favorite">Ajouter aux favoris</string>

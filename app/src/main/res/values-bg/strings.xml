@@ -121,8 +121,6 @@
     <string name="gpx_project_gpx">Прожектирай GPX</string>
     <string name="gpx_map_settings">Настройки на картата</string>
     <string name="gpx_units">Мерни единици</string>
-    <string name="gpx_metric">Метрични</string>
-    <string name="gpx_imperial">Имперски</string>
     <string name="gpx_voice_prompts">Гласови подсказки</string>
     <string name="gpx_on">Вкл</string>
     <string name="gpx_next_stop_details">Детайли за следваща спирка</string>
@@ -439,12 +437,6 @@
     <string name="trips_export_failed">Неуспешно експортиране: %1$s</string>
     <string name="trips_delete_trip_title">Изтриване на пътуването?</string>
     <string name="trips_delete">Изтрий</string>
-    <string name="dashset_settings">Настройки</string>
-    <string name="dashset_theme">Тема</string>
-    <string name="dashset_next_stop">Следваща спирка</string>
-    <string name="dashset_auto_finish">Автоматично приключване</string>
-    <string name="dashset_chrome">Интерфейс</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Търсене тук</string>
     <string name="dash_next_maneuver">Следваща маневра</string>
     <string name="dash_time">ВРЕМЕ</string>

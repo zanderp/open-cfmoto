@@ -114,8 +114,6 @@
     <string name="gpx_project_gpx">GPX vetítése</string>
     <string name="gpx_map_settings">Térkép beállítások</string>
     <string name="gpx_units">Egységek</string>
-    <string name="gpx_metric">Metrikus</string>
-    <string name="gpx_imperial">Angolszász</string>
     <string name="gpx_voice_prompts">Hangutasítások</string>
     <string name="gpx_on">Bekapcsolva</string>
     <string name="gpx_next_stop_details">Következő megálló részletei</string>
@@ -424,12 +422,6 @@
     <string name="trips_export_failed">Export sikertelen: %1$s</string>
     <string name="trips_delete_trip_title">Túra törlése?</string>
     <string name="trips_delete">Törlés</string>
-    <string name="dashset_settings">Beállítások</string>
-    <string name="dashset_theme">Téma</string>
-    <string name="dashset_next_stop">Következő megálló</string>
-    <string name="dashset_auto_finish">Automatikus befejezés</string>
-    <string name="dashset_chrome">Megjelenés</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Keresés itt</string>
     <string name="dash_next_maneuver">Következő manőver</string>
     <string name="dash_time">IDŐ</string>

@@ -107,8 +107,6 @@
     <string name="gpx_project_gpx">GPX yansıt</string>
     <string name="gpx_map_settings">Harita ayarları</string>
     <string name="gpx_units">Birimler</string>
-    <string name="gpx_metric">Metrik</string>
-    <string name="gpx_imperial">Imperial</string>
     <string name="gpx_voice_prompts">Sesli uyarılar</string>
     <string name="gpx_on">Açık</string>
     <string name="gpx_next_stop_details">Sonraki durak detayları</string>
@@ -310,12 +308,6 @@
     <string name="trips_str_2">›</string>
     <string name="trips_today">Bugün</string>
     <string name="trips_no_rides_this_day">Bugün yapılmış sürüş yok.</string>
-    <string name="dashset_settings">Ayarlar</string>
-    <string name="dashset_theme">Tema</string>
-    <string name="dashset_next_stop">Sonraki durak</string>
-    <string name="dashset_auto_finish">Otomatik bitir</string>
-    <string name="dashset_chrome">Ara yüz</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Burada ara</string>
     <string name="dash_next_maneuver">Sonraki manevra</string>
     <string name="dash_time">ZAMAN</string>

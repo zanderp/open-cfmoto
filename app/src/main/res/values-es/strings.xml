@@ -121,8 +121,6 @@
     <string name="gpx_project_gpx">Proyectar GPX</string>
     <string name="gpx_map_settings">Configuración del mapa</string>
     <string name="gpx_units">Unidades</string>
-    <string name="gpx_metric">Métrico</string>
-    <string name="gpx_imperial">Imperial</string>
     <string name="gpx_voice_prompts">Indicaciones de voz</string>
     <string name="gpx_on">Activado</string>
     <string name="gpx_next_stop_details">Detalles de la próxima parada</string>
@@ -436,12 +434,6 @@
     <string name="trips_export_failed">Error al exportar: %1$s</string>
     <string name="trips_delete_trip_title">¿Eliminar el viaje?</string>
     <string name="trips_delete">Eliminar</string>
-    <string name="dashset_settings">Ajustes</string>
-    <string name="dashset_theme">Tema</string>
-    <string name="dashset_next_stop">Próxima parada</string>
-    <string name="dashset_auto_finish">Finalizar automáticamente</string>
-    <string name="dashset_chrome">Interfaz</string>
-    <string name="dashset_3d">3D</string>
     <string name="dash_search_here">Busca aquí</string>
     <string name="dash_next_maneuver">Próxima maniobra</string>
     <string name="dash_time">TIEMPO</string>

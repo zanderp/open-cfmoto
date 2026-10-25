@@ -1025,7 +1025,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <include layout="@layout/include_gpx_dash_settings" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

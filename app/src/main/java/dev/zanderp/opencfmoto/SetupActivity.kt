@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -57,6 +58,7 @@ class SetupActivity : AppCompatActivity() {
         R.id.hub_supported to (R.id.section_supported to R.string.setup_supported_bikes),
         R.id.hub_expert to (R.id.settings_expert to R.string.settings_expert),
         R.id.hub_display to (R.id.section_display to R.string.settings_cat_display),
+        R.id.hub_map to (R.id.section_map to R.string.settings_cat_map),
         R.id.hub_bike to (R.id.section_bike to R.string.settings_cat_bike),
         R.id.hub_connection to (R.id.section_connection to R.string.settings_cat_connection),
         R.id.hub_battery to (R.id.section_battery to R.string.settings_cat_battery),
@@ -65,7 +67,7 @@ class SetupActivity : AppCompatActivity() {
     )
     /** Rows listed under "Expert settings": going back from them returns to that list. */
     private val expertRows = setOf(
-        R.id.hub_display, R.id.hub_bike, R.id.hub_connection,
+        R.id.hub_display, R.id.hub_map, R.id.hub_bike, R.id.hub_connection,
         R.id.hub_battery, R.id.hub_privacy, R.id.hub_advanced,
     )
     /** Row of the open page, or null on the main page. */
@@ -144,6 +146,7 @@ class SetupActivity : AppCompatActivity() {
         bindSwitch(R.id.nontouch_row, R.id.nontouch_switch, { AppSettings.forceNonTouch(this) }, ::setForceNonTouch)
         bindSwitch(R.id.forcetouch_row, R.id.forcetouch_switch, { AppSettings.forceTouch(this) }, ::setForceTouch)
         bindSwitch(R.id.btclock_row, R.id.btclock_switch, { AppSettings.bluetoothClockSync(this) }, ::setBtClock)
+        wireNavigation()
 
         findViewById<MaterialButton>(R.id.quality_smooth).setOnClickListener { setQuality(VideoQuality.SMOOTH) }
         findViewById<MaterialButton>(R.id.quality_balanced).setOnClickListener { setQuality(VideoQuality.BALANCED) }
@@ -275,6 +278,60 @@ class SetupActivity : AppCompatActivity() {
             if (!syncingSwitches && checked != read()) write(checked)
         }
         switches += SwitchBinding(switch, read)
+    }
+
+    /**
+     * Navigation (main page) and "Map and guidance" (expert): the same map preferences the map and
+     * the bike read when a ride starts, so nothing on the map itself needs a setting.
+     */
+    private fun wireNavigation() {
+        fun choice(id: Int, write: () -> Unit) = findViewById<MaterialButton>(id).setOnClickListener {
+            write()
+            refreshOptions()
+        }
+        choice(R.id.nav_route_fast) { MapPrefs.setRouteMode(this, RouteMode.FAST) }
+        choice(R.id.nav_route_fun) { MapPrefs.setRouteMode(this, RouteMode.FUN) }
+        choice(R.id.nav_units_metric) { MapPrefs.setUnits(this, MapUnits.METRIC) }
+        choice(R.id.nav_units_imperial) { MapPrefs.setUnits(this, MapUnits.IMPERIAL) }
+        choice(R.id.mapx_chrome_dark) { MapPrefs.setChrome(this, MapChrome.DARK) }
+        choice(R.id.mapx_chrome_black) { MapPrefs.setChrome(this, MapChrome.BLACK) }
+        choice(R.id.mapx_chrome_slate) { MapPrefs.setChrome(this, MapChrome.SLATE) }
+        choice(R.id.mapx_chrome_forest) { MapPrefs.setChrome(this, MapChrome.FOREST) }
+        bindSwitch(R.id.nav_tolls_row, R.id.nav_tolls_switch, { MapPrefs.avoidTolls(this) }) {
+            MapPrefs.setAvoidTolls(this, it)
+        }
+        bindSwitch(R.id.nav_hwy_row, R.id.nav_hwy_switch, { MapPrefs.avoidHighways(this) }) {
+            MapPrefs.setAvoidHighways(this, it)
+        }
+        bindSwitch(R.id.nav_voice_row, R.id.nav_voice_switch, { MapPrefs.voicePrompts(this) }) {
+            MapPrefs.setVoicePrompts(this, it)
+        }
+        bindSwitch(R.id.mapx_next_stop_row, R.id.mapx_next_stop_switch, { MapPrefs.showNextStop(this) }) {
+            MapPrefs.setShowNextStop(this, it)
+        }
+        bindSwitch(R.id.mapx_auto_finish_row, R.id.mapx_auto_finish_switch, { MapPrefs.autoFinishOnArrive(this) }) {
+            MapPrefs.setAutoFinishOnArrive(this, it)
+        }
+        bindSwitch(R.id.mapx_buildings_row, R.id.mapx_buildings_switch, { MapPrefs.buildings3d(this) }) {
+            MapPrefs.setBuildings3d(this, it)
+        }
+        bindSwitch(R.id.mapx_classic_row, R.id.mapx_classic_switch, { MapPrefs.bikeClassicMap(this) }) {
+            MapPrefs.setBikeClassicMap(this, it)
+        }
+        val orsKey = findViewById<EditText>(R.id.mapx_ors_key)
+        orsKey.setText(MapPrefs.orsApiKey(this))
+        findViewById<MaterialButton>(R.id.mapx_ors_save).setOnClickListener {
+            val key = orsKey.text?.toString()?.trim().orEmpty()
+            MapPrefs.setOrsApiKey(this, key)
+            val msg = if (key.isEmpty()) {
+                "ORS key cleared — Avoid still works via free Valhalla routing"
+            } else {
+                "ORS key saved — stricter avoid highways/tolls enabled"
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(orsKey.windowToken, 0)
+        }
     }
 
     /** Write the portable settings JSON and open the system share sheet (Discord, Drive, …). */
@@ -587,6 +644,21 @@ class SetupActivity : AppCompatActivity() {
             R.id.theme_auto to MapTheme.AUTO,
             R.id.theme_day to MapTheme.DAY,
             R.id.theme_night to MapTheme.NIGHT)
+        val routeMode = MapPrefs.routeMode(this)
+        highlight(routeMode,
+            R.id.nav_route_fast to RouteMode.FAST,
+            R.id.nav_route_fun to RouteMode.FUN)
+        findViewById<TextView>(R.id.nav_route_desc).setText(
+            if (routeMode == RouteMode.FUN) R.string.map_route_fun_desc else R.string.map_route_fast_desc,
+        )
+        highlight(MapPrefs.units(this),
+            R.id.nav_units_metric to MapUnits.METRIC,
+            R.id.nav_units_imperial to MapUnits.IMPERIAL)
+        highlight(MapPrefs.chrome(this),
+            R.id.mapx_chrome_dark to MapChrome.DARK,
+            R.id.mapx_chrome_black to MapChrome.BLACK,
+            R.id.mapx_chrome_slate to MapChrome.SLATE,
+            R.id.mapx_chrome_forest to MapChrome.FOREST)
         highlight(dbl,
             R.id.dbltap_fast to DoubleTapDelay.FAST,
             R.id.dbltap_normal to DoubleTapDelay.NORMAL,
