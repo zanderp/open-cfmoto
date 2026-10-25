@@ -65,37 +65,48 @@ object NominatimSearch {
     }
 
     /**
-     * As-you-type suggestions: Photon, ranked like [search]. Photon forgives typos ("Dijin" →
-     * Dijon, "Lyom" → Lyon); a second, towns-only query finds the city a typo meant even when
-     * places nearby look closer to what was typed. Photon only: Nominatim's usage policy forbids
-     * autocomplete.
+     * As-you-type suggestions: Photon, ranked like [search], in up to two answers. Photon forgives
+     * typos ("Dijin" → Dijon, "Lyom" → Lyon); the second, towns-only query finds the city a typo
+     * meant even when places nearby look closer to what was typed. Photon only: Nominatim's usage
+     * policy forbids autocomplete.
      */
     fun suggestAsync(
         query: String,
         nearLat: Double? = null,
         nearLon: Double? = null,
+        /** False once a newer question was asked: the towns-only query is then skipped. */
+        isCurrent: () -> Boolean = { true },
         onResult: (List<MapPlace>) -> Unit,
         onError: (String) -> Unit,
     ) {
         thread(name = "place-suggest") {
-            try {
-                onResult(suggest(query, nearLat, nearLon))
+            val q = query.trim()
+            if (q.isEmpty()) {
+                onResult(emptyList())
+                return@thread
+            }
+            val key = "s|" + cacheKey(q, nearLat, nearLon)
+            cacheGet(key)?.let {
+                onResult(it)
+                return@thread
+            }
+            // First answer as soon as the general query is back: it is what makes the list live.
+            val general = try {
+                fetchPhoton(q, nearLat, nearLon, limit = 6, settlementsOnly = false)
             } catch (e: Exception) {
                 onError(e.message ?: "Search failed")
+                return@thread
             }
+            if (!isCurrent()) return@thread
+            onResult(rankScored(general, q, nearLat, nearLon, typing = true).take(6))
+            // Then the towns-only query refines it; failing, the first answer simply stays.
+            val towns = runCatching {
+                fetchPhoton(q, nearLat, nearLon, limit = 4, settlementsOnly = true)
+            }.getOrNull() ?: return@thread
+            val result = rankScored(general + towns, q, nearLat, nearLon, typing = true).take(6)
+            if (result.isNotEmpty()) cachePut(key, result)
+            if (isCurrent()) onResult(result)
         }
-    }
-
-    private fun suggest(query: String, nearLat: Double?, nearLon: Double?): List<MapPlace> {
-        val q = query.trim()
-        if (q.isEmpty()) return emptyList()
-        val key = "s|" + cacheKey(q, nearLat, nearLon)
-        cacheGet(key)?.let { return it }
-        val found = fetchPhoton(q, nearLat, nearLon, limit = 6, settlementsOnly = false) +
-            fetchPhoton(q, nearLat, nearLon, limit = 4, settlementsOnly = true)
-        val result = rankScored(found, q, nearLat, nearLon, typing = true).take(6)
-        if (result.isNotEmpty()) cachePut(key, result)
-        return result
     }
 
     /**

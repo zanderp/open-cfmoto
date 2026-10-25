@@ -358,6 +358,11 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:minHeight="56dp"
                         android:orientation="horizontal"
@@ -388,6 +393,22 @@
                             android:textColor="@color/text_primary"
                             android:textColorHint="@color/text_secondary"
                             android:textSize="16sp" />
+                    </LinearLayout>
+
+                    <!-- Suggestions while typing, right under the bar (filled by MainActivity). -->
+                    <View
+                        android:id="@+id/rides_suggest_divider"
+                        style="@style/RowDivider"
+                        android:layout_marginStart="0dp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/rides_suggest_box"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="8dp"
+                        android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

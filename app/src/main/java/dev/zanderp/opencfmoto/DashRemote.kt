@@ -14,12 +14,24 @@ package dev.zanderp.opencfmoto
 object DashRemote {
     @Volatile private var handler: ((String) -> Unit)? = null
     @Volatile private var typeOnPhone: (() -> Unit)? = null
+    @Volatile private var placeHandler: ((MapPlace) -> Unit)? = null
 
     /** True when a dash is bound and can receive a search (e.g. projected to the bike). */
     val isAvailable: Boolean get() = handler != null
 
     fun setHandler(h: ((String) -> Unit)?) {
         handler = h
+    }
+
+    fun setPlaceHandler(h: ((MapPlace) -> Unit)?) {
+        placeHandler = h
+    }
+
+    /** Show [place]'s card on the active dash (a suggestion picked on the phone). */
+    fun submitPlace(place: MapPlace): Boolean {
+        val h = placeHandler ?: return false
+        h(place)
+        return true
     }
 
     fun setTypeOnPhoneHandler(h: (() -> Unit)?) {

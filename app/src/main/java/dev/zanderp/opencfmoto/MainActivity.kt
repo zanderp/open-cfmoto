@@ -31,6 +31,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import java.io.File
@@ -63,6 +64,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prober: EasyConnProber
     private var bleWakeUp: BleWakeUp? = null
     private val ts = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    /** Suggestions under the Rides tab's search bar. */
+    private lateinit var ridesSuggester: PlaceSuggester
     /** True when the pending QR scan should kick off the Android Auto flow (vs the mirror path). */
     private var pendingAaStart = false
     /** Guards the "close the official CFMoto app" prompt so it shows once per error, not every redraw. */
@@ -562,8 +565,27 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_controls).setOnClickListener { startActivity(Intent(this, ControlsActivity::class.java)) }
         val destField = findViewById<android.widget.EditText>(R.id.et_destination)
         destField?.setOnEditorActionListener { _, _, _ ->
+            ridesSuggester.stop()
             navigateToTyped(); true
         }
+        // Suggestions while typing, as on the map; picked, the place goes where the search would.
+        val ridesBox = findViewById<android.widget.LinearLayout>(R.id.rides_suggest_box)
+        fun showRides(on: Boolean) {
+            ridesBox.isVisible = on
+            findViewById<View>(R.id.rides_suggest_divider).isVisible = on
+        }
+        ridesSuggester = PlaceSuggester(
+            this, destField, near = ::lastKnownLatLon, offerHome = true,
+            show = { places ->
+                ridesBox.removeAllViews()
+                places.forEach { p -> ridesBox.addView(PlaceSuggestionRow.create(this, p) { goToPicked(p) }) }
+                showRides(true)
+            },
+            hide = {
+                ridesBox.removeAllViews()
+                showRides(false)
+            },
+        )
         // Bike Search tap → focus this field + show the phone keyboard (Presentation has no IME).
         DashRemote.setTypeOnPhoneHandler {
             runOnUiThread {
@@ -1520,6 +1542,30 @@ class MainActivity : AppCompatActivity() {
         }
         // 3) Nothing projected → Map hub on the phone.
         GpxActivity.startSearch(this, dest)
+    }
+
+    /**
+     * A suggestion picked in the Rides tab, the exact place: its card on the bike when our map is
+     * there, straight to Google Maps when Android Auto is, else its card on the phone map.
+     */
+    private fun goToPicked(place: MapPlace) {
+        val field = findViewById<android.widget.EditText>(R.id.et_destination)
+        field.clearFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+            ?.hideSoftInputFromWindow(field.windowToken, 0)
+        field.setText("")
+        val aaLive = AaVideoBridge.pipeline != null
+        when {
+            GpxSession.active && DashRemote.isAvailable && DashRemote.submitPlace(place) ->
+                Toast.makeText(this, getString(R.string.main_searching_dash, place.name), Toast.LENGTH_SHORT).show()
+            aaLive && !GpxSession.active -> {
+                Toast.makeText(this, getString(R.string.main_sent_aa, place.name), Toast.LENGTH_SHORT).show()
+                if (!NavLauncher.navigate(this, place.name, ::log)) {
+                    NavLauncher.navigateLatLon(this, place.lat, place.lon, place.name, log = ::log)
+                }
+            }
+            else -> GpxActivity.startPlace(this, place)
+        }
     }
 
     /**

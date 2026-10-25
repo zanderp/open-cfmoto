@@ -48,7 +48,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -92,9 +91,8 @@ class GpxActivity : AppCompatActivity() {
     private var pickedPlace: MapPlace? = null
     /** The list in the RESULTS panel, kept so closing a picked place goes back to it. */
     private var lastResults: List<MapPlace> = emptyList()
-    /** Bumped for each suggestion asked while typing, so a slower, older answer is dropped. */
-    private var suggestRequest = 0
-    private val suggestRunnable = Runnable { runSuggest() }
+    /** Suggestions under the search bar as you type. */
+    private lateinit var suggester: PlaceSuggester
     private var placeFromResults = false
     /** Last place picked: the shortcuts search around it, else around the rider. */
     private var chipAnchor: MapPlace? = null
@@ -326,10 +324,10 @@ class GpxActivity : AppCompatActivity() {
             } else false
         }
         // Suggestions while typing, Google Maps style; the keyboard's search key still searches all.
-        searchEdit.doAfterTextChanged { onSearchTyped() }
-        searchEdit.setOnFocusChangeListener { _, focused ->
-            if (!focused) hideSuggestions() else if (searchEdit.text.isNullOrEmpty()) showHomeSuggestion()
-        }
+        suggester = PlaceSuggester(
+            this, searchEdit, near = ::searchCenter, offerHome = true,
+            show = ::showSuggestions, hide = ::hideSuggestions,
+        )
         wireOfflineSegments()
         findViewById<MaterialButton>(R.id.gpx_park_here).setOnClickListener { markParkingHere() }
         goParkedBtn.setOnClickListener {
@@ -388,6 +386,7 @@ class GpxActivity : AppCompatActivity() {
             }
             // Once the screen is set up (the map page shown below would undo the route chrome).
             if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) searchEdit.post { goHome() }
+            intent.getBundleExtra(EXTRA_PLACE)?.let(::bundlePlace)?.let { searchEdit.post { selectPlace(it) } }
         }
         val saved = savedInstanceState?.getString(STATE_PAGE)
         showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
@@ -1188,22 +1187,6 @@ class GpxActivity : AppCompatActivity() {
         }
     }
 
-    private fun placeBundle(p: MapPlace) = Bundle().apply {
-        putString("name", p.name)
-        putDouble("lat", p.lat)
-        putDouble("lon", p.lon)
-        putString("category", p.category)
-        putString("subtitle", p.subtitle)
-    }
-
-    private fun bundlePlace(b: Bundle): MapPlace? {
-        val name = b.getString("name") ?: return null
-        return MapPlace(
-            name, b.getDouble("lat"), b.getDouble("lon"),
-            b.getString("category").orEmpty(), b.getString("subtitle").orEmpty(),
-        )
-    }
-
     /** Show sub-page [pageId], or the main page when null. */
     private fun showPage(pageId: Int?) {
         val target = pageId?.takeIf { it in pages }
@@ -1751,8 +1734,7 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun runSearch() {
-        searchEdit.removeCallbacks(suggestRunnable)
-        suggestRequest++
+        suggester.stop()
         val q = searchEdit.text?.toString().orEmpty()
         if (q.isBlank()) {
             Toast.makeText(this, getString(R.string.gpx_type_place_name), Toast.LENGTH_SHORT).show()
@@ -1855,59 +1837,6 @@ class GpxActivity : AppCompatActivity() {
         }
         map?.setPins(list)
         frameResults(list)
-    }
-
-    /**
-     * Typing in the search bar: suggestions right under it from [SUGGEST_MIN_CHARS] letters, once
-     * typing pauses; home while the bar is empty.
-     */
-    private fun onSearchTyped() {
-        searchEdit.removeCallbacks(suggestRunnable)
-        suggestRequest++
-        // Text set by the screen itself (cleared bar, restored state) asks for nothing.
-        if (!searchEdit.hasFocus()) {
-            hideSuggestions()
-            return
-        }
-        val q = searchEdit.text?.toString()?.trim().orEmpty()
-        when {
-            q.length >= SUGGEST_MIN_CHARS -> searchEdit.postDelayed(suggestRunnable, SUGGEST_DELAY_MS)
-            q.isEmpty() -> showHomeSuggestion()
-            else -> hideSuggestions()
-        }
-    }
-
-    private fun runSuggest() {
-        val q = searchEdit.text?.toString()?.trim().orEmpty()
-        if (q.length < SUGGEST_MIN_CHARS || !searchEdit.hasFocus()) return
-        val request = ++suggestRequest
-        val near = searchCenter()
-        // Without a connection, the places of the downloaded areas.
-        fun offline() = OfflinePoiIndex.search(this, q, near?.first, near?.second, limit = 6)
-        NominatimSearch.suggestAsync(
-            q, near?.first, near?.second,
-            onResult = { list ->
-                val shown = list.ifEmpty { offline() }
-                runOnUiThread { deliverSuggestions(request, q, shown) }
-            },
-            onError = {
-                val shown = offline()
-                runOnUiThread { deliverSuggestions(request, q, shown) }
-            },
-        )
-    }
-
-    /** Only the answer to what is in the bar right now. */
-    private fun deliverSuggestions(request: Int, q: String, list: List<MapPlace>) {
-        if (isDestroyed || request != suggestRequest || !searchEdit.hasFocus()) return
-        if (searchEdit.text?.toString()?.trim() != q) return
-        if (list.isEmpty()) hideSuggestions() else showSuggestions(list)
-    }
-
-    /** The empty search bar offers home first, like Google Maps. */
-    private fun showHomeSuggestion() {
-        val home = MapPlaces.home(this)
-        if (home == null) hideSuggestions() else showSuggestions(listOf(home))
     }
 
     private fun suggestionsShown(): Boolean = findViewById<View>(R.id.map_suggest_scroll).isVisible
@@ -2128,6 +2057,7 @@ class GpxActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SEARCH = "search_query"
         private const val EXTRA_GO_HOME = "go_home"
+        private const val EXTRA_PLACE = "place"
         private const val STATE_PAGE = "page"
         private const val STATE_SHEET = "sheet"
         private const val STATE_RESULTS = "results"
@@ -2142,9 +2072,6 @@ class GpxActivity : AppCompatActivity() {
         /** Height of a line in the route card. */
         private const val ROUTE_ROW_DP = 48
         private const val RECENT_FIX_MS = 5 * 60_000L
-        /** Suggestions start with this many letters, once typing pauses this long. */
-        private const val SUGGEST_MIN_CHARS = 3
-        private const val SUGGEST_DELAY_MS = 350L
 
         private val OFFLINE_SEGMENT_IDS = setOf(
             R.id.gpx_offline_detail_std,
@@ -2163,10 +2090,32 @@ class GpxActivity : AppCompatActivity() {
             ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_GO_HOME, true))
         }
 
+        /** The map on [place]'s card (a suggestion picked in the Rides tab). */
+        fun startPlace(ctx: Context, place: MapPlace) {
+            ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_PLACE, placeBundle(place)))
+        }
+
         fun startSearch(ctx: Context, query: String) {
             ctx.startActivity(
                 Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_SEARCH, query),
             )
         }
     }
+}
+
+/** A place as saved state or an extra (the map's results, route, card). */
+private fun placeBundle(p: MapPlace) = Bundle().apply {
+    putString("name", p.name)
+    putDouble("lat", p.lat)
+    putDouble("lon", p.lon)
+    putString("category", p.category)
+    putString("subtitle", p.subtitle)
+}
+
+private fun bundlePlace(b: Bundle): MapPlace? {
+    val name = b.getString("name") ?: return null
+    return MapPlace(
+        name, b.getDouble("lat"), b.getDouble("lon"),
+        b.getString("category").orEmpty(), b.getString("subtitle").orEmpty(),
+    )
 }

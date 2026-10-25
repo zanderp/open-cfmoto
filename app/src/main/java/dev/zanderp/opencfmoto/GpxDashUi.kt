@@ -1283,6 +1283,14 @@ class GpxDashUi(
         root.findViewById<View>(R.id.gpx_menu_close).setOnClickListener { hideSheets() }
         root.findViewById<View>(R.id.gpx_search_close).setOnClickListener { hideSheets() }
         dimmer.setOnClickListener { hideSheets() }
+        // A suggestion picked on the phone: its card on the dash, no second search.
+        DashRemote.setPlaceHandler { place ->
+            main.post {
+                if (!isAlive() || released) return@post
+                hideSheets()
+                previewPlace(place)
+            }
+        }
         // Phone → dash search bridge: the phone keyboard types into this (projected) search.
         DashRemote.setHandler { q ->
             main.post {
@@ -2553,6 +2561,7 @@ class GpxDashUi(
         lapTimer.stop()
         MapInputBridge.clear()
         DashRemote.setHandler(null)
+        DashRemote.setPlaceHandler(null)
         main.removeCallbacksAndMessages(null)
         locationListener?.let { listener ->
             try { locationManager?.removeUpdates(listener) } catch (_: Exception) {}

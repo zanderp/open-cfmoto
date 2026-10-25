@@ -46,9 +46,10 @@ class HomeAddressActivity : AppCompatActivity() {
     private lateinit var suggestBox: LinearLayout
     private lateinit var useHereBtn: MaterialButton
     private var map: MapLibreDashController? = null
-    /** Bumped for each search, so a slower, older answer is dropped. */
+    /** Bumped for each full search and each change, so a slower, older answer is dropped. */
     private var request = 0
-    private val suggestRunnable = Runnable { find(all = false) }
+    /** Suggestions under the field as you type. */
+    private lateinit var suggester: PlaceSuggester
     /** Finding where you are (the fix, then its address): one at a time. */
     private var locating = false
     private var fixSignal: CancellationSignal? = null
@@ -86,11 +87,18 @@ class HomeAddressActivity : AppCompatActivity() {
         findViewById<View>(R.id.home_change).setOnClickListener { showChoose(editing = true, typeNow = true) }
         findViewById<View>(R.id.home_delete).setOnClickListener { confirmRemove() }
         findViewById<View>(R.id.home_cancel).setOnClickListener { showHome() }
-        search.doAfterTextChanged { onTyped() }
+        search.doAfterTextChanged { request++ }
+        suggester = PlaceSuggester(
+            this, search,
+            near = { PhoneLocation.lastKnown(this)?.let { it.latitude to it.longitude } },
+            offerHome = false,
+            show = { showPlaces(it) },
+            hide = { showPlaces(emptyList()) },
+        )
         search.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                search.removeCallbacks(suggestRunnable)
-                find(all = true)
+                suggester.stop()
+                searchAll()
                 true
             } else {
                 false
@@ -175,29 +183,18 @@ class HomeAddressActivity : AppCompatActivity() {
         return ctl
     }
 
-    private fun onTyped() {
-        search.removeCallbacks(suggestRunnable)
-        request++
-        val q = search.text?.toString()?.trim().orEmpty()
-        if (q.length >= SUGGEST_MIN_CHARS) search.postDelayed(suggestRunnable, SUGGEST_DELAY_MS) else showPlaces(emptyList())
-    }
-
-    /** Suggestions while typing; the keyboard's search key asks for everything that matches. */
-    private fun find(all: Boolean) {
+    /** The keyboard's search key: everything that matches, not just suggestions. */
+    private fun searchAll() {
         val q = search.text?.toString()?.trim().orEmpty()
         if (q.isEmpty()) return
         val id = ++request
         val near = PhoneLocation.lastKnown(this)
         val done = { list: List<MapPlace> ->
             runOnUiThread {
-                if (!isDestroyed && id == request) showPlaces(list, nothingFound = all)
+                if (!isDestroyed && id == request) showPlaces(list, nothingFound = true)
             }
         }
-        if (all) {
-            NominatimSearch.searchAsync(q, near?.latitude, near?.longitude, onResult = done, onError = { done(emptyList()) })
-        } else {
-            NominatimSearch.suggestAsync(q, near?.latitude, near?.longitude, onResult = done, onError = { done(emptyList()) })
-        }
+        NominatimSearch.searchAsync(q, near?.latitude, near?.longitude, onResult = done, onError = { done(emptyList()) })
     }
 
     /** The places under the field; a full search that finds nothing says so. */
@@ -320,8 +317,6 @@ class HomeAddressActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_THEN_ROUTE = "then_route"
-        private const val SUGGEST_MIN_CHARS = 3
-        private const val SUGGEST_DELAY_MS = 350L
         private const val MAX_PLACES = 8
         /** A fix this recent is where you are; older, ask for a new one. */
         private const val RECENT_FIX_MS = 2 * 60_000L
