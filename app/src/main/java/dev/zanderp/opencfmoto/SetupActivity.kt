@@ -135,6 +135,11 @@ class SetupActivity : AppCompatActivity() {
         bindSwitch(R.id.holds_row, R.id.holds_switch, { ButtonTimingPrefs.holdsEnabled(this) }, ::setHoldsEnabled)
         bindSwitch(R.id.logtrips_row, R.id.logtrips_switch, { AppSettings.logTrips(this) }, ::setLogTrips)
         bindSwitch(R.id.telemetry_row, R.id.telemetry_switch, { AppSettings.anonymousTelemetry(this) }, ::setTelemetry)
+        // Builds without a telemetry endpoint never upload, so the switch would do nothing.
+        if (BuildConfig.TELEMETRY_URL.isBlank()) {
+            findViewById<View>(R.id.privacy_label).visibility = View.GONE
+            findViewById<View>(R.id.privacy_card).visibility = View.GONE
+        }
         bindSwitch(R.id.secrets_row, R.id.secrets_switch, { AppSettings.includeSecretsInLogs(this) }, ::setSecrets)
         bindSwitch(R.id.nontouch_row, R.id.nontouch_switch, { AppSettings.forceNonTouch(this) }, ::setForceNonTouch)
         bindSwitch(R.id.forcetouch_row, R.id.forcetouch_switch, { AppSettings.forceTouch(this) }, ::setForceTouch)
@@ -671,6 +676,8 @@ class SetupActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.hub_guided_summary).text =
             if (todo == 0) getString(R.string.settings_guided_ready)
             else resources.getQuantityString(R.plurals.settings_guided_todo, todo, todo)
+        findViewById<android.widget.ImageView>(R.id.hub_guided_icon)
+            .setImageResource(if (todo == 0) R.drawable.ic_check else R.drawable.ic_settings)
 
         val resumeOk = SetupHelper.canAutoResume(this)
         resumeBtn.text = if (resumeOk) getString(R.string.setup_seamless_resume_enabled)

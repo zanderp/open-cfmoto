@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Draft + terminology pass — improve via PR: docs/TRANSLATIONS.md -->
 <resources>
-    <string name="app_name">Open CfMoto</string>
+    <string name="app_name">CF Liberty</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Mantenido por Alexandru (zanderp). Software libre bajo la GNU AGPL v3 o posterior: consulta LICENSE y NOTICE en el repositorio para ver el texto completo de derechos de autor y atribución.</string>
     <string name="about_license_body">Puedes usar, estudiar, compartir y modificar esta aplicación según la AGPL. Si redistribuyes una versión modificada (incluso como servicio de red), debes ofrecer el código fuente correspondiente completo bajo la misma licencia.</string>
     <string name="about_credits">Construido sobre el linaje de la comunidad open-cfmoto:\n\n• dcoletto / coletz: trabajo original de QR y EasyConn\n• BojanJ: integración del receptor Android Auto\n• richardbizik: compatibilidad con 1000 MT‑X\n• ionutradu252 / open-cflink — controles del manillar, márgenes, reconexión y pulido\n• eugen0309 — vía Wi‑Fi Direct/CL‑C450\n• unidad central revivida: pila de proyección de Android Auto (AGPL)\n\nY todos los que probaron motos, compartieron registros y abrieron incidencias.</string>
-    <string name="about_disclaimer">OpenCfMoto es un proyecto comunitario independiente. No está afiliado, respaldado ni patrocinado por CFMOTO, Carbit, Google, Android Auto u otras marcas que otorgan licencias para tableros estilo EasyConnect (incluidas Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli y Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto y las marcas relacionadas son marcas comerciales de sus respectivos propietarios. Úsalo bajo tu propia responsabilidad: fija la ruta antes de salir.</string>
+    <string name="about_disclaimer">CF Liberty es un proyecto comunitario independiente. No está afiliado, respaldado ni patrocinado por CFMOTO, Carbit, Google, Android Auto u otras marcas que otorgan licencias para tableros estilo EasyConnect (incluidas Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli y Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto y las marcas relacionadas son marcas comerciales de sus respectivos propietarios. Úsalo bajo tu propia responsabilidad: fija la ruta antes de salir.</string>
     <string name="supported_bikes_intro">Funciona con CFMoto MotoPlay/EasyConnect y otros tableros del entorno Carbit que muestran un QR de emparejamiento. No hace falta T-BOX. EE. UU. e internacional: si ves el QR, prueba Connect.</string>
     <string name="supported_bikes_confirmed_title">Confirmado con OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nOtros: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -181,7 +181,7 @@
     <string name="gpx_downloading_roadside_poi">Descargando PDI de la ruta…</string>
     <string name="gpx_no_roadside_poi_in_corridor">No hay PDI en el corredor de la ruta</string>
     <string name="gpx_roadside_poi_count">PDI de la ruta: %1$d (gasolina, aparcamiento, comida…)</string>
-    <string name="gpx_export_map_subject">Datos de mapa de OpenCfMoto</string>
+    <string name="gpx_export_map_subject">Datos de mapa de CF Liberty</string>
     <string name="gpx_export_map_chooser">Exportar datos de mapa</string>
     <string name="gpx_export_failed">Error al exportar: %1$s</string>
     <string name="gpx_free_ride_place">Ruta libre</string>
@@ -240,7 +240,7 @@
     <string name="main_search_a_place_or_address">Buscar un lugar o dirección…</string>
     <string name="main_go">Ir</string>
     <string name="main_rider_tips">Consejos para moteros</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Conectar: inicia Android Auto en el tablero (se convierte en Detener mientras está vinculado).\n• Mapa: mapa OpenCfMoto / GPX (no Google Maps). Espejo: transmitir la pantalla del teléfono.\n• Mientras está conectado, Mapa/Espejo cambia lo que muestra el tablero.\n• Vista del tablero y controles: HUD del teléfono y D-pad/manillar.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Conectar: inicia Android Auto en el tablero (se convierte en Detener mientras está vinculado).\n• Mapa: mapa CF Liberty / GPX (no Google Maps). Espejo: transmitir la pantalla del teléfono.\n• Mientras está conectado, Mapa/Espejo cambia lo que muestra el tablero.\n• Vista del tablero y controles: HUD del teléfono y D-pad/manillar.</string>
     <string name="main_about_credits">Acerca de y créditos</string>
     <string name="main_check_for_update">Buscar actualizaciones</string>
     <string name="main_report_a_problem">Informar de un problema</string>
@@ -248,7 +248,7 @@
     <string name="main_report_hint_problem">¿Qué ha fallado?</string>
     <string name="main_report_hint_bike_model">Modelo de moto (p. ej. 800NK Advanced)</string>
     <string name="main_report_hint_year">Año (opcional)</string>
-    <string name="main_mirror_leave_shared_app">Dejar en pantalla la aplicación compartida (OpenCfMoto se queda en la notificación)</string>
+    <string name="main_mirror_leave_shared_app">Dejar en pantalla la aplicación compartida (CF Liberty se queda en la notificación)</string>
     <string name="main_share_problem_report">Compartir el informe del problema</string>
     <string name="main_diagnostics">Diagnóstico</string>
     <string name="main_share">Compartir</string>
@@ -272,7 +272,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Una configuración única para que Android Auto pueda proyectar en tu tablero CFMoto, más las opciones de pantalla y batería.</string>
     <string name="setup_get_started">Empezar</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto ejecuta Maps/Waze. OpenCfMoto retransmite tu pantalla a la moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto ejecuta Maps/Waze. CF Liberty retransmite tu pantalla a la moto.</string>
     <string name="setup_open_android_auto">Abrir Android Auto</string>
     <string name="setup_install_android_auto">Instalar Android Auto</string>
     <string name="setup_2_permissions">2. Permisos</string>
@@ -540,15 +540,15 @@
     <string name="main_rival_title">La aplicación oficial CFMoto está en camino</string>
     <string name="main_bike_search_hint">Búsqueda en el tablero de la moto: escribe aquí</string>
     <string name="notif_aa_channel">Receptor de Android Auto</string>
-    <string name="notif_aa_title">OpenCfMoto - Android Auto</string>
+    <string name="notif_aa_title">CF Liberty - Android Auto</string>
     <string name="notif_aa_reconnecting">Reconectándose al tablero de la moto...</string>
     <string name="notif_aa_receiving">Recibiendo Android Auto para el tablero de la moto: toca para abrir</string>
     <string name="notif_bike_reconnected">Moto reconectada</string>
     <string name="notif_tap_resume">Toca para reanudar la proyección en el tablero</string>
-    <string name="notif_map_title">Mapa de OpenCfMoto</string>
+    <string name="notif_map_title">Mapa de CF Liberty</string>
     <string name="notif_map_text">Mapa en el tablero: los manillares usan el mapeo de botones</string>
     <string name="notif_mirror_channel">Duplicación de pantalla</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Duplicando la pantalla en la moto</string>
     <string name="notif_media_channel">Control de Android Auto</string>
     <string name="notif_media_title">Control por botones de la moto</string>
@@ -579,7 +579,7 @@
     <string name="setup_toast_transport">Transporte Wi-Fi: %1$s</string>
     <string name="setup_privacy">Privacidad</string>
     <string name="setup_anonymous_telemetry">Informes anónimos de uso y fallos</string>
-    <string name="setup_anonymous_telemetry_desc">Envía un id aleatorio, la versión de la app y (si hay) texto de crash/error al proyecto OpenCfMoto para ver cuántos móviles la usan y corregir fallos. Sin cuenta, sin rutas GPS, sin contraseñas Wi‑Fi, sin nombre de moto. Desactivado = no se sube nada.</string>
+    <string name="setup_anonymous_telemetry_desc">Envía un id aleatorio, la versión de la app y (si hay) texto de crash/error al proyecto CF Liberty para ver cuántos móviles la usan y corregir fallos. Sin cuenta, sin rutas GPS, sin contraseñas Wi‑Fi, sin nombre de moto. Desactivado = no se sube nada.</string>
     <string name="setup_anonymous_telemetry_on">Activado — pings y fallos anónimos</string>
     <string name="setup_anonymous_telemetry_off">Desactivado — no se sube nada</string>
     <string name="setup_anonymous_id">Id anónimo: %1$s</string>

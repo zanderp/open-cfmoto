@@ -1,3 +1,24 @@
+# CF Liberty
+
+**CF Liberty** is a modified version of [OpenCfMoto](https://github.com/zanderp/open-cfmoto), the free app by Alexandru that puts wireless Android Auto on CFMOTO MotoPlay dashes and their siblings.
+
+What changed compared with OpenCfMoto (since 24 October 2026):
+
+- **A simpler phone app.**
+  - 4 tabs.
+  - A guided first launch that asks for every permission at once.
+  - A short Settings page, with the expert options tucked away.
+  - A two-step QR scanner.
+- **French everywhere.** Turn-by-turn guidance follows the phone's language.
+- **A new bike map** (MapLibre, day and night colours, no API key) and a steadier GPS arrow. **Not tested on a real bike yet.**
+- **No anonymous statistics are sent.**
+
+CF Liberty is not affiliated with the author of OpenCfMoto, nor with CFMOTO or Google. Like the original, it is free software under the GNU AGPL v3 or later; see [LICENSE](LICENSE) and [NOTICE](NOTICE). If you like it, consider supporting [the original project](https://ko-fi.com/alexandrupopa).
+
+The rest of this page is the original OpenCfMoto documentation. It still applies, except for the app name and the download links.
+
+---
+
 <div align="center">
 
 # 🏍️ OpenCfMoto

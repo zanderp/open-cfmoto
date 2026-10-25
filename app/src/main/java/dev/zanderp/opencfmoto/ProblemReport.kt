@@ -12,7 +12,7 @@ object ProblemReport {
     fun file(problem: String, model: String, year: String, diagnostics: String, log: String): String =
         buildString {
             appendLine(RULE)
-            appendLine("OpenCfMoto problem report")
+            appendLine("CF Liberty problem report")
             appendLine(RULE)
             appendLine()
             appendLine("WHAT WENT WRONG")
@@ -47,7 +47,7 @@ object ProblemReport {
         }
 
     fun subject(model: String, version: String): String =
-        "OpenCfMoto ${bikeLine(model, "")} report — $version"
+        "CF Liberty ${bikeLine(model, "")} report — $version"
 
     private fun bikeLine(model: String, year: String): String {
         val m = model.trim().ifEmpty { "unknown model" }

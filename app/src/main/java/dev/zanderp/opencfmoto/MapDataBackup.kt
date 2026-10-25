@@ -101,7 +101,7 @@ object MapDataBackup {
     }
 
     fun suggestedFileName(): String =
-        "OpenCfMoto-map-${SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())}.json"
+        "CFLiberty-map-${SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())}.json"
 
     private fun placesArray(list: List<MapPlace>): JSONArray {
         val arr = JSONArray()

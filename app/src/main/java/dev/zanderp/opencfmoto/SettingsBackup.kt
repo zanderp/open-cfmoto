@@ -113,7 +113,7 @@ object SettingsBackup {
             ProfileOverride.AUTO -> "auto"
             else -> ov.id
         }
-        return "OpenCfMoto-$slug-settings.json"
+        return "CFLiberty-$slug-settings.json"
     }
 
     private fun applySettings(context: Context, s: JSONObject) {

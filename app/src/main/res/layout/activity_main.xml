@@ -591,7 +591,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="OpenCfMoto"
+                            android:text="@string/app_name"
                             android:textColor="@color/text_primary"
                             android:textSize="20sp" />
 
@@ -740,7 +740,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_donate"
                             style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/about_donate" />
+                            android:text="@string/me_support_original" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

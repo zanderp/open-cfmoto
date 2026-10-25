@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open CfMoto</string>
+    <string name="app_name">CF Liberty</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Alexandru (zanderp) tarafından sürdürülmektedir. GNU AGPL v3 veya daha yenisi altında ücretsiz yazılım — tam telif hakkı ve atıf metni için depodaki LICENSE ve NOTICE dosyalarına bak..</string>
     <string name="about_license_body">Bu uygulamayı AGPL kapsamında kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsin. Değiştirilmiş bir sürümü yeniden dağıtırsan (ağ hizmeti olarak dahil), aynı lisans altında ilgili kaynak kodunun tamamını sunmalısın.</string>
     <string name="about_credits">Built on the open-cfmoto community lineage:\n\n• dcoletto / coletz — original QR &amp; EasyConn work\n• BojanJ — Android Auto receiver integration\n• richardbizik — 1000 MT‑X support\n• ionutradu252 / open-cflink — handlebar controls, margins, reconnect &amp; polish\n• eugen0309 — Wi‑Fi Direct / CL‑C450 path\n• headunit-revived — Android Auto projection stack (AGPL)\n\nAnd everyone who tested bikes, shared logs, and filed issues.</string>
-    <string name="about_disclaimer">OpenCfMoto bağımsız bir topluluk projesidir. CFMOTO, Carbit, Google, Android Auto veya EasyConnect tarzı ekranları lisanslayan diğer markalarla (Voge, Zontes, Moto Morini, Benelli, QJ Motor ve Morbidelli dahil) bağlantılı değildir, onlar tarafından desteklenmez veya sponsor olunmaz. CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto ve ilgili markalar kendi sahiplerinin ticari markalarıdır. Tüm risk sana aittir — yola çıkmadan önce rotanı ayarla.</string>
+    <string name="about_disclaimer">CF Liberty bağımsız bir topluluk projesidir. CFMOTO, Carbit, Google, Android Auto veya EasyConnect tarzı ekranları lisanslayan diğer markalarla (Voge, Zontes, Moto Morini, Benelli, QJ Motor ve Morbidelli dahil) bağlantılı değildir, onlar tarafından desteklenmez veya sponsor olunmaz. CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto ve ilgili markalar kendi sahiplerinin ticari markalarıdır. Tüm risk sana aittir — yola çıkmadan önce rotanı ayarla.</string>
     <string name="supported_bikes_intro">CFMoto MotoPlay / EasyConnect ve eşleştirme QR\'ı gösteren diğer Carbit altyapılı ekranlarla çalışır. T‑BOX gerektirmez. ABD ve uluslararası — QR görüyorsan Bağlan\'ı dene</string>
     <string name="supported_bikes_confirmed_title">OpenCfMoto ile doğrulandı</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nDiğer: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -178,7 +178,7 @@
     <string name="main_search_a_place_or_address">Bir yer veya adres ara…</string>
     <string name="main_go">Git</string>
     <string name="main_rider_tips">Sürücü ipuçları</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Bağlan — Ekranda Android Auto\'yu başlat (bağlıyken Durdur olur).\n• Harita — OpenCfMoto haritası / GPX (Google Haritalar değil). Yansıt — telefon ekranını yansıt.\n• Bağlıyken, Harita / Yansıt ekranda neyin görüneceğini değiştirir.\n• Ekran görünümü &amp; Kontroller — telefonda HUD ve D-pad / gidon.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Bağlan — Ekranda Android Auto\'yu başlat (bağlıyken Durdur olur).\n• Harita — CF Liberty haritası / GPX (Google Haritalar değil). Yansıt — telefon ekranını yansıt.\n• Bağlıyken, Harita / Yansıt ekranda neyin görüneceğini değiştirir.\n• Ekran görünümü &amp; Kontroller — telefonda HUD ve D-pad / gidon.</string>
     <string name="main_about_credits">Hakkında &amp; emeği geçenler</string>
     <string name="main_check_for_update">Güncelleme kontrol et</string>
     <string name="main_report_a_problem">Sorun bildir</string>
@@ -201,7 +201,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Android Auto\'nun CFMoto ekranına yansıtılabilmesi için tek seferlik kurulum ve ayrıca ekran/pil seçenekleri.</string>
     <string name="setup_get_started">Başla</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto Haritalar/Waze\'i çalıştırır. OpenCfMoto ise ekranını motora aktarır.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto Haritalar/Waze\'i çalıştırır. CF Liberty ise ekranını motora aktarır.</string>
     <string name="setup_install_android_auto">Android Auto\'yu Yükle</string>
     <string name="setup_2_permissions">2. İzinler</string>
     <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Kamera (ekran QR kodunu tara), Konum (motor Wi-Fi\'sine katıl), Bildirimler (sürüş sırasında çalışmaya devam et).</string>
@@ -399,15 +399,15 @@
 
     <!-- Notifications -->
     <string name="notif_aa_channel">Android Auto alıcısı</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Motor ekranına yeniden bağlanılıyor…</string>
     <string name="notif_aa_receiving">Motor ekranı için Android Auto alınıyor — açmak için dokun</string>
     <string name="notif_bike_reconnected">Motor yeniden bağlandı</string>
     <string name="notif_tap_resume">Ekrana yansıtmayı sürdürmek için dokun</string>
-    <string name="notif_map_title">OpenCfMoto Haritası</string>
+    <string name="notif_map_title">CF Liberty Haritası</string>
     <string name="notif_map_text">Harita ekranda — gidon, senin tuş atamalarını kullanır</string>
     <string name="notif_mirror_channel">Ekran yansıtma</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Ekran motora yansıtılıyor</string>
     <string name="notif_media_channel">Motor tuşu kontrolü</string>
     <string name="notif_media_title">Android Auto kontrolü</string>
@@ -442,7 +442,7 @@
     <!-- Privacy / anonymous telemetry -->
     <string name="setup_privacy">Gizlilik</string>
     <string name="setup_anonymous_telemetry">Anonim kullanım &amp; çökme raporları</string>
-    <string name="setup_anonymous_telemetry_desc">Uygulamayı kaç telefonun kullandığını görebilmemiz ve çökmeleri düzeltebilmemiz için OpenCfMoto projesine rastgele bir cihaz kimliği, uygulama sürümü ve (varsa) çökme/hata metni gönderir. Hesap, GPS rotaları, Wi‑Fi şifreleri veya motor adı izlenmez. Kapalı = hiçbir şey yüklenmez.</string>
+    <string name="setup_anonymous_telemetry_desc">Uygulamayı kaç telefonun kullandığını görebilmemiz ve çökmeleri düzeltebilmemiz için CF Liberty projesine rastgele bir cihaz kimliği, uygulama sürümü ve (varsa) çökme/hata metni gönderir. Hesap, GPS rotaları, Wi‑Fi şifreleri veya motor adı izlenmez. Kapalı = hiçbir şey yüklenmez.</string>
     <string name="setup_anonymous_telemetry_on">Açık — anonim veriler &amp; çökme raporları</string>
     <string name="setup_anonymous_telemetry_off">Kapalı — hiçbir şey yüklenmez</string>
     <string name="setup_anonymous_id">Anonim ID: %1$s</string>

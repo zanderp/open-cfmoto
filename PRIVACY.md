@@ -1,8 +1,8 @@
-# OpenCfMoto — Privacy & Permissions
+# CF Liberty — Privacy & Permissions
 
-_Last updated: 2026-07-29_
+_Last updated: 2026-10-25_
 
-OpenCfMoto is a **local-first** app. It connects your phone to a CFMoto MotoPlay
+CF Liberty, a modified version of OpenCfMoto, is a **local-first** app. It connects your phone to a CFMoto MotoPlay
 dashboard (T-Box) over the bike's own Wi-Fi and projects Android Auto or your
 screen to the dash. It has **no user accounts and no ads**. Bike profiles, trip
 logs, and full diagnostic logs stay on your phone unless *you* choose to share
@@ -15,16 +15,12 @@ This document explains what the app can access, why, and where data goes.
 ## Summary
 
 - **No account, no sign-in.** The app never asks who you are.
-- **Optional anonymous telemetry (default on).** A random UUID, app version, and
-  (when something breaks) a redacted crash/error snippet may be sent to a
-  Cloudflare Worker operated for this project — so we can see roughly how many
-  phones use the app and fix crashes. Turn it off anytime under
-  **Setup → Privacy → Anonymous usage & crash reports**.
+- **No telemetry.** CF Liberty sends no usage statistics and no crash reports.
 - **Your ride data stays on the device** (bike profiles, trip GPS logs).
 - Other traffic that leaves the phone (not to us as “who you are”):
   - **Map tiles** for the trip map are fetched from **OpenStreetMap** servers.
   - **Android Auto** content (Maps/Waze/media) is handled by Google's Android
-    Auto app under Google's own terms — OpenCfMoto only relays its video to the
+    Auto app under Google's own terms — CF Liberty only relays its video to the
     dash.
 
 ---
@@ -70,7 +66,7 @@ Google account.
 
 ### Trip logging (location history)
 
-Unlike a pure connection app, OpenCfMoto includes a GPS **trip computer** that
+Unlike a pure connection app, CF Liberty includes a GPS **trip computer** that
 **does record a location history** — your route and speed — while a trip is
 being logged. This is a deliberate feature, it is **on-device only**, and you
 control it:
@@ -83,24 +79,11 @@ control it:
 
 ---
 
-## Anonymous telemetry (optional)
+## Anonymous telemetry
 
-When **Anonymous usage & crash reports** is on (Setup → Privacy):
-
-| Sent | Not sent |
-| --- | --- |
-| Random UUID generated on the phone | Name, email, Google account |
-| App version / Android API level / UI locale | Bike SSID, Wi‑Fi password, QR secrets |
-| Occasional “still installed” heartbeat | GPS trip routes or destinations |
-| Redacted crash stack / short error text | Dash video, camera frames, contacts |
-
-If the phone has no internet (or is only on the bike SoftAP), events stay in a
-small local queue and upload later over cellular/home Wi‑Fi. Turning the toggle
-**Off** stops uploads and clears the outbound queue.
-
-The ingest service is a Cloudflare Worker + D1 database for this project
-([opencfmoto-telemetry](https://github.com/zanderp/opencfmoto-telemetry)).
-Aggregates (unique UUIDs, versions, crash counts) are used for maintenance only.
+OpenCfMoto, the original app, can send anonymous usage and crash reports to its own
+server. CF Liberty builds have no telemetry address, so nothing is ever sent and
+the setting is hidden.
 
 ## Data that leaves the phone (other)
 
@@ -109,7 +92,7 @@ Aggregates (unique UUIDs, versions, crash counts) are used for maintenance only.
   OSM's infrastructure and are subject to OpenStreetMap's own policies. Map data
   is © OpenStreetMap contributors (ODbL).
 - **Android Auto:** Navigation and media run inside Google's Android Auto app;
-  OpenCfMoto only receives and relays its video/audio to the dash. Anything
+  CF Liberty only receives and relays its video/audio to the dash. Anything
   Android Auto or its apps send is governed by Google's and those apps' terms.
 - The **bike's Wi-Fi** is a local display transport and may have no internet.
   The app keeps it separate from your normal connectivity where Android allows.
@@ -129,8 +112,8 @@ overlay dimming/seamless-resume simply stays off unless granted.
 
 ## Contact
 
-OpenCfMoto is an independent, unofficial project. Questions about privacy or
-licensing: <https://alexandru.rocks>.
+CF Liberty is an independent, unofficial project. Questions about privacy or
+licensing: <https://github.com/titi21player/cf-liberty/issues>.
 
 CFMOTO, MotoPlay, EasyConn, Android Auto, and Google are trademarks of their
 respective owners; this project is not affiliated with or endorsed by them.

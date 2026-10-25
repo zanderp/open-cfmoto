@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open CfMoto</string>
+    <string name="app_name">CF Liberty</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Maintained by Alexandru (zanderp). Free software under the GNU AGPL v3 or later — see LICENSE and NOTICE in the repository for the full copyright and attribution text.</string>
     <string name="about_license_body">You may use, study, share, and modify this app under the AGPL. If you redistribute a modified version (including as a network service), you must offer the complete corresponding source under the same license.</string>
     <string name="about_credits">Built on the open-cfmoto community lineage:\n\n• dcoletto / coletz — original QR &amp; EasyConn work\n• BojanJ — Android Auto receiver integration\n• richardbizik — 1000 MT‑X support\n• ionutradu252 / open-cflink — handlebar controls, margins, reconnect &amp; polish\n• eugen0309 — Wi‑Fi Direct / CL‑C450 path\n• Martin Escudero (martinescudero) — Android Auto 17.4+ head unit server path\n• Glifaus — Wi‑Fi Direct keep-alive\n• sashop2001 — AA DPI, Bluetooth trigger, Bulgarian\n• Authoritt — vehicle telemetry field notes\n• headunit-revived — Android Auto projection stack (AGPL)\n\nAnd everyone who tested bikes, shared logs, and filed issues.</string>
-    <string name="about_disclaimer">OpenCfMoto is an independent community project. It is not affiliated with, endorsed by, or sponsored by CFMOTO, Carbit, Google, Android Auto, or other brands that license EasyConnect-style dashes (including Voge, Zontes, Moto Morini, Benelli, Rieju, QJ Motor, Morbidelli, Longjia, and Kove). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto, and related marks are trademarks of their respective owners. Use at your own risk — set your route before you ride.</string>
+    <string name="about_disclaimer">CF Liberty is an independent community project. It is not affiliated with, endorsed by, or sponsored by CFMOTO, Carbit, Google, Android Auto, or other brands that license EasyConnect-style dashes (including Voge, Zontes, Moto Morini, Benelli, Rieju, QJ Motor, Morbidelli, Longjia, and Kove). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto, and related marks are trademarks of their respective owners. Use at your own risk — set your route before you ride.</string>
     <string name="supported_bikes_intro">Works with CFMoto MotoPlay / EasyConnect and other Carbit-framework dashes that show a pairing QR. No T‑BOX required. US and international — if you see the QR, try Connect.</string>
     <string name="supported_bikes_confirmed_title">Confirmed with OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT / Ibex 800) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 675SR‑R · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nOther: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -45,7 +45,7 @@
     <string name="setup_aa_dpi_desc">Auto uses the bike profile. Higher DPI makes Maps / AA chrome larger (useful if the TFT font is too small).</string>
     <string name="setup_aa_dpi_auto">Auto</string>
     <string name="setup_bt_trigger">Connect when a Bluetooth device joins</string>
-    <string name="setup_bt_trigger_desc">Optional. Pair the trigger device first (helmet remote, watch). Next time it connects, OpenCfMoto starts Connect using the saved bike.</string>
+    <string name="setup_bt_trigger_desc">Optional. Pair the trigger device first (helmet remote, watch). Next time it connects, CF Liberty starts Connect using the saved bike.</string>
     <string name="setup_bt_trigger_pick">Choose a bonded device</string>
     <string name="setup_bt_trigger_none">Off</string>
     <string name="setup_bt_trigger_set">Trigger: %1$s</string>
@@ -199,7 +199,7 @@
     <string name="gpx_downloading_roadside_poi">Downloading roadside POI…</string>
     <string name="gpx_no_roadside_poi_in_corridor">No roadside POI in corridor</string>
     <string name="gpx_roadside_poi_count">Roadside POI: %1$d (fuel, parking, food…)</string>
-    <string name="gpx_export_map_subject">OpenCfMoto map data</string>
+    <string name="gpx_export_map_subject">CF Liberty map data</string>
     <string name="gpx_export_map_chooser">Export map data</string>
     <string name="gpx_export_failed">Export failed: %1$s</string>
     <string name="gpx_free_ride_place">Free ride</string>
@@ -258,7 +258,7 @@
     <string name="main_search_a_place_or_address">Search a place or address…</string>
     <string name="main_go">Go</string>
     <string name="main_rider_tips">Rider tips</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connect — start Android Auto on the dash (becomes Stop while linked).\n• Map — OpenCfMoto map / GPX (not Google Maps). Mirror — cast phone screen.\n• While connected, Map / Mirror switch what the dash shows.\n• Dash view &amp; Controls — phone HUD and D-pad / handlebar.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connect — start Android Auto on the dash (becomes Stop while linked).\n• Map — CF Liberty map / GPX (not Google Maps). Mirror — cast phone screen.\n• While connected, Map / Mirror switch what the dash shows.\n• Dash view &amp; Controls — phone HUD and D-pad / handlebar.</string>
     <string name="main_about_credits">About &amp; credits</string>
     <string name="main_check_for_update">Check for update</string>
     <string name="main_report_a_problem">Report a problem</string>
@@ -266,7 +266,7 @@
     <string name="main_report_hint_problem">What went wrong?</string>
     <string name="main_report_hint_bike_model">Bike model (e.g. 800NK Advanced)</string>
     <string name="main_report_hint_year">Year (optional)</string>
-    <string name="main_mirror_leave_shared_app">Leave the shared app on screen (OpenCfMoto stays in the notification)</string>
+    <string name="main_mirror_leave_shared_app">Leave the shared app on screen (CF Liberty stays in the notification)</string>
     <string name="main_share_problem_report">Share problem report</string>
     <string name="main_diagnostics">Diagnostics</string>
     <string name="main_share">Share</string>
@@ -290,7 +290,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">A one-time setup so Android Auto can project to your CFMoto dash, plus display and battery options.</string>
     <string name="setup_get_started">Get started</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto runs Maps/Waze. OpenCfMoto relays its screen to the bike.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto runs Maps/Waze. CF Liberty relays its screen to the bike.</string>
     <string name="setup_open_android_auto">Open Android Auto</string>
     <string name="setup_install_android_auto">Install Android Auto</string>
     <string name="setup_2_permissions">2. Permissions</string>
@@ -593,15 +593,15 @@
 
     <!-- Notifications -->
     <string name="notif_aa_channel">Android Auto receiver</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Reconnecting to the bike dash…</string>
     <string name="notif_aa_receiving">Receiving Android Auto for the bike dash — tap to open</string>
     <string name="notif_bike_reconnected">Bike reconnected</string>
     <string name="notif_tap_resume">Tap to resume projection to the dash</string>
-    <string name="notif_map_title">OpenCfMoto Map</string>
+    <string name="notif_map_title">CF Liberty Map</string>
     <string name="notif_map_text">Map on the dash — handlebars use your button mapping</string>
     <string name="notif_mirror_channel">Screen mirroring</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Mirroring screen to bike</string>
     <string name="notif_media_channel">Bike button control</string>
     <string name="notif_media_title">Android Auto control</string>
@@ -641,7 +641,7 @@
     <!-- Privacy / anonymous telemetry -->
     <string name="setup_privacy">Privacy</string>
     <string name="setup_anonymous_telemetry">Anonymous usage &amp; crash reports</string>
-    <string name="setup_anonymous_telemetry_desc">Sends a random device id, app version, and (if any) crash/error text to the OpenCfMoto project so we can see how many phones use the app and fix crashes. No account, no GPS routes, no Wi‑Fi passwords, no bike name. Off = nothing is uploaded.</string>
+    <string name="setup_anonymous_telemetry_desc">Sends a random device id, app version, and (if any) crash/error text to the CF Liberty project so we can see how many phones use the app and fix crashes. No account, no GPS routes, no Wi‑Fi passwords, no bike name. Off = nothing is uploaded.</string>
     <string name="setup_anonymous_telemetry_on">On — anonymous pings &amp; crash reports</string>
     <string name="setup_anonymous_telemetry_off">Off — nothing uploaded</string>
     <string name="setup_anonymous_id">Anonymous id: %1$s</string>
@@ -692,7 +692,7 @@
     <string name="ob_perms_denied">Some permissions were refused. Open the app settings to allow them.</string>
     <string name="ob_open_settings">Open app settings</string>
     <string name="ob_aa_title">Android Auto</string>
-    <string name="ob_aa_body">OpenCfMoto uses Google\'s Android Auto app to show navigation on your bike. One-time setup:</string>
+    <string name="ob_aa_body">CF Liberty uses Google\'s Android Auto app to show navigation on your bike. One-time setup:</string>
     <string name="ob_aa_missing">Android Auto isn\'t installed on this phone.</string>
     <string name="ob_aa_install">Install Android Auto</string>
     <string name="ob_aa_step1">Open the Android Auto settings with the button below.</string>
@@ -770,7 +770,7 @@
     <string name="hud_right">Right</string>
     <string name="map_search_hint">Where to?</string>
     <string name="map_ride_title">Ride</string>
-    <string name="map_ride_desc">OpenCfMoto\'s own map on the dash, even without Android Auto.</string>
+    <string name="map_ride_desc">CF Liberty\'s own map on the dash, even without Android Auto.</string>
     <string name="map_start_ride">Ride with the map</string>
     <string name="map_preview_phone">Preview on the phone</string>
     <string name="map_twisty_loop">Or take a twisty loop</string>
@@ -847,7 +847,7 @@
     <string name="garage_remove_message">This forgets its pairing, photo and settings. You can scan the dash QR again later.</string>
     <string name="garage_remove">Remove</string>
     <string name="garage_add_bike">Add a bike</string>
-    <string name="bm_overlay_manual">Open Settings → Apps → OpenCfMoto → Display over other apps</string>
+    <string name="bm_overlay_manual">Open Settings → Apps → CF Liberty → Display over other apps</string>
     <string name="bm_set_place_address">Set that place\'s address below</string>
     <string name="bm_remote_on">Remote pad on — its keys follow the handlebar gestures</string>
     <string name="bm_remote_off">Remote pad off</string>
@@ -936,7 +936,7 @@
     <string name="mw_add">Add bike</string>
     <string name="mw_required">SSID and password are required</string>
     <string name="dep_title">Missing dependencies</string>
-    <string name="dep_body_intro">OpenCfMoto needs a few things on this phone before it can talk to your bike:</string>
+    <string name="dep_body_intro">CF Liberty needs a few things on this phone before it can talk to your bike:</string>
     <string name="dep_recommended">Recommended:</string>
     <string name="dep_aa_title">Google Android Auto</string>
     <string name="dep_aa_detail">Required to project Maps / Waze to the dash. Install it from the Play Store.</string>
@@ -949,7 +949,7 @@
     <string name="dep_mic_title">Microphone (optional)</string>
     <string name="dep_mic_detail">Needed for Voice / Assistant on the pad. You can grant it later when you use Voice.</string>
     <string name="dep_overlay_title">Display over other apps (optional)</string>
-    <string name="dep_overlay_detail">Lets OpenCfMoto relaunch Android Auto after a long stop without tapping a notification.</string>
+    <string name="dep_overlay_detail">Lets CF Liberty relaunch Android Auto after a long stop without tapping a notification.</string>
     <string name="dep_install_aa">Install Android Auto</string>
     <string name="dep_install_gms">Install Play services</string>
     <string name="dep_grant">Grant permissions</string>
@@ -961,11 +961,11 @@
     <string name="dep_perm_location">Location (join bike Wi‑Fi)</string>
     <string name="dep_perm_notifications">Notifications</string>
     <string name="dep_perm_mic">Microphone</string>
-    <string name="main_crash_body">OpenCfMoto closed unexpectedly last time. The log and crash report were saved — open Me ▸ Logs and tap Share so we can see what happened.</string>
+    <string name="main_crash_body">CF Liberty closed unexpectedly last time. The log and crash report were saved — open Me ▸ Logs and tap Share so we can see what happened.</string>
     <string name="main_crash_share">Share logs</string>
     <string name="main_crash_keep">Keep logs</string>
     <string name="main_dismiss">Dismiss</string>
-    <string name="main_mirror_ready_body">Entire screen — best for riding. Its options are in Settings ▸ Expert settings ▸ Display on the bike (Screen fit, Mirror orientation; Match dash rotates the phone so the dash fills).\n\nSingle app — that app must stay on screen; Android sends no frames in the background. Prefer the Map or Android Auto for pocket use.\n\nBike touch does not drive mirrored apps. Continue connects and sends OpenCfMoto to the background.</string>
+    <string name="main_mirror_ready_body">Entire screen — best for riding. Its options are in Settings ▸ Expert settings ▸ Display on the bike (Screen fit, Mirror orientation; Match dash rotates the phone so the dash fills).\n\nSingle app — that app must stay on screen; Android sends no frames in the background. Prefer the Map or Android Auto for pocket use.\n\nBike touch does not drive mirrored apps. Continue connects and sends CF Liberty to the background.</string>
     <string name="main_bike_search_open">Bike search open — type here. Results appear on the dash.</string>
     <string name="main_rival_body">The official CFMoto/EasyConnect app is running and holding the bike\'s link ports, so the dash stays blank. Close it, then reconnect.\n\n“Close &amp; retry” tries to stop it for you; if the dash is still blank, use “App settings” and tap Force stop.</string>
     <string name="main_rival_close_retry">Close &amp; retry</string>
@@ -994,13 +994,13 @@
     <string name="setup_toast_forcetouch_off">Touchscreen no longer forced</string>
     <string name="setup_toast_profile">Bike profile: %1$s</string>
     <string name="backup_not_json">This is not a settings file (%1$s)</string>
-    <string name="backup_wrong_format">This is not an OpenCfMoto settings file</string>
+    <string name="backup_wrong_format">This is not an CF Liberty settings file</string>
     <string name="backup_wrong_version">Settings version %1$d is not supported (this app reads 1 to %2$d)</string>
     <string name="backup_imported_profile">Bike tuning (%1$s) imported onto %2$s</string>
     <string name="backup_imported">Bike tuning imported onto %1$s</string>
     <string name="wifi_gate_title">Turn on Wi‑Fi</string>
-    <string name="wifi_gate_body">OpenCfMoto joins the bike over Wi‑Fi, but your phone\'s Wi‑Fi is off.\n\nTurn it on, then tap Connect again.</string>
-    <string name="wifi_gate_notif_text">OpenCfMoto can\'t reach the bike — tap to open Wi‑Fi settings.</string>
+    <string name="wifi_gate_body">CF Liberty joins the bike over Wi‑Fi, but your phone\'s Wi‑Fi is off.\n\nTurn it on, then tap Connect again.</string>
+    <string name="wifi_gate_notif_text">CF Liberty can\'t reach the bike — tap to open Wi‑Fi settings.</string>
     <string name="wifi_channel_name">Wi‑Fi required</string>
     <string name="wifi_channel_desc">Alerts when phone Wi‑Fi is off during Connect</string>
     <string name="gpx_read_failed">Couldn\'t read the file</string>
@@ -1042,7 +1042,7 @@
     <string name="offline_area_ready">Offline area “%1$s” ready</string>
     <string name="offline_download_failed">Offline download failed: %1$s</string>
     <string name="offline_area_too_large">Area too large (tile limit %1$d). Pick a smaller area or lower detail.</string>
-    <string name="mapbackup_wrong_format">This is not an OpenCfMoto map file</string>
+    <string name="mapbackup_wrong_format">This is not an CF Liberty map file</string>
     <string name="mapbackup_wrong_version">Map backup version %1$d is not supported</string>
     <string name="mapbackup_imported">Map data imported</string>
     <string name="notif_waiting_bike_title">Waiting for bike</string>
@@ -1104,7 +1104,7 @@
     <string name="dash_no_road_route">No road route · straight line</string>
     <string name="dash_none_nearby">No %1$s found nearby</string>
     <string name="dash_north_up">North up</string>
-    <string name="dash_open_phone_then_type">Open OpenCfMoto on the phone, then type</string>
+    <string name="dash_open_phone_then_type">Open CF Liberty on the phone, then type</string>
     <string name="dash_overview">Overview · north up</string>
     <string name="dash_parked">Parked</string>
     <string name="dash_parked_cleared">Parked spot cleared</string>
@@ -1158,4 +1158,9 @@
     <string name="dash_waiting_gps_route">Waiting for GPS to route</string>
     <string name="dash_waypoint">Waypoint</string>
     <string name="dash_search_failed">Search failed — check the connection</string>
+    <string name="about_cfl_copyright">© 2026 Alexandru, titi21player</string>
+    <string name="about_cfl_copyright_body">CF Liberty is a modified version of OpenCfMoto, made by titi21player since October 2026. OpenCfMoto is created and maintained by Alexandru (zanderp). Free software under the GNU AGPL v3 or later — see LICENSE and NOTICE in the repository for the full copyright and attribution text.</string>
+    <string name="about_original_title">Original project: OpenCfMoto</string>
+    <string name="about_original_body">CF Liberty is built on OpenCfMoto by Alexandru. Join its Discord to talk bikes, and a tip supports its author.</string>
+    <string name="me_support_original">Support OpenCfMoto</string>
 </resources>

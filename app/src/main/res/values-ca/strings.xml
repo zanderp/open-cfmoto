@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open CfMoto</string>
+    <string name="app_name">CF Liberty</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Mantingut per Alexandru (zanderp). Programari gratuït sota GNU AGPL v3 o posterior: consulteu LICÈNCIA i AVÍS al repositori per obtenir el text complet de drets d\'autor i atribució.</string>
     <string name="about_license_body">Podeu utilitzar, estudiar, compartir i modificar aquesta aplicació segons l\'AGPL. Si redistribuïu una versió modificada (fins i tot com a servei de xarxa), heu d\'oferir el codi font corresponent complet sota la mateixa llicència.</string>
     <string name="about_credits">Construït sobre el llinatge de la comunitat open-cfmoto:\n\n• dcoletto / coletz: treball original de QR i EasyConn\n• BojanJ: integració del receptor Android Auto\n• richardbizik: compatibilitat amb 1000 MT‑X\n• ionutradu252 / open-cflink — controls del manillar, marges, reconnexió i poliment\n• eugen0309 — Ruta Wi‑Fi Direct/CL‑C450\n• unitat central revivida: pila de projecció automàtica d\'Android (AGPL)\n\nI tots els que van provar motos, van compartir registres i van presentar problemes.</string>
-    <string name="about_disclaimer">OpenCfMoto és un projecte comunitari independent. No està afiliat, avalat ni patrocinat per CFMOTO, Carbit, Google, Android Auto o altres marques que atorguen llicències per a quadres de comandament d\'estil EasyConnect (inclosos Voge, Zontes, Moto Morini, Benelli, QJ Motor i Morbidelli). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto i les marques relacionades són marques comercials dels seus respectius propietaris. Utilitzeu-lo sota la vostra responsabilitat: establiu la vostra ruta abans de viatjar.</string>
+    <string name="about_disclaimer">CF Liberty és un projecte comunitari independent. No està afiliat, avalat ni patrocinat per CFMOTO, Carbit, Google, Android Auto o altres marques que atorguen llicències per a quadres de comandament d\'estil EasyConnect (inclosos Voge, Zontes, Moto Morini, Benelli, QJ Motor i Morbidelli). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto i les marques relacionades són marques comercials dels seus respectius propietaris. Utilitzeu-lo sota la vostra responsabilitat: establiu la vostra ruta abans de viatjar.</string>
     <string name="supported_bikes_intro">Funciona amb CFMoto MotoPlay/EasyConnect i altres quadres del marc Carbit que mostren un QR d\'aparellament. No es requereix T-BOX. EUA i internacional: si veieu el QR, proveu Connect.</string>
     <string name="supported_bikes_confirmed_title">Confirmades amb OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT-X / Explore / Explore GT / Ibex 800) · 1000 MT-X · 800NK (US CRCP) · 800NK Advanced · 675NK · 675SR-R · 700MT Adventure · 450MT · 450SR (+ SR-S / TC) · 450CL-C / CL-C450 · 450NK · scooter 150SC · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nAltres: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -45,7 +45,7 @@
     <string name="setup_aa_dpi_desc">Android Auto utilitza el perfil de la moto. Un DPI més alt fa que els elements de Maps i de la interfície d\'Android Auto siguin més grans (útil si la lletra de la pantalla TFT és massa petita).</string>
     <string name="setup_aa_dpi_auto">Automàtic</string>
     <string name="setup_bt_trigger">Connecta quan es connecti un dispositiu Bluetooth</string>
-    <string name="setup_bt_trigger_desc">Opcional. Emparella primer el dispositiu activador (comandament del casc, rellotge, etc.). La propera vegada que es connecti, OpenCfMoto iniciarà Connect utilitzant la moto desada.</string>
+    <string name="setup_bt_trigger_desc">Opcional. Emparella primer el dispositiu activador (comandament del casc, rellotge, etc.). La propera vegada que es connecti, CF Liberty iniciarà Connect utilitzant la moto desada.</string>
     <string name="setup_bt_trigger_pick">Tria un dispositiu emparellat</string>
     <string name="setup_bt_trigger_none">Desactivat</string>
     <string name="setup_bt_trigger_set">Activador: %1$s</string>
@@ -197,7 +197,7 @@
     <string name="gpx_downloading_roadside_poi">S\'està descarregant el PDI de carretera…</string>
     <string name="gpx_no_roadside_poi_in_corridor">No hi ha PDI de carretera al corredor</string>
     <string name="gpx_roadside_poi_count">PDI de carretera: %1$d (combustible, aparcament, menjar…)</string>
-    <string name="gpx_export_map_subject">Dades del mapa d\'OpenCfMoto</string>
+    <string name="gpx_export_map_subject">Dades del mapa de CF Liberty</string>
     <string name="gpx_export_map_chooser">Exportar dades del mapa</string>
     <string name="gpx_export_failed">Error d\'exportació: %1$s</string>
     <string name="gpx_free_ride_place">Viatge gratuït</string>
@@ -256,7 +256,7 @@
     <string name="main_search_a_place_or_address">Cerca un lloc o adreça…</string>
     <string name="main_go">Vés</string>
     <string name="main_rider_tips">Consells per a motoristes</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connecta: inicia Android Auto al quadre (es converteix en Atura mentre està vinculat).\n• Mapa: mapa OpenCfMoto / GPX (no Google Maps). Mirall: transmetre la pantalla del telèfon.\n• Mentre està connectat, Mapa/Mirall canvia el que mostra el quadre.\n• Vista del quadre i controls: HUD del telèfon i D-pad/manillar.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connecta: inicia Android Auto al quadre (es converteix en Atura mentre està vinculat).\n• Mapa: mapa CF Liberty / GPX (no Google Maps). Mirall: transmetre la pantalla del telèfon.\n• Mentre està connectat, Mapa/Mirall canvia el que mostra el quadre.\n• Vista del quadre i controls: HUD del telèfon i D-pad/manillar.</string>
     <string name="main_about_credits">Quant a i crèdits</string>
     <string name="main_check_for_update">Cerca actualitzacions</string>
     <string name="main_report_a_problem">Informar d\'un problema</string>
@@ -264,7 +264,7 @@
     <string name="main_report_hint_problem">Què ha anat malament?</string>
     <string name="main_report_hint_bike_model">Model de moto (per exemple, 800NK Advanced)</string>
     <string name="main_report_hint_year">Any (opcional)</string>
-    <string name="main_mirror_leave_shared_app">Deixa l\'aplicació compartida a la pantalla (OpenCfMoto es queda a la notificació)</string>
+    <string name="main_mirror_leave_shared_app">Deixa l\'aplicació compartida a la pantalla (CF Liberty es queda a la notificació)</string>
     <string name="main_share_problem_report">Comparteix l\'informe de problemes</string>
     <string name="main_diagnostics">Diagnòstic</string>
     <string name="main_share">Comparteix</string>
@@ -288,7 +288,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Una configuració única perquè Android Auto pugui projectar al vostre quadre CFMoto, a més d\'opcions de pantalla i bateria.</string>
     <string name="setup_get_started">Comença</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto executa Maps/Waze. OpenCfMoto transmet la seva pantalla a la moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto executa Maps/Waze. CF Liberty transmet la seva pantalla a la moto.</string>
     <string name="setup_open_android_auto">Obre Android Auto</string>
     <string name="setup_install_android_auto">Instal·la Android Auto</string>
     <string name="setup_2_permissions">2. Permisos</string>
@@ -585,15 +585,15 @@
 
     <!-- Notifications -->
     <string name="notif_aa_channel">Receptor Android Auto</string>
-    <string name="notif_aa_title">OpenCfMoto - Android Auto</string>
+    <string name="notif_aa_title">CF Liberty - Android Auto</string>
     <string name="notif_aa_reconnecting">Reconnectant-se al quadre de la moto...</string>
     <string name="notif_aa_receiving">Rebent Android Auto per al quadre de la moto: toqueu per obrir</string>
     <string name="notif_bike_reconnected">Moto reconectada</string>
     <string name="notif_tap_resume">Toqueu per reprendre la projecció al quadre</string>
-    <string name="notif_map_title">Mapa d\'OpenCfMoto</string>
+    <string name="notif_map_title">Mapa de CF Liberty</string>
     <string name="notif_map_text">Mapa al quadre: els manillars utilitzen el mapatge de botons</string>
     <string name="notif_mirror_channel">Duplicació de pantalla</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Duplicar pantalla per anar en moto</string>
     <string name="notif_media_channel">Control de botó de moto</string>
     <string name="notif_media_title">Control d\'Android Auto</string>
@@ -632,7 +632,7 @@
     <!-- Privacy / anonymous telemetry -->
     <string name="setup_privacy">Privacitat</string>
     <string name="setup_anonymous_telemetry">Informes anònims d\'ús i errors</string>
-    <string name="setup_anonymous_telemetry_desc">Envia un id aleatori, la versió de l\'app i (si n\'hi ha) text de fallada/error al projecte OpenCfMoto per veure quants mòbils l\'utilitzen i corregir errors. Sense compte, sense rutes GPS, sense contrasenyes Wi‑Fi, sense nom de moto. Desactivat = no es puja res.</string>
+    <string name="setup_anonymous_telemetry_desc">Envia un id aleatori, la versió de l\'app i (si n\'hi ha) text de fallada/error al projecte CF Liberty per veure quants mòbils l\'utilitzen i corregir errors. Sense compte, sense rutes GPS, sense contrasenyes Wi‑Fi, sense nom de moto. Desactivat = no es puja res.</string>
     <string name="setup_anonymous_telemetry_on">Activat — pings i errors anònims</string>
     <string name="setup_anonymous_telemetry_off">Desactivat — no es puja res</string>
     <string name="setup_anonymous_id">Id anònim: %1$s</string>

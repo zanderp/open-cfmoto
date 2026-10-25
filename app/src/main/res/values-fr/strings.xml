@@ -5,7 +5,7 @@
     <string name="about_copyright_body">Maintenu par Alexandru (zanderp). Logiciel libre sous licence GNU AGPL v3 ou ultérieure : le texte complet des droits et des attributions se trouve dans les fichiers LICENSE et NOTICE du dépôt.</string>
     <string name="about_license_body">Vous pouvez utiliser, étudier, partager et modifier cette application selon l\'AGPL. Si vous distribuez une version modifiée (y compris sous forme de service en ligne), vous devez fournir son code source complet sous la même licence.</string>
     <string name="about_credits">Construit sur le travail de la communauté open-cfmoto :\n\n• dcoletto / coletz — travail d\'origine sur le QR et EasyConn\n• BojanJ — intégration du récepteur Android Auto\n• richardbizik — prise en charge de la 1000 MT‑X\n• ionutradu252 / open-cflink — commandes au guidon, marges, reconnexion et finitions\n• eugen0309 — Wi‑Fi Direct / CL‑C450\n• Martin Escudero (martinescudero) — serveur d\'unité principale pour Android Auto 17.4+\n• Glifaus — maintien du Wi‑Fi Direct\n• sashop2001 — DPI Android Auto, démarrage par Bluetooth, bulgare\n• Authoritt — notes de terrain sur la télémétrie\n• headunit-revived — pile de projection Android Auto (AGPL)\n\nEt merci à toutes les personnes qui ont testé des motos, partagé des journaux et signalé des problèmes.</string>
-    <string name="about_disclaimer">OpenCfMoto est un projet communautaire indépendant. Il n\'est ni affilié à, ni approuvé, ni financé par CFMOTO, Carbit, Google, Android Auto ou les autres marques qui utilisent des tableaux de bord de type EasyConnect (dont Voge, Zontes, Moto Morini, Benelli, Rieju, QJ Motor, Morbidelli, Longjia et Kove). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto et les marques associées appartiennent à leurs propriétaires respectifs. Utilisation à vos risques : réglez votre itinéraire avant de partir.</string>
+    <string name="about_disclaimer">CF Liberty est un projet communautaire indépendant. Il n\'est ni affilié à, ni approuvé, ni financé par CFMOTO, Carbit, Google, Android Auto ou les autres marques qui utilisent des tableaux de bord de type EasyConnect (dont Voge, Zontes, Moto Morini, Benelli, Rieju, QJ Motor, Morbidelli, Longjia et Kove). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto et les marques associées appartiennent à leurs propriétaires respectifs. Utilisation à vos risques : réglez votre itinéraire avant de partir.</string>
     <string name="supported_bikes_intro">Fonctionne avec CFMoto MotoPlay / EasyConnect et les autres tableaux de bord Carbit qui affichent un QR d\'association. Aucun T‑BOX nécessaire. États-Unis et international : si vous voyez le QR, essayez « Connecter ».</string>
     <string name="supported_bikes_confirmed_title">Confirmé avec OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto : 800MT (MT‑X / Explore / Explore GT / Ibex 800) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 675SR‑R · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · scooter 150SC · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nAutres : Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -175,7 +175,7 @@
     <string name="main_search_a_place_or_address">Rechercher un lieu ou une adresse…</string>
     <string name="main_go">Go</string>
     <string name="main_rider_tips">Conseils aux motards</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connecter : lance Android Auto sur l\'écran de la moto (devient « Arrêter » une fois connecté).\n• Carte : la carte OpenCfMoto / GPX (pas Google Maps). Miroir : affiche l\'écran du téléphone.\n• Une fois connecté, Carte et Miroir changent ce que montre la moto.\n• Vue tableau de bord et Commandes : l\'écran de la moto sur le téléphone, et la télécommande / le guidon.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connecter : lance Android Auto sur l\'écran de la moto (devient « Arrêter » une fois connecté).\n• Carte : la carte CF Liberty / GPX (pas Google Maps). Miroir : affiche l\'écran du téléphone.\n• Une fois connecté, Carte et Miroir changent ce que montre la moto.\n• Vue tableau de bord et Commandes : l\'écran de la moto sur le téléphone, et la télécommande / le guidon.</string>
     <string name="main_about_credits">À propos et crédits</string>
     <string name="main_check_for_update">Rechercher une mise à jour</string>
     <string name="main_report_a_problem">Signaler un problème</string>
@@ -198,7 +198,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Une configuration unique pour qu\'Android Auto puisse projeter sur votre tableau de bord CFMoto, ainsi que des options d\'affichage et de batterie.</string>
     <string name="setup_get_started">Commencer</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto exécute Maps/Waze. OpenCfMoto relaie son écran à la moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto exécute Maps/Waze. CF Liberty relaie son écran à la moto.</string>
     <string name="setup_install_android_auto">Installer Android Auto</string>
     <string name="setup_2_permissions">2. Autorisations</string>
     <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Caméra (scannez le QR du tableau de bord), localisation (rejoignez le Wi-Fi de la moto), notifications (continuez à courir pendant que vous roulez).</string>
@@ -381,15 +381,15 @@
     <string name="main_rival_title">L\'application officielle CFMoto gêne</string>
     <string name="main_bike_search_hint">Recherche sur l\'écran de la moto : tapez ici</string>
     <string name="notif_aa_channel">Récepteur Android Auto</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Reconnexion au tableau de bord de la moto…</string>
     <string name="notif_aa_receiving">Android Auto s\'affiche sur l\'écran de la moto : touchez pour ouvrir</string>
     <string name="notif_bike_reconnected">Moto reconnectée</string>
     <string name="notif_tap_resume">Touchez pour reprendre la projection sur la moto</string>
-    <string name="notif_map_title">Carte OpenCfMoto</string>
+    <string name="notif_map_title">Carte CF Liberty</string>
     <string name="notif_map_text">Carte sur l\'écran de la moto : les boutons du guidon suivent votre mappage</string>
     <string name="notif_mirror_channel">Mise en miroir de l\'écran</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Écran du téléphone en miroir sur la moto</string>
     <string name="notif_media_channel">Boutons de la moto</string>
     <string name="notif_media_title">Contrôle d\'Android Auto</string>
@@ -420,7 +420,7 @@
     <string name="setup_toast_transport">Transport Wi‑Fi : %1$s</string>
     <string name="setup_privacy">Confidentialité</string>
     <string name="setup_anonymous_telemetry">Rapports anonymes d’usage &amp; crash</string>
-    <string name="setup_anonymous_telemetry_desc">Envoie un identifiant aléatoire, la version de l’app et (le cas échéant) un texte de crash/erreur au projet OpenCfMoto pour estimer le nombre de téléphones et corriger les plantages. Pas de compte, pas de trajets GPS, pas de mots de passe Wi‑Fi, pas de nom de moto. Désactivé = rien n’est envoyé.</string>
+    <string name="setup_anonymous_telemetry_desc">Envoie un identifiant aléatoire, la version de l’app et (le cas échéant) un texte de crash/erreur au projet CF Liberty pour estimer le nombre de téléphones et corriger les plantages. Pas de compte, pas de trajets GPS, pas de mots de passe Wi‑Fi, pas de nom de moto. Désactivé = rien n’est envoyé.</string>
     <string name="setup_anonymous_telemetry_on">Activé — signaux et rapports de plantage anonymes</string>
     <string name="setup_anonymous_telemetry_off">Désactivé — rien n’est envoyé</string>
     <string name="setup_anonymous_id">Id anonyme : %1$s</string>
@@ -471,7 +471,7 @@
     <string name="ob_perms_denied">Certaines autorisations ont été refusées. Ouvrez les réglages de l\'app pour les accorder.</string>
     <string name="ob_open_settings">Ouvrir les réglages de l\'app</string>
     <string name="ob_aa_title">Android Auto</string>
-    <string name="ob_aa_body">OpenCfMoto utilise l\'appli Android Auto de Google pour afficher la navigation sur votre moto. Réglage à faire une seule fois :</string>
+    <string name="ob_aa_body">CF Liberty utilise l\'appli Android Auto de Google pour afficher la navigation sur votre moto. Réglage à faire une seule fois :</string>
     <string name="ob_aa_missing">Android Auto n\'est pas installé sur ce téléphone.</string>
     <string name="ob_aa_install">Installer Android Auto</string>
     <string name="ob_aa_step1">Ouvrez les paramètres d\'Android Auto avec le bouton ci-dessous.</string>
@@ -569,7 +569,7 @@
     <string name="gpx_no_offline_areas_yet">Aucune zone hors ligne pour l\'instant.</string>
     <string name="map_search_hint">Où va-t-on ?</string>
     <string name="map_ride_title">Rouler</string>
-    <string name="map_ride_desc">La carte d\'OpenCfMoto sur le tableau de bord, même sans Android Auto.</string>
+    <string name="map_ride_desc">La carte de CF Liberty sur le tableau de bord, même sans Android Auto.</string>
     <string name="map_start_ride">Rouler avec la carte</string>
     <string name="map_preview_phone">Aperçu sur le téléphone</string>
     <string name="map_twisty_loop">Ou faire une boucle sinueuse</string>
@@ -663,7 +663,7 @@
     <string name="garage_remove_message">La moto, sa photo et ses réglages seront oubliés. Vous pourrez rescanner le QR du tableau de bord plus tard.</string>
     <string name="garage_remove">Supprimer</string>
     <string name="garage_add_bike">Ajouter une moto</string>
-    <string name="bm_overlay_manual">Ouvrez Paramètres → Applications → OpenCfMoto → Affichage par-dessus les autres applis</string>
+    <string name="bm_overlay_manual">Ouvrez Paramètres → Applications → CF Liberty → Affichage par-dessus les autres applis</string>
     <string name="bm_set_place_address">Indiquez l\'adresse de ce lieu plus bas</string>
     <string name="bm_remote_on">Télécommande activée — ses touches suivent les gestes du guidon</string>
     <string name="bm_remote_off">Télécommande désactivée</string>
@@ -784,7 +784,7 @@
     <string name="gpx_downloading_roadside_poi">Téléchargement des lieux le long du trajet…</string>
     <string name="gpx_export_failed">Échec de l\'export : %1$s</string>
     <string name="gpx_export_map_chooser">Exporter les données de carte</string>
-    <string name="gpx_export_map_subject">Données de carte OpenCfMoto</string>
+    <string name="gpx_export_map_subject">Données de carte CF Liberty</string>
     <string name="gpx_finding_poi">Recherche : %1$s…</string>
     <string name="gpx_free_ride_place">Balade libre</string>
     <string name="gpx_free_ride_started">Balade libre démarrée</string>
@@ -817,7 +817,7 @@
     <string name="main_aa_need_nearby_message">Pour démarrer la projection sans fil, Android Auto a besoin de l\'autorisation « Appareils à proximité » (Bluetooth). Autorisez-la, activez le Bluetooth, puis touchez à nouveau « Connecter ».\n\nLe Miroir et la Carte n\'en ont pas besoin.</string>
     <string name="main_aa_need_nearby_settings">Ouvrir les paramètres</string>
     <string name="main_aa_need_nearby_title">Autorisation « Appareils à proximité » requise</string>
-    <string name="main_mirror_leave_shared_app">Laissez l\'app partagée à l\'écran (OpenCfMoto reste dans la notification)</string>
+    <string name="main_mirror_leave_shared_app">Laissez l\'app partagée à l\'écran (CF Liberty reste dans la notification)</string>
     <string name="main_phone_hotspot_cancelled">Configuration du point d\'accès annulée</string>
     <string name="main_phone_hotspot_dialog_message">Cette moto se connecte au point d\'accès de votre téléphone (Android ne peut pas le créer à votre place).\n\n1. Notez le nom et le mot de passe affichés sur la moto (simple aide-mémoire).\n2. Ouvrez les réglages du point d\'accès et saisissez exactement ces valeurs.\n3. Laissez l\'écran d\'association ouvert sur la moto : nous l\'attendons environ 45 s.</string>
     <string name="main_phone_hotspot_dialog_title">Point d\'accès du téléphone</string>
@@ -869,7 +869,7 @@
     <string name="setup_bt_not_connected">Le Bluetooth est activé mais pas encore connecté à la moto. Associez-la pour utiliser les boutons du guidon.</string>
     <string name="setup_bt_off">Le Bluetooth est désactivé : activez-le, puis associez votre moto.</string>
     <string name="setup_bt_trigger">Se connecter quand un appareil Bluetooth se connecte</string>
-    <string name="setup_bt_trigger_desc">Facultatif. Associez d\'abord l\'appareil déclencheur (télécommande de casque, montre). La prochaine fois qu\'il se connecte, OpenCfMoto lance la connexion avec la moto enregistrée.</string>
+    <string name="setup_bt_trigger_desc">Facultatif. Associez d\'abord l\'appareil déclencheur (télécommande de casque, montre). La prochaine fois qu\'il se connecte, CF Liberty lance la connexion avec la moto enregistrée.</string>
     <string name="setup_bt_trigger_pick">Choisir un appareil associé</string>
     <string name="setup_clock_lab">Labo horloge (EXPÉRIMENTAL)</string>
     <string name="setup_clock_lab_bt">Écoute Bluetooth</string>
@@ -901,7 +901,7 @@
     <string name="setup_toast_mirror_orient">Orientation du miroir : %1$s</string>
     <string name="trips_export_failed">Échec de l\'export : %1$s</string>
     <string name="dep_title">Il manque quelque chose</string>
-    <string name="dep_body_intro">OpenCfMoto a besoin de quelques éléments sur ce téléphone pour parler à votre moto :</string>
+    <string name="dep_body_intro">CF Liberty a besoin de quelques éléments sur ce téléphone pour parler à votre moto :</string>
     <string name="dep_recommended">Recommandé :</string>
     <string name="dep_aa_title">Android Auto (Google)</string>
     <string name="dep_aa_detail">Nécessaire pour afficher Maps / Waze sur l\'écran de la moto. Installez-le depuis le Play Store.</string>
@@ -914,7 +914,7 @@
     <string name="dep_mic_title">Micro (facultatif)</string>
     <string name="dep_mic_detail">Nécessaire pour la commande vocale et l\'Assistant. Vous pourrez l\'autoriser plus tard, au moment de l\'utiliser.</string>
     <string name="dep_overlay_title">Affichage par-dessus les autres applis (facultatif)</string>
-    <string name="dep_overlay_detail">Permet à OpenCfMoto de relancer Android Auto après un long arrêt, sans toucher de notification.</string>
+    <string name="dep_overlay_detail">Permet à CF Liberty de relancer Android Auto après un long arrêt, sans toucher de notification.</string>
     <string name="dep_install_aa">Installer Android Auto</string>
     <string name="dep_install_gms">Installer les services Play</string>
     <string name="dep_grant">Autoriser</string>
@@ -926,11 +926,11 @@
     <string name="dep_perm_location">Localisation (rejoindre le Wi‑Fi de la moto)</string>
     <string name="dep_perm_notifications">Notifications</string>
     <string name="dep_perm_mic">Micro</string>
-    <string name="main_crash_body">OpenCfMoto s\'est fermé de façon inattendue la dernière fois. Le journal et le rapport de plantage sont gardés : ouvrez Moi ▸ Journaux et touchez « Partager » pour que nous puissions comprendre.</string>
+    <string name="main_crash_body">CF Liberty s\'est fermé de façon inattendue la dernière fois. Le journal et le rapport de plantage sont gardés : ouvrez Moi ▸ Journaux et touchez « Partager » pour que nous puissions comprendre.</string>
     <string name="main_crash_share">Partager les journaux</string>
     <string name="main_crash_keep">Garder les journaux</string>
     <string name="main_dismiss">Fermer</string>
-    <string name="main_mirror_ready_body">Écran entier : le meilleur choix pour rouler. Ses options sont dans Paramètres ▸ Réglages experts ▸ Affichage sur la moto (Ajustement de l\'écran, Orientation du miroir ; « Comme le tableau de bord » fait pivoter le téléphone pour remplir l\'écran de la moto).\n\nUne seule app : elle doit rester à l\'écran, Android n\'envoie pas d\'image en arrière-plan. Téléphone en poche, préférez la Carte ou Android Auto.\n\nLe tactile de la moto ne pilote pas les apps en miroir. « Continuer » lance la connexion et met OpenCfMoto en arrière-plan.</string>
+    <string name="main_mirror_ready_body">Écran entier : le meilleur choix pour rouler. Ses options sont dans Paramètres ▸ Réglages experts ▸ Affichage sur la moto (Ajustement de l\'écran, Orientation du miroir ; « Comme le tableau de bord » fait pivoter le téléphone pour remplir l\'écran de la moto).\n\nUne seule app : elle doit rester à l\'écran, Android n\'envoie pas d\'image en arrière-plan. Téléphone en poche, préférez la Carte ou Android Auto.\n\nLe tactile de la moto ne pilote pas les apps en miroir. « Continuer » lance la connexion et met CF Liberty en arrière-plan.</string>
     <string name="main_bike_search_open">Recherche ouverte : tapez ici, les résultats s\'affichent sur l\'écran de la moto.</string>
     <string name="main_rival_body">L\'application officielle CFMoto / EasyConnect est ouverte et occupe la liaison avec la moto : son écran reste noir. Fermez-la, puis reconnectez-vous.\n\n« Fermer et réessayer » tente de l\'arrêter pour vous. Si l\'écran reste noir, touchez « Paramètres de l\'application » puis « Forcer l\'arrêt ».</string>
     <string name="main_rival_close_retry">Fermer et réessayer</string>
@@ -959,13 +959,13 @@
     <string name="setup_toast_forcetouch_off">Écran tactile plus forcé</string>
     <string name="setup_toast_profile">Profil de moto : %1$s</string>
     <string name="backup_not_json">Ce n\'est pas un fichier de réglages (%1$s)</string>
-    <string name="backup_wrong_format">Ce n\'est pas un fichier de réglages OpenCfMoto</string>
+    <string name="backup_wrong_format">Ce n\'est pas un fichier de réglages CF Liberty</string>
     <string name="backup_wrong_version">La version de réglages %1$d n\'est pas prise en charge (cette app lit de 1 à %2$d)</string>
     <string name="backup_imported_profile">Réglages de moto (%1$s) importés pour %2$s</string>
     <string name="backup_imported">Réglages de moto importés pour %1$s</string>
     <string name="wifi_gate_title">Activez le Wi‑Fi</string>
-    <string name="wifi_gate_body">OpenCfMoto se connecte à la moto par Wi‑Fi, mais le Wi‑Fi du téléphone est désactivé.\n\nActivez-le, puis touchez à nouveau « Connecter ».</string>
-    <string name="wifi_gate_notif_text">OpenCfMoto ne trouve pas la moto : touchez pour ouvrir les réglages Wi‑Fi.</string>
+    <string name="wifi_gate_body">CF Liberty se connecte à la moto par Wi‑Fi, mais le Wi‑Fi du téléphone est désactivé.\n\nActivez-le, puis touchez à nouveau « Connecter ».</string>
+    <string name="wifi_gate_notif_text">CF Liberty ne trouve pas la moto : touchez pour ouvrir les réglages Wi‑Fi.</string>
     <string name="wifi_channel_name">Wi‑Fi nécessaire</string>
     <string name="wifi_channel_desc">Alerte quand le Wi‑Fi du téléphone est coupé pendant la connexion</string>
     <string name="gpx_read_failed">Impossible de lire le fichier</string>
@@ -1007,7 +1007,7 @@
     <string name="offline_area_ready">Zone hors ligne « %1$s » prête</string>
     <string name="offline_download_failed">Échec du téléchargement hors ligne : %1$s</string>
     <string name="offline_area_too_large">Zone trop grande (limite de %1$d tuiles). Choisissez une zone plus petite ou moins de détails.</string>
-    <string name="mapbackup_wrong_format">Ce n\'est pas un fichier de carte OpenCfMoto</string>
+    <string name="mapbackup_wrong_format">Ce n\'est pas un fichier de carte CF Liberty</string>
     <string name="mapbackup_wrong_version">La version de sauvegarde de carte %1$d n\'est pas prise en charge</string>
     <string name="mapbackup_imported">Données de carte importées</string>
     <string name="notif_waiting_bike_title">En attente de la moto</string>
@@ -1069,7 +1069,7 @@
     <string name="dash_no_road_route">Pas d\'itinéraire routier · ligne droite</string>
     <string name="dash_none_nearby">Aucun résultat à proximité : %1$s</string>
     <string name="dash_north_up">Nord en haut</string>
-    <string name="dash_open_phone_then_type">Ouvrez OpenCfMoto sur le téléphone, puis tapez</string>
+    <string name="dash_open_phone_then_type">Ouvrez CF Liberty sur le téléphone, puis tapez</string>
     <string name="dash_overview">Vue d\'ensemble · nord en haut</string>
     <string name="dash_parked">Moto garée</string>
     <string name="dash_parked_cleared">Emplacement de la moto effacé</string>
@@ -1123,4 +1123,9 @@
     <string name="dash_waiting_gps_route">En attente du GPS pour l\'itinéraire</string>
     <string name="dash_waypoint">Repère</string>
     <string name="dash_search_failed">Échec de la recherche : vérifiez la connexion</string>
+    <string name="about_cfl_copyright">© 2026 Alexandru, titi21player</string>
+    <string name="about_cfl_copyright_body">CF Liberty est une version modifiée d\'OpenCfMoto, réalisée par titi21player depuis octobre 2026. OpenCfMoto est créé et maintenu par Alexandru (zanderp). Logiciel libre sous licence GNU AGPL v3 ou ultérieure : le texte complet des droits et des attributions se trouve dans les fichiers LICENSE et NOTICE du dépôt.</string>
+    <string name="about_original_title">Projet d\'origine : OpenCfMoto</string>
+    <string name="about_original_body">CF Liberty est basé sur OpenCfMoto, créé par Alexandru. Rejoignez son Discord pour parler motos, et un don soutient son auteur.</string>
+    <string name="me_support_original">Soutenir OpenCfMoto</string>
 </resources>

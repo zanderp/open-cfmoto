@@ -77,7 +77,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="OpenCfMoto"
+                        android:text="@string/app_name"
                         android:textColor="@color/text_primary"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -116,12 +116,12 @@
 
                     <TextView
                         style="@style/SettingTitle"
-                        android:text="@string/about_community_support" />
+                        android:text="@string/about_original_title" />
 
                     <TextView
                         style="@style/SettingDesc"
                         android:layout_marginTop="4dp"
-                        android:text="@string/about_questions_logs_or_a_new_bike_join_discord_tips_k" />
+                        android:text="@string/about_original_body" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -201,13 +201,13 @@
 
                     <TextView
                         style="@style/SettingTitle"
-                        android:text="@string/about_copyright" />
+                        android:text="@string/about_cfl_copyright" />
 
                     <TextView
                         style="@style/SettingDesc"
                         android:layout_marginTop="6dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="@string/about_copyright_body" />
+                        android:text="@string/about_cfl_copyright_body" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

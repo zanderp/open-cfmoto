@@ -76,6 +76,7 @@
                         style="@style/IconRow">
 
                         <ImageView
+                            android:id="@+id/hub_guided_icon"
                             style="@style/IconRowIcon"
                             android:src="@drawable/ic_check" />
 
@@ -179,10 +180,12 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
+                    android:id="@+id/privacy_label"
                     style="@style/SectionLabel"
                     android:text="@string/settings_privacy" />
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/privacy_card"
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">

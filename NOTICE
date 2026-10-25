@@ -1,3 +1,21 @@
+CF Liberty
+==========
+
+CF Liberty is a modified version of OpenCfMoto
+<https://github.com/zanderp/open-cfmoto>.
+
+Modifications Copyright (C) 2026 titi21player, made from 24 October 2026:
+- a redesigned phone interface;
+- a complete French translation;
+- a new bike map and dash layout;
+- the CF Liberty name, application id and links;
+- anonymous statistics turned off.
+
+CF Liberty is distributed under the same license, the GNU Affero General Public
+License version 3 or later. The original notice follows, unchanged.
+
+================================================================================
+
 OpenCfMoto
 ==========
 
