@@ -6,6 +6,10 @@ package dev.zanderp.opencfmoto
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.content.res.Configuration
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -2235,19 +2239,23 @@ class GpxDashUi(
         val metricsRow = bottom.getChildAt(0) as? LinearLayout
         val statusRow = bottom.getChildAt(1) as? LinearLayout
         val endHost = if (land) metricsRow else statusRow
-        if (endBar != null && endHost != null && endBar.parent !== endHost) {
+        // Landscape: first in the card (Google Maps' red ✕); portrait: after the metrics.
+        val endInPlace = endBar?.parent === endHost && (!land || endHost?.indexOfChild(endBar) == 0)
+        if (endBar != null && endHost != null && !endInPlace) {
             (endBar.parent as? ViewGroup)?.removeView(endBar)
             endHost.addView(
                 endBar,
+                if (land) 0 else endHost.childCount,
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 ).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    marginStart = (12 * d).toInt()
+                    if (land) marginEnd = (16 * d).toInt() else marginStart = (12 * d).toInt()
                 },
             )
         }
+        (endBar as? Button)?.let { styleEndButton(it, round = land) }
 
         // Keep search pill + search sheet clear of the punch-hole / status bar.
         searchPill?.let {
@@ -2284,12 +2292,15 @@ class GpxDashUi(
             hud.setBackgroundResource(R.drawable.bg_nav_card)
             bottom.setBackgroundResource(R.drawable.bg_nav_card)
             hud.gravity = Gravity.CENTER_VERTICAL
+            // Directions centred in the map area, left of the round buttons.
+            // Same room on both sides (the round buttons' lane), so the cards sit mid-screen.
+            val side = fabLane + maxOf(insetL, insetR)
             lpOf(hud).apply {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.TOP or Gravity.START
-                marginStart = edge + insetL
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                marginStart = side
                 topMargin = edge + insetT
-                marginEnd = fabLane + insetR
+                marginEnd = side
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
@@ -2309,10 +2320,10 @@ class GpxDashUi(
 
             lpOf(bottom).apply {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.BOTTOM or Gravity.START
-                marginStart = edge + insetL
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                marginStart = side
                 bottomMargin = bottomGap() + insetB
-                marginEnd = fabLane + insetR
+                marginEnd = side
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
@@ -2362,6 +2373,7 @@ class GpxDashUi(
                 marginStart = 0
                 leftMargin = 0
             }
+            spreadRoundButtons(fabs, top = edge + insetT, bottom = bottomGap() + insetB)
             // Horizontal speed + limit, flush with the metrics bar bottom, left of the FAB lane.
             speedChip?.visibility = View.VISIBLE
             val gauge = speedChip?.findViewById<View>(R.id.gpx_chip_speed)?.parent as? View
@@ -2517,6 +2529,81 @@ class GpxDashUi(
      * above the card; landscape keeps it beside the card, or lifts it above the card when the
      * screen is too narrow for both side by side. Uses measured sizes, not guesses.
      */
+    /**
+     * Landscape: the round map buttons share the whole right edge, from [top] to [bottom], each
+     * as big as the height allows (at most 72dp), evenly spaced.
+     */
+    private fun spreadRoundButtons(fabs: LinearLayout, top: Int, bottom: Int) {
+        val d = root.resources.displayMetrics.density
+        val buttons = (0 until fabs.childCount).map { fabs.getChildAt(it) }.filter { it.visibility != View.GONE }
+        if (buttons.isEmpty()) return
+        // The screen's own height: the views may not be laid out yet.
+        val screenH = root.height.takeIf { it > 0 }
+            ?: (root.resources.configuration.screenHeightDp * d).toInt()
+        val avail = screenH - top - bottom
+        val minGap = (8 * d).toInt()
+        val size = ((avail - minGap * (buttons.size - 1)) / buttons.size)
+            .coerceIn((48 * d).toInt(), (72 * d).toInt())
+        val gap = if (buttons.size > 1) {
+            ((avail - size * buttons.size) / (buttons.size - 1)).coerceAtLeast(minGap)
+        } else {
+            0
+        }
+        buttons.forEachIndexed { i, b ->
+            val lp = b.layoutParams as LinearLayout.LayoutParams
+            lp.width = size
+            lp.height = size
+            lp.topMargin = if (i == 0) 0 else gap
+            b.layoutParams = lp
+            // The icon about half the button.
+            val pad = size / 4
+            b.setPadding(pad, pad, pad, pad)
+        }
+    }
+
+    /**
+     * End: in landscape a round red button with a white ✕ (beside the round map buttons, like
+     * Google Maps); in portrait a red "End" pill. Drawn here: the dash inflates plain Buttons,
+     * so the Material style of the layout doesn't apply on the bike.
+     */
+    private fun styleEndButton(end: Button, round: Boolean) {
+        val d = root.resources.displayMetrics.density
+        val shape = GradientDrawable().apply {
+            setColor(ContextCompat.getColor(context, R.color.dash_end))
+            if (round) shape = GradientDrawable.OVAL else cornerRadius = 24 * d
+        }
+        end.background = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, null)
+        end.backgroundTintList = null
+        end.stateListAnimator = null
+        end.setTextColor(Color.WHITE)
+        end.isAllCaps = false
+        end.includeFontPadding = false
+        end.gravity = Gravity.CENTER
+        end.typeface = Typeface.DEFAULT_BOLD
+        end.minWidth = 0
+        end.minimumWidth = 0
+        end.minHeight = 0
+        end.minimumHeight = 0
+        val lp = end.layoutParams
+        if (round) {
+            val size = (52 * d).toInt()
+            end.text = "✕"
+            end.textSize = 24f
+            end.contentDescription = tr(R.string.dash_end)
+            end.setPadding(0, 0, 0, 0)
+            lp?.width = size
+            lp?.height = size
+        } else {
+            end.text = tr(R.string.dash_end)
+            end.textSize = 16f
+            end.contentDescription = null
+            end.setPadding((20 * d).toInt(), (10 * d).toInt(), (20 * d).toInt(), (10 * d).toInt())
+            lp?.width = ViewGroup.LayoutParams.WRAP_CONTENT
+            lp?.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        end.layoutParams = lp
+    }
+
     /** Space under the bottom card and the speed bubble in landscape: clear of the panel's edge. */
     private fun bottomGap(): Int = (18 * root.resources.displayMetrics.density).toInt()
 
