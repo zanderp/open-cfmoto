@@ -238,7 +238,7 @@ class MapLibreDashController(
         return pins.getOrNull(i)
     }
 
-    /** Route stops (and a chosen start) as white rings on the line, Google Maps style. */
+    /** Route stops (and a chosen start) as blue dots on the line. */
     fun setStops(points: List<Pair<Double, Double>>) {
         stops = points.map { LatLng(it.first, it.second) }
         pushPins()
@@ -515,13 +515,13 @@ class MapLibreDashController(
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
         )
-        // Stops: white rings with an ink edge, sitting on the route line.
+        // Stops: CFMOTO-blue dots (the colour of the pins), a white edge lifts them off the line.
         style.addLayer(
             CircleLayer(LAYER_STOPS, SRC_STOPS).withProperties(
-                circleColor(Color.WHITE),
+                circleColor(Color.parseColor("#16BEE8")),
                 circleRadius(6.5f),
-                circleStrokeColor(Color.parseColor("#1D1F23")),
-                circleStrokeWidth(3f),
+                circleStrokeColor(Color.WHITE),
+                circleStrokeWidth(2.5f),
             ),
         )
         // Places: CFMOTO-blue teardrops anchored at their point.

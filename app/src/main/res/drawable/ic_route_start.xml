@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Route card: the start, a hollow ink ring (Google Maps style). -->
+<!-- Route card: a start other than my location, a hollow blue ring (Google Maps style). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <size
@@ -7,5 +7,5 @@
         android:height="14dp" />
     <stroke
         android:width="2.5dp"
-        android:color="@color/text_primary" />
+        android:color="@color/accent" />
 </shape>

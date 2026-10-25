@@ -1005,7 +1005,7 @@ class GpxActivity : AppCompatActivity() {
     }
 
     /**
-     * Choose a route point with the search bar: point [index], or a new stop before the
+     * Choose a route point with the search bar: point [index], or a new stop just before the
      * destination when [new]. No panel until something is searched; "my location" is the ⌖ in
      * the bar (and the first result) while no point is already there.
      */
@@ -1049,6 +1049,7 @@ class GpxActivity : AppCompatActivity() {
     private fun fillSlot(place: MapPlace?) {
         val index = picking ?: return
         when {
+            // A new stop goes after the others, the destination always stays last.
             pickingNew -> if (place != null) routePoints.add(routePoints.lastIndex, place)
             index in routePoints.indices -> routePoints[index] = place
         }
