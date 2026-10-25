@@ -37,12 +37,15 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Connects a bike in two steps. First a light page to choose how to read the dash QR — scan it,
  * import a photo of it, or type the Wi-Fi by hand. The camera page only opens (and the camera only
- * starts) after "Scan"; back from it returns to the choices. Every path hands the raw QR back as
- * [RESULT_QR].
+ * starts) after "Scan"; back from it returns to the choices. With [EXTRA_CAMERA] (the home "Scan"
+ * tile, since "Connect" already opens the choices) it opens straight on the camera and back leaves.
+ * Every path hands the raw QR back as [RESULT_QR].
  */
 class QrScanActivity : AppCompatActivity() {
     companion object {
         const val RESULT_QR = "qr_url"
+        /** Open on the camera, skipping the choices; back then closes the scanner. */
+        const val EXTRA_CAMERA = "camera"
         private const val STATE_CAMERA = "camera_page"
     }
 
@@ -61,6 +64,8 @@ class QrScanActivity : AppCompatActivity() {
     private lateinit var cameraPage: View
     /** On step 2 (the camera), even while the slide to it is still running. */
     private var onCamera = false
+    /** Opened with [EXTRA_CAMERA]: there are no choices behind the camera. */
+    private var cameraOnly = false
 
     /** Back on the camera page returns to the choices instead of leaving. */
     private val backToChoices = object : OnBackPressedCallback(false) {
@@ -123,7 +128,7 @@ class QrScanActivity : AppCompatActivity() {
         // Step 2: the camera.
         findViewById<View>(R.id.qr_back).setOnClickListener {
             it.navHaptic()
-            showChoices()
+            if (cameraOnly) finish() else showChoices()
         }
         findViewById<ImageButton>(R.id.qr_torch).setOnClickListener { toggleTorch() }
         findViewById<View>(R.id.btn_zoom_1x).setOnClickListener { setZoom(1f) }
@@ -138,7 +143,8 @@ class QrScanActivity : AppCompatActivity() {
             }
         }
 
-        if (savedInstanceState?.getBoolean(STATE_CAMERA) == true) showCamera()
+        cameraOnly = intent.getBooleanExtra(EXTRA_CAMERA, false)
+        if (cameraOnly || savedInstanceState?.getBoolean(STATE_CAMERA) == true) showCamera()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -166,7 +172,7 @@ class QrScanActivity : AppCompatActivity() {
     private fun showCamera() {
         onCamera = true
         PageSlide.swap(choosePage, cameraPage, forward = true)
-        backToChoices.isEnabled = true
+        backToChoices.isEnabled = !cameraOnly
         setLightSystemBars(false)
         if (SetupHelper.isGranted(this, Manifest.permission.CAMERA)) {
             startCamera()

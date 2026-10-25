@@ -543,7 +543,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.btn_aa_start).setOnClickListener { startAaScan() }
+        // "Connect" already opens the ways to add a bike: this tile goes straight to the camera.
+        findViewById<Button>(R.id.btn_aa_start).setOnClickListener { startAaScan(cameraOnly = true) }
 
         findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
@@ -844,8 +845,11 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** Launch the QR scanner for the Android Auto path (profile is chosen from the scan result). */
-    private fun startAaScan() {
+    /**
+     * Launch the QR scanner for the Android Auto path (profile is chosen from the scan result):
+     * on its choices (scan, photo, Wi-Fi by hand), or straight on the camera when [cameraOnly].
+     */
+    private fun startAaScan(cameraOnly: Boolean = false) {
         if (DependencyPrompt.showForConnect(this, forScan = true)) {
             log("→ Scan blocked — missing dependencies (see dialog)")
             return
@@ -855,7 +859,9 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection = null   // bike uses the AA pipeline, not mirror
         ensureLocationPermission()
         try {
-            scanLauncher.launch(Intent(this, QrScanActivity::class.java))
+            scanLauncher.launch(
+                Intent(this, QrScanActivity::class.java).putExtra(QrScanActivity.EXTRA_CAMERA, cameraOnly),
+            )
         } catch (e: Exception) {
             log("scan launch failed ($e)")
             pendingAaStart = false
