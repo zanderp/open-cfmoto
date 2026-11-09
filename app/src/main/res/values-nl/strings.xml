@@ -115,7 +115,7 @@
     <string name="gpx_forest">Woud</string>
     <string name="gpx_3d_buildings">3D gebouwen</string>
     <string name="gpx_route_mode">Routemodus</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Snel = snelste wegen. Leuk = bochtiger. Circuit = naar een plaats gaan en naar huis terugkeren.</string>
+    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Snel = snelste wegen. Leuk = bochtiger. Rondrit = naar een plaats gaan en naar huis terugkeren.</string>
     <string name="gpx_fast">Snel</string>
     <string name="gpx_fun">Plezier</string>
     <string name="gpx_circuit">Rondrit</string>
