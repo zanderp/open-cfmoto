@@ -401,6 +401,8 @@
     <string name="setup_clock_lab_timesync_phone">Phone local</string>
     <string name="setup_keep_wifi">Stay on bike Wi-Fi after disconnect</string>
     <string name="setup_keep_wifi_desc">Some dashes forget the clock when SoftAP / Wi-Fi Direct drops. Keeps the phone associated until you leave the app or turn Wi-Fi off. Off by default.</string>
+    <string name="setup_voge_clock">Voge DS800 Rally clock fix</string>
+    <string name="setup_voge_clock_desc">Syncs the dash to the phone time instead of jumping to 00. Only acts on the DS800 Rally dash (channel 37504); other bikes are unchanged. Reconnect after changing it. Off by default.</string>
     <string name="qr_from_photo">Import QR from photo</string>
     <string name="setup_log_trips_automatically">Log trips automatically</string>
     <string name="setup_record_each_ride_s_route_and_stats_from_gps_whil">Record each ride\'s route and stats from GPS while projecting. View them under Trip ▸ Saved trips.</string>

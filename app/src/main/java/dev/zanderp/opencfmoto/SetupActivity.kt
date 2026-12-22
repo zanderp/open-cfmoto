@@ -181,6 +181,8 @@ class SetupActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.keepwifi_on).setOnClickListener { setKeepWifi(true) }
         findViewById<MaterialButton>(R.id.keepwifi_off).setOnClickListener { setKeepWifi(false) }
+        findViewById<MaterialButton>(R.id.vogeclock_on).setOnClickListener { setVogeClock(true) }
+        findViewById<MaterialButton>(R.id.vogeclock_off).setOnClickListener { setVogeClock(false) }
         findViewById<MaterialButton>(R.id.logtrips_on).setOnClickListener { setLogTrips(true) }
         findViewById<MaterialButton>(R.id.logtrips_off).setOnClickListener { setLogTrips(false) }
         findViewById<MaterialButton>(R.id.nontouch_on).setOnClickListener { setForceNonTouch(true) }
@@ -402,6 +404,12 @@ class SetupActivity : AppCompatActivity() {
         Toast.makeText(this, "TIME_SYNC: ${mode.id}", Toast.LENGTH_SHORT).show()
     }
 
+    private fun setVogeClock(on: Boolean) {
+        AppSettings.setVogeClock(this, on)
+        refreshOptions()
+        Toast.makeText(this, "Voge DS800 clock ${if (on) "on" else "off"} — reconnect", Toast.LENGTH_SHORT).show()
+    }
+
     private fun setKeepWifi(on: Boolean) {
         AppSettings.setKeepWifiAfterDisconnect(this, on)
         refreshOptions()
@@ -582,6 +590,9 @@ class SetupActivity : AppCompatActivity() {
         highlight(AppSettings.keepWifiAfterDisconnect(this),
             R.id.keepwifi_on to true,
             R.id.keepwifi_off to false)
+        highlight(AppSettings.vogeClock(this),
+            R.id.vogeclock_on to true,
+            R.id.vogeclock_off to false)
         highlight(AppSettings.logTrips(this),
             R.id.logtrips_on to true,
             R.id.logtrips_off to false)

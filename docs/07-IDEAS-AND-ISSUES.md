@@ -127,6 +127,13 @@ CLIENT_INFO advertises `supportSyncCorrectTime`. Retest: log must show `phoneTim
 bike stamp (year 2020–2099) else write phone time; never empty. Log `mode=echo|phone`. Retest
 Zontes/Voge/Morini/QJ — Share Logs if still jumps.
 
+**Voge DS800 Rally (channel `37504`):** this dash never sends `0x10600`; it sends `0x10450` right after
+the first video frame, and its hour goes to 00 whatever `0x10451` says if we already started a frame of
+our own on CAR_CTRL (heartbeat `0x70000000` or CHECK_SN_RESULT `0x201c0`). Every logged session fits; the
+likely reason is that the dash takes the stray frame as the answer. With Setup → Clock lab → **Voge DS800
+Rally clock fix** on (off by default, ignored on other channels), phone-initiated frames go on CAR_DATA, as Carbit Ride 2.5.0 does: app status `0x20020` every second instead of
+heartbeats, and CHECK_SN_RESULT (`AppStatusClock`).
+
 ---
 
 ## Part B — Bold new directions

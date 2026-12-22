@@ -32,6 +32,7 @@ object AppSettings {
     private const val KEY_CLOCK_LAB_QUERY = "clock_lab_query"
     private const val KEY_CLOCK_LAB_TIMESYNC = "clock_lab_timesync"
     private const val KEY_KEEP_WIFI = "keep_wifi_after_disconnect"
+    private const val KEY_VOGE_CLOCK = "clock_lab_voge_ds800"
     private const val KEY_BT_TRIGGER_MAC = "bt_trigger_mac"
     private const val KEY_BT_TRIGGER_NAME = "bt_trigger_name"
 
@@ -126,6 +127,13 @@ object AppSettings {
         ClockLab.keepWifi = on
     }
 
+    /** Clock lab: Voge DS800 Rally clock fix. Off by default. Not in SettingsBackup. */
+    fun vogeClock(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_VOGE_CLOCK, false)
+    fun setVogeClock(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_VOGE_CLOCK, on).apply()
+        ClockLab.vogeClock = on
+    }
+
     fun anonymousTelemetry(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ANON_TELEMETRY, true)
     fun setAnonymousTelemetry(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean(KEY_ANON_TELEMETRY, on).apply()
@@ -164,6 +172,7 @@ object AppSettings {
             bluetoothClockSync(ctx),
             keepWifiAfterDisconnect(ctx),
         )
+        ClockLab.vogeClock = vogeClock(ctx)
     }
 }
 

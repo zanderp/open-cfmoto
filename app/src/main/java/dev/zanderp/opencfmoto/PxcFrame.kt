@@ -19,7 +19,8 @@ data class PxcFrame(val cmd: Int, val payload: ByteArray) {
 
     fun cmdHex(): String = "0x" + cmd.toUInt().toString(16)
 
-    fun write(out: OutputStream) {
+    /** [oneWrite] sends header and payload together, so TCP_NODELAY cannot split them into two segments. */
+    fun write(out: OutputStream, oneWrite: Boolean = false) {
         val totalLen = 16 + payload.size
         val header = ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN)
         header.putInt(0, cmd)
@@ -27,8 +28,12 @@ data class PxcFrame(val cmd: Int, val payload: ByteArray) {
         header.putInt(8, cmd xor totalLen)
         // bytes 12..15 left at zero
         synchronized(out) {
-            out.write(header.array())
-            if (payload.isNotEmpty()) out.write(payload)
+            if (oneWrite) {
+                out.write(header.array() + payload)
+            } else {
+                out.write(header.array())
+                if (payload.isNotEmpty()) out.write(payload)
+            }
             out.flush()
         }
     }

@@ -46,6 +46,8 @@ object ClockLab {
     @Volatile var bluetooth: Boolean = false
     /** Stay associated after Stop — some dashes drop the clock when SoftAP/P2P dies. */
     @Volatile var keepWifi: Boolean = false
+    /** Voge DS800 Rally clock fix, see [AppStatusClock]. No effect on any other dash. */
+    @Volatile var vogeClock: Boolean = false
 
     fun applyFrom(
         query: ClockQueryMode,
@@ -87,6 +89,7 @@ object ClockLab {
         val ch = channel?.trim().orEmpty().ifEmpty { "-" }
         val bt = if (bluetooth) "on" else "off"
         val kw = if (keepWifi) "on" else "off"
-        return "[CLOCK-LAB] query=${query.id} timeSync=${timeSync.id} bt=$bt keepWifi=$kw channel=$ch"
+        return "[CLOCK-LAB] query=${query.id} timeSync=${timeSync.id} bt=$bt keepWifi=$kw channel=$ch" +
+            if (vogeClock) " vogeClock=on" else ""
     }
 }
