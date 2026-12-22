@@ -363,6 +363,8 @@
     <string name="setup_bluetooth_clock_desc">Algunos tableros piden la hora por Bluetooth, no por Wi-Fi, y se quedan en 00:00 sin ella. Empareja antes la moto en los ajustes de Bluetooth de Android. Desactivado por defecto: solo respondemos cuando el tablero habla su propio protocolo.</string>
     <string name="setup_keep_wifi">Seguir en el Wi-Fi de la moto tras desconectar</string>
     <string name="setup_keep_wifi_desc">Algunos tableros olvidan el reloj cuando se cae el SoftAP / Wi-Fi Direct. Mantiene el teléfono asociado hasta que salgas de la aplicación o apagues el Wi-Fi. Desactivado por defecto.</string>
+    <string name="setup_voge_clock">Arreglo del reloj para Voge DS800 Rally</string>
+    <string name="setup_voge_clock_desc">Sincroniza el tablero con la hora del teléfono en lugar de saltar a 00. Solo actúa en el tablero de la DS800 Rally (canal 37504); las demás motos no cambian. Vuelve a conectar después de cambiarlo. Desactivado por defecto.</string>
     <string name="qr_from_photo">Importar QR desde una foto</string>
     <string name="setup_log_trips_automatically">Registrar viajes automáticamente</string>
     <string name="setup_record_each_ride_s_route_and_stats_from_gps_whil">Registra la ruta y las estadísticas de cada viaje desde el GPS mientras proyectas. Los verás en Viaje ▸ Viajes guardados.</string>

@@ -1060,10 +1060,16 @@ class EasyConnProber(
             val out = try { sock.getOutputStream() } catch (e: Exception) {
                 log("[hb] $label: no stream: ${e.message}"); return@thread
             }
+            if (handshake.appStatusClock && label == "CAR_DATA") {
+                sendAppStatus(sock, out)
+                return@thread
+            }
             var beats = 0
             while (running && !sock.isClosed) {
                 try { Thread.sleep(PXC_HEARTBEAT_INTERVAL_MS) } catch (_: InterruptedException) { break }
                 if (!running || sock.isClosed) break
+                // CAR_CTRL opens before CLIENT_INFO names the dash, so this is only known here.
+                if (handshake.appStatusClock) break
                 try {
                     PxcFrame(PxcFrame.CMD_HEARTBEAT, ByteArray(0)).write(out)
                     beats++
@@ -1076,6 +1082,21 @@ class EasyConnProber(
             }
         }
         ctrlHeartbeatThreads.add(t)
+    }
+
+    /** See [AppStatusClock]: keeps CAR_DATA alive the way Carbit Ride does. */
+    private fun sendAppStatus(sock: Socket, out: OutputStream) {
+        log("[hb] CAR_DATA app status (0x20020) every ${AppStatusClock.INTERVAL_MS}ms — clock sync for this dash")
+        try {
+            Thread.sleep(AppStatusClock.FIRST_DELAY_MS)
+            while (running && !sock.isClosed) {
+                PxcFrame(AppStatusClock.CMD_APP_STATUS, AppStatusClock.appStatusBody).write(out, oneWrite = true)
+                Thread.sleep(AppStatusClock.INTERVAL_MS)
+            }
+        } catch (_: InterruptedException) {
+        } catch (e: Exception) {
+            log("[hb] CAR_DATA app status stopped: ${e.message}")
+        }
     }
 
     private fun startHeartbeatLog() {

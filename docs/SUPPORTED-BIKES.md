@@ -61,7 +61,7 @@ Riders have projected Android Auto with these (US + international as noted):
 
 | Model | Notes |
 | --- | --- |
-| **Voge DS800 Rally** | Community-confirmed — Carbit / EasyConnect QR |
+| **Voge DS800 Rally** | Community-confirmed — Carbit / EasyConnect QR. Clock jumps to 00? Setup → Clock lab → **Voge DS800 Rally clock fix** |
 | **Voge DS900X** / **900 DSX** | Community-confirmed (2026-08) — Apple QR / Carbit path; Discord `#ds900x` |
 | **Moto Morini X-Cape 649** | Community-confirmed (also styled Xcape 649) |
 | **Moto Morini X-Cape 700** | Community-confirmed |

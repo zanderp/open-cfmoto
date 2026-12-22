@@ -30,6 +30,11 @@ class PxcHandshake(
      *  socket exists. */
     @Volatile var profile: BikeProfile = BikeProfiles.legacy
         private set
+    /** [AppStatusClock] is on for this dash. Set from CLIENT_INFO, before the dash opens CAR_DATA. */
+    @Volatile var appStatusClock: Boolean = false
+        private set
+    /** CAR_DATA of the current session, for frames the phone starts. */
+    @Volatile private var carDataOut: java.io.OutputStream? = null
     /** Rate-limit HU_TIME_SYNC log lines (bike sends ~every 2s). */
     @Volatile private var lastHuTimeSyncLogAt: Long = 0L
     @Volatile private var huTimeSyncCount: Int = 0
@@ -48,12 +53,14 @@ class PxcHandshake(
         when (frame.cmd) {
             PxcFrame.CMD_CHANNEL_CAR_CTRL -> {
                 log("[$tag] bike selected CAR_CTRL (0x10000) → ack 0x10001")
+                carDataOut = null
                 PxcFrame(PxcFrame.CMD_CHANNEL_CAR_CTRL + 1, ByteArray(0)).write(out)
                 onPxcChannelSelected?.invoke(socket, "CAR_CTRL")
             }
             PxcFrame.CMD_CHANNEL_CAR_DATA -> {
                 log("[$tag] bike selected CAR_DATA (0x20000) → ack 0x20001")
                 PxcFrame(PxcFrame.CMD_CHANNEL_CAR_DATA + 1, ByteArray(0)).write(out)
+                carDataOut = out
                 onPxcChannelSelected?.invoke(socket, "CAR_DATA")
             }
             PxcFrame.CMD_CLIENT_INFO -> onClientInfo(tag, frame, out)
@@ -66,6 +73,7 @@ class PxcHandshake(
                 PxcFrame(PxcFrame.CMD_HEARTBEAT_ACK, ByteArray(0)).write(out)
             }
             PxcFrame.CMD_HEARTBEAT_ACK,
+            AppStatusClock.CMD_APP_STATUS_ACK,
             PxcFrame.CMD_CHECK_SN_RESULT + 1 -> {
                 // acks from the bike — nothing to do
             }
@@ -106,7 +114,7 @@ class PxcHandshake(
     private fun onHuQueryTime(tag: String, frame: PxcFrame, out: java.io.OutputStream) {
         logClockLabBanner()
         val channel = lastClientInfo?.optString("channel")?.trim().orEmpty()
-        val mode = ClockLab.query
+        val mode = AppStatusClock.queryMode(appStatusClock, ClockLab.query)
         val reply = when (mode) {
             ClockQueryMode.EMPTY -> "empty"
             ClockQueryMode.CARBIT, ClockQueryMode.ZONTES -> "json"
@@ -128,7 +136,8 @@ class PxcHandshake(
             }
             ClockQueryMode.ZONTES -> {
                 val ack = HuQueryTime.zontesOem()
-                PxcFrame(PxcFrame.CMD_HU_QUERY_TIME_ACK, ack.payload).write(out)
+                val body = if (appStatusClock) AppStatusClock.escapeSlashes(ack.payload) else ack.payload
+                PxcFrame(PxcFrame.CMD_HU_QUERY_TIME_ACK, body).write(out, oneWrite = appStatusClock)
                 log("[$tag] HU_QUERY_TIME (0x10450) len=${frame.payload.size} channel=${channel.ifEmpty { "-" }} " +
                     "→ 0x10451 zontes dateTime=${ack.dateTime} currentTime=${ack.currentTime} zone=${ack.timeZone}")
             }
@@ -145,6 +154,7 @@ class PxcHandshake(
         carHuid = json.optString("HUID").ifEmpty { json.optString("huid") }.ifEmpty { null }
         log("[$tag] carHuid=$carHuid HUName=${json.optString("HUName")} channel=${json.optString("channel")}")
         logClockLabBanner()
+        appStatusClock = AppStatusClock.appliesTo(ClockLab.vogeClock, json.optString("channel"))
 
         profile = BikeProfiles.select(json, log)
         val early = BikeProfileHolder.active
@@ -178,8 +188,10 @@ class PxcHandshake(
         log("[$tag] *** BikeProfile selected: ${profile.name} ***")
 
         val reply = profile.buildClientInfoReply(json, carHuid, phoneUuid)
+        if (appStatusClock) reply.remove("supportSyncCorrectTime")
         log("[$tag] → CLIENT_INFO reply ${reply.toString().take(180)}…")
-        PxcFrame(PxcFrame.CMD_CLIENT_INFO_RLY, reply.toString().toByteArray(Charsets.UTF_8)).write(out)
+        PxcFrame(PxcFrame.CMD_CLIENT_INFO_RLY, reply.toString().toByteArray(Charsets.UTF_8))
+            .write(out, oneWrite = appStatusClock)
     }
 
     private fun onCheckSn(tag: String, frame: PxcFrame, out: java.io.OutputStream) {
@@ -195,6 +207,20 @@ class PxcHandshake(
             put("errMsg", "")
             put("id", sn)
             put("client_set", "easy_conn")
+        }
+        val dataOut = carDataOut
+        if (appStatusClock && dataOut != null) {
+            kotlin.concurrent.thread(name = "ec-sn-result", isDaemon = true) {
+                try {
+                    Thread.sleep(AppStatusClock.SN_RESULT_DELAY_MS)
+                    PxcFrame(PxcFrame.CMD_CHECK_SN_RESULT, result.toString().toByteArray(Charsets.UTF_8))
+                        .write(dataOut, oneWrite = true)
+                    log("[$tag] → CHECK_SN_RESULT on CAR_DATA")
+                } catch (e: Exception) {
+                    log("[$tag] CHECK_SN_RESULT on CAR_DATA failed: ${e.message}")
+                }
+            }
+            return
         }
         log("[$tag] → CHECK_SN_RESULT ${result}")
         PxcFrame(PxcFrame.CMD_CHECK_SN_RESULT, result.toString().toByteArray(Charsets.UTF_8)).write(out)
