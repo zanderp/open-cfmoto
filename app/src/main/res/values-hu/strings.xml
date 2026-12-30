@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Draft + terminology pass — improve via PR: docs/TRANSLATIONS.md -->
 <resources>
-    <string name="app_name">Open CfMoto</string>
+    <string name="app_name">CF Liberty</string>
     <string name="about_copyright">© 2026 Alexandru</string>
     <string name="about_copyright_body">Karbantartja Alexandru (zanderp). Szabad szoftver a GNU AGPL v3 vagy újabb alatt — a teljes szerzői jogi és attribúciós szöveg a LICENSE és NOTICE fájlokban található a repóban.</string>
     <string name="about_license_body">Az AGPL alatt használhatod, tanulmányozhatod, megoszthatod és módosíthatod ezt az alkalmazást. Ha módosított verziót terjesztesz (beleértve hálózati szolgáltatásként is), a teljes megfelelő forráskódot ugyanezen licenc alatt kell elérhetővé tenned.</string>
     <string name="about_credits">Az open-cfmoto közösségi örökségre épül:\n\n• dcoletto / coletz — eredeti QR és EasyConn munka\n• BojanJ — Android Auto vevő integráció\n• richardbizik — 1000 MT‑X támogatás\n• ionutradu252 / open-cflink — kormányvezérlés, margók, újracsatlakozás és finomítások\n• eugen0309 — Wi‑Fi Direct / CL‑C450 útvonal\n• headunit-revived — Android Auto vetítési stack (AGPL)\n\nÉs mindenki, aki tesztelte a motorokat, megosztotta a naplókat és jelentette a hibákat.</string>
-    <string name="about_disclaimer">Az OpenCfMoto független közösségi projekt. Nem áll kapcsolatban a CFMOTO-val, a Carbit-tel, a Google-lal, az Android Autóval vagy más EasyConnect-stílusú műszerfalakat licencelő márkákkal (köztük Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli és Longjia), és nem támogatják vagy szponzorálják őket. A CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto és kapcsolódó védjegyek a megfelelő tulajdonosok védjegyei. Saját felelősségre használd — állítsd be az útvonalat indulás előtt.</string>
+    <string name="about_disclaimer">Az CF Liberty független közösségi projekt. Nem áll kapcsolatban a CFMOTO-val, a Carbit-tel, a Google-lal, az Android Autóval vagy más EasyConnect-stílusú műszerfalakat licencelő márkákkal (köztük Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli és Longjia), és nem támogatják vagy szponzorálják őket. A CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto és kapcsolódó védjegyek a megfelelő tulajdonosok védjegyei. Saját felelősségre használd — állítsd be az útvonalat indulás előtt.</string>
     <string name="supported_bikes_intro">Működik CFMoto MotoPlay / EasyConnect és más Carbit-keretrendszerű műszerfalakkal, amelyek párosító QR-kódot mutatnak. T‑BOX nem szükséges. USA és nemzetközi — ha látod a QR-kódot, próbáld a Csatlakozást.</string>
     <string name="supported_bikes_confirmed_title">OpenCfMoto-val megerősítve</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nEgyéb: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -93,7 +93,6 @@
     <string name="res_aa_coded_margins">AA kódolt %1$d×%2$d → margók %3$d×%4$d, tartalom %5$d×%6$d (arány %7$s). Kitölti a panelt; a Képernyő illesztés nem számít, amíg a margók érvényesek.</string>
     <string name="garage_garage">Garázs</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Minden motor saját nevet, fotót, képernyő-illesztést, felbontást, energia módot és gomb-hozzárendelést tart. Koppints egy motorra az aktiváláshoz vagy szerkesztéshez.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Még nincs motor.\nOlvasd be a műszerfalon lévő QR-kódját, vagy add meg a Wi‑Fi nevet és jelszót (TRK).</string>
     <string name="garage_scan_new_bike">Új motor beolvasása</string>
     <string name="garage_enter_wi_fi_manually">Wi‑Fi kézi megadása</string>
     <string name="gpx_map">Térkép</string>
@@ -114,8 +113,6 @@
     <string name="gpx_project_gpx">GPX vetítése</string>
     <string name="gpx_map_settings">Térkép beállítások</string>
     <string name="gpx_units">Egységek</string>
-    <string name="gpx_metric">Metrikus</string>
-    <string name="gpx_imperial">Angolszász</string>
     <string name="gpx_voice_prompts">Hangutasítások</string>
     <string name="gpx_on">Bekapcsolva</string>
     <string name="gpx_next_stop_details">Következő megálló részletei</string>
@@ -127,16 +124,10 @@
     <string name="gpx_forest">Erdő</string>
     <string name="gpx_3d_buildings">3D épületek</string>
     <string name="gpx_route_mode">Útvonal mód</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Gyors = leggyorsabb utak. Szórakozás = kanyargósabb. Kör = menj egy helyre és térj haza.</string>
     <string name="gpx_fast">Gyors</string>
     <string name="gpx_fun">Szórakozás</string>
-    <string name="gpx_circuit">Kör</string>
     <string name="gpx_avoid_tolls">Útdíjak elkerülése</string>
     <string name="gpx_avoid_highways">Autópályák elkerülése</string>
-    <string name="gpx_fun_circuit_length">Szórakozás kör hossza</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline térképek</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Tölts le egy területet kapcsolat nélküli vezetéshez — mint a Google Maps offline területei. Otthoni Wi‑Fin tedd; a motor Wi‑Fi-jén nincs internet.</string>
     <string name="gpx_detail">Részletes</string>
@@ -157,7 +148,6 @@
     <string name="gpx_mark_parking_here">Parkolás jelölése itt</string>
     <string name="gpx_to_parked_bike">Parkolt motorhoz</string>
     <string name="gpx_clear_parked_spot">Parkolóhely törlése</string>
-    <string name="gpx_set_home_here">Otthon beállítása itt</string>
     <string name="gpx_navigate_home">Navigálás haza</string>
     <string name="gpx_download_roadside_poi">Útszéli POI letöltése</string>
     <string name="gpx_export_map_data">Térkép adatok exportálása…</string>
@@ -167,14 +157,13 @@
     <string name="gpx_navigate_to_parked_name">Navigálás a parkolthoz · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Navigálás a parkolt motorhoz</string>
     <string name="gpx_update_parking_here">Parkolás frissítése itt</string>
-    <string name="gpx_navigate_home_name">Navigálás haza · %1$s</string>
     <string name="gpx_need_gps_mark_parking">GPS jel kell a parkolás jelöléséhez</string>
     <string name="gpx_parking_spot_updated">Parkolóhely frissítve</string>
     <string name="gpx_parking_spot_saved">Parkolóhely mentve</string>
     <string name="gpx_downloading_roadside_poi">Útszéli POI letöltése…</string>
     <string name="gpx_no_roadside_poi_in_corridor">Nincs útszéli POI a folyosón</string>
     <string name="gpx_roadside_poi_count">Útszéli POI: %1$d (benzinkút, parkoló, étterem…)</string>
-    <string name="gpx_export_map_subject">OpenCfMoto térkép adatok</string>
+    <string name="gpx_export_map_subject">CF Liberty térkép adatok</string>
     <string name="gpx_export_map_chooser">Térkép adatok exportálása</string>
     <string name="gpx_export_failed">Export sikertelen: %1$s</string>
     <string name="gpx_free_ride_place">Szabad vezetés</string>
@@ -233,7 +222,7 @@
     <string name="main_search_a_place_or_address">Hely vagy cím keresése…</string>
     <string name="main_go">Indítás</string>
     <string name="main_rider_tips">Motoros tippek</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Csatlakozás — Android Auto indítása a műszerfalon (kapcsolat közben Leállítás lesz).\n• Térkép — OpenCfMoto térkép / GPX (nem Google Maps). Tükrözés — telefon képernyő tükrözése.\n• Kapcsolat közben a Térkép / Tükrözés váltja, mit mutat a műszerfal.\n• Műszerfal nézet és Vezérlés — telefon HUD és D-pad / kormány.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Csatlakozás — Android Auto indítása a műszerfalon (kapcsolat közben Leállítás lesz).\n• Térkép — CF Liberty térkép / GPX (nem Google Maps). Tükrözés — telefon képernyő tükrözése.\n• Kapcsolat közben a Térkép / Tükrözés váltja, mit mutat a műszerfal.\n• Műszerfal nézet és Vezérlés — telefon HUD és D-pad / kormány.</string>
     <string name="main_about_credits">Névjegy és köszönet</string>
     <string name="main_check_for_update">Frissítés keresése</string>
     <string name="main_report_a_problem">Probléma jelentése</string>
@@ -241,7 +230,7 @@
     <string name="main_report_hint_problem">Mi volt a probléma?</string>
     <string name="main_report_hint_bike_model">Modell (pl. 800NK Advanced)</string>
     <string name="main_report_hint_year">Évjárat (opcionális)</string>
-    <string name="main_mirror_leave_shared_app">Hagyd a megosztott alkalmazást a képernyőn (az OpenCfMoto az értesítésben marad)</string>
+    <string name="main_mirror_leave_shared_app">Hagyd a megosztott alkalmazást a képernyőn (az CF Liberty az értesítésben marad)</string>
     <string name="main_share_problem_report">Probléma jelentés megosztása</string>
     <string name="main_diagnostics">Diagnosztika</string>
     <string name="main_share">Megosztás</string>
@@ -265,7 +254,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Egyszeri előkészítés, hogy az Android Auto vetíthessen a CFMoto műszerfaladra, plusz kijelző- és akkumulátor beállítások.</string>
     <string name="setup_get_started">Kezdés</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Az Android Auto futtatja a Maps/Waze-t. Az OpenCfMoto továbbítja a képernyőjét a motorra.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Az Android Auto futtatja a Maps/Waze-t. Az CF Liberty továbbítja a képernyőjét a motorra.</string>
     <string name="setup_open_android_auto">Android Auto megnyitása</string>
     <string name="setup_install_android_auto">Android Auto telepítése</string>
     <string name="setup_2_permissions">2. Engedélyek</string>
@@ -430,16 +419,6 @@
     <string name="trips_export_failed">Export sikertelen: %1$s</string>
     <string name="trips_delete_trip_title">Túra törlése?</string>
     <string name="trips_delete">Törlés</string>
-    <string name="dashset_settings">Beállítások</string>
-    <string name="dashset_theme">Téma</string>
-    <string name="dashset_next_stop">Következő megálló</string>
-    <string name="dashset_auto_finish">Automatikus befejezés</string>
-    <string name="dashset_chrome">Megjelenés</string>
-    <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Régi panoráma hossz (nem használt — a Kör oda-vissza)</string>
-    <string name="dashset_30">30</string>
-    <string name="dashset_60">60</string>
-    <string name="dashset_100">100</string>
     <string name="dash_search_here">Keresés itt</string>
     <string name="dash_next_maneuver">Következő manőver</string>
     <string name="dash_time">IDŐ</string>
@@ -465,7 +444,6 @@
     <string name="dash_end_navigation">Navigáció befejezése</string>
     <string name="dash_go_home">Haza</string>
     <string name="dash_recenter_recalc">Középre / Újraszámítás</string>
-    <string name="dash_record_ride">Túra rögzítése</string>
     <string name="dash_follow">Követés</string>
     <string name="dash_heading_up">Irány felfelé</string>
     <string name="dash_str">－</string>
@@ -513,15 +491,15 @@
 
     <!-- Notifications -->
     <string name="notif_aa_channel">Android Auto vevő</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Újracsatlakozás a motor műszerfalához…</string>
     <string name="notif_aa_receiving">Android Auto fogadása a motor műszerfalához — koppints a megnyitáshoz</string>
     <string name="notif_bike_reconnected">Motor újracsatlakozott</string>
     <string name="notif_tap_resume">Koppints a tükrözés folytatásához a műszerfalra</string>
-    <string name="notif_map_title">OpenCfMoto Térkép</string>
+    <string name="notif_map_title">CF Liberty Térkép</string>
     <string name="notif_map_text">Térkép a műszerfalon — a kormány a gomb-hozzárendelésedet használja</string>
     <string name="notif_mirror_channel">Képernyő tükrözés</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Képernyő tükrözése a motorra</string>
     <string name="notif_media_channel">Motor gomb vezérlés</string>
     <string name="notif_media_title">Android Auto vezérlés</string>
@@ -556,7 +534,7 @@
     <!-- Privacy / anonymous telemetry -->
     <string name="setup_privacy">Adatvédelem</string>
     <string name="setup_anonymous_telemetry">Névtelen használat és összeomlás jelentések</string>
-    <string name="setup_anonymous_telemetry_desc">Véletlenszerű eszközazonosítót, alkalmazás verziót és (ha van) összeomlás/hiba szöveget küld az OpenCfMoto projektnek, hogy lássuk hány telefon használja az alkalmazást és javítsuk a hibákat. Nincs fiók, nincs GPS útvonal, nincs Wi‑Fi jelszó, nincs motor név. Kikapcsolva = semmi nem töltődik fel.</string>
+    <string name="setup_anonymous_telemetry_desc">Véletlenszerű eszközazonosítót, alkalmazás verziót és (ha van) összeomlás/hiba szöveget küld az CF Liberty projektnek, hogy lássuk hány telefon használja az alkalmazást és javítsuk a hibákat. Nincs fiók, nincs GPS útvonal, nincs Wi‑Fi jelszó, nincs motor név. Kikapcsolva = semmi nem töltődik fel.</string>
     <string name="setup_anonymous_telemetry_on">Bekapcsolva — névtelen pingek és összeomlás jelentések</string>
     <string name="setup_anonymous_telemetry_off">Kikapcsolva — semmi sem töltődik fel</string>
     <string name="setup_anonymous_id">Névtelen azonosító: %1$s</string>

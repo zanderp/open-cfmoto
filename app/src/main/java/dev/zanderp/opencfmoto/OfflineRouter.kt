@@ -54,6 +54,36 @@ object OfflineRouter {
         }
     }
 
+    /** One road route that passes through [vias] (lat to lon, in order) on the way to the end. */
+    fun routeViaAsync(
+        ctx: Context,
+        fromLat: Double,
+        fromLon: Double,
+        vias: List<Pair<Double, Double>>,
+        toLat: Double,
+        toLon: Double,
+        onResult: (OsrmRouter.Route) -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        if (vias.isEmpty()) {
+            routeAsync(ctx, fromLat, fromLon, toLat, toLon, onResult, onError)
+            return
+        }
+        kotlin.concurrent.thread(name = "route-via") {
+            try {
+                val result = computeRoutes(
+                    ctx, fromLat, fromLon, toLat, toLon,
+                    wantAlts = false,
+                    forcedVias = vias.map { FunRoutePlanner.LatLon(it.first, it.second) },
+                )
+                val route = result.routes.firstOrNull()
+                if (route == null) onError(result.warning ?: NavPhrases.routeFailed) else onResult(route)
+            } catch (e: Exception) {
+                onError(e.message ?: NavPhrases.routeFailed)
+            }
+        }
+    }
+
     fun routeAlternativesAsync(
         ctx: Context,
         fromLat: Double,
@@ -78,145 +108,6 @@ object OfflineRouter {
         kotlin.concurrent.thread(name = "route-alts") {
             onResult(computeRoutes(ctx, fromLat, fromLon, toLat, toLon, wantAlts = true))
         }
-    }
-
-    /**
-     * Circuit = **out and back**: go to [toLat]/[toLon], then return to the start.
-     * Built as start → destination → start (via at the turnaround).
-     */
-    fun circuitAlternativesAsync(
-        ctx: Context,
-        fromLat: Double,
-        fromLon: Double,
-        toLat: Double,
-        toLon: Double,
-        onResult: (List<OsrmRouter.Route>) -> Unit,
-        onError: (String) -> Unit,
-    ) {
-        kotlin.concurrent.thread(name = "route-circuit") {
-            try {
-                val out = computeOutAndBack(ctx, fromLat, fromLon, toLat, toLon)
-                if (out.routes.isEmpty()) {
-                    onError(out.warning ?: "Couldn't build there-and-back circuit")
-                } else {
-                    LogBus.log(
-                        "[route] circuit out-and-back ${out.routes.size} option(s)" +
-                            (out.warning?.let { " warn=$it" } ?: ""),
-                    )
-                    onResult(out.routes)
-                }
-            } catch (e: Exception) {
-                onError(e.message ?: "Circuit failed")
-            }
-        }
-    }
-
-    /** start → destination → start. */
-    private fun computeOutAndBack(
-        ctx: Context,
-        fromLat: Double,
-        fromLon: Double,
-        toLat: Double,
-        toLon: Double,
-    ): RouteResult {
-        val opts = MapPrefs.routeOptions(ctx)
-        val orsKey = effectiveOrsKey(ctx)
-        val dest = FunRoutePlanner.LatLon(toLat, toLon)
-        val approxKm = FunRoutePlanner.haversineKm(fromLat, fromLon, toLat, toLon)
-        LogBus.log(
-            "[route] circuit out-and-back ~${(approxKm * 2).toInt()}km round-trip " +
-                "avoids=${opts.wantsAvoids} orsKey=${orsKey.isNotEmpty()}",
-        )
-
-        val merged = ArrayList<OsrmRouter.Route>()
-        var warning: String? = null
-        var avoidHonored = !opts.wantsAvoids
-        var usedAvoidEngine = false
-
-        fun fetch(
-            vias: List<FunRoutePlanner.LatLon>,
-            label: String,
-        ): List<OsrmRouter.Route> {
-            if (opts.wantsAvoids && orsKey.isNotEmpty()) {
-                val hit = runCatching {
-                    OrsRouter.routes(
-                        orsKey, fromLat, fromLon, fromLat, fromLon, opts,
-                        vias = vias,
-                        alternatives = false,
-                        label = label,
-                    )
-                }.onFailure {
-                    LogBus.log("[route] ORS out-and-back fail: ${it.message}")
-                }.getOrDefault(emptyList())
-                if (hit.isNotEmpty()) {
-                    usedAvoidEngine = true
-                    return hit
-                }
-            }
-            if (opts.wantsAvoids) {
-                val hit = runCatching {
-                    ValhallaRouter.routes(
-                        fromLat, fromLon, fromLat, fromLon, opts,
-                        vias = vias,
-                        alternatives = 0,
-                        label = label,
-                    )
-                }.onFailure {
-                    LogBus.log("[route] Valhalla out-and-back fail: ${it.message}")
-                }.getOrDefault(emptyList())
-                if (hit.isNotEmpty()) {
-                    usedAvoidEngine = true
-                    return hit
-                }
-            }
-            return runCatching {
-                OsrmRouter.routes(
-                    fromLat, fromLon, fromLat, fromLon,
-                    alternatives = 0,
-                    vias = vias,
-                    label = label,
-                )
-            }.onFailure {
-                LogBus.log("[route] OSRM out-and-back fail: ${it.message}")
-            }.getOrDefault(emptyList())
-        }
-
-        merged.addAll(fetch(listOf(dest), "Circuit"))
-
-        // Circuit = one there-and-back route, no Alt chips.
-        if (merged.isEmpty()) {
-            val out = computeRoutes(ctx, fromLat, fromLon, toLat, toLon, wantAlts = false)
-            val back = computeRoutes(ctx, toLat, toLon, fromLat, fromLon, wantAlts = false)
-            val a = out.routes.firstOrNull()
-            val b = back.routes.firstOrNull()
-            if (a != null && b != null && a.points.size >= 2 && b.points.size >= 2) {
-                warning = listOfNotNull(out.warning, back.warning).firstOrNull()
-                avoidHonored = out.avoidHonored && back.avoidHonored
-                merged.add(
-                    OsrmRouter.Route(
-                        points = a.points + b.points.drop(1),
-                        distanceM = a.distanceM + b.distanceM,
-                        durationSec = a.durationSec + b.durationSec,
-                        steps = a.steps + b.steps,
-                        label = "Circuit",
-                    ),
-                )
-            } else {
-                warning = out.warning ?: back.warning ?: "Couldn't build there-and-back circuit"
-            }
-        } else if (opts.wantsAvoids) {
-            avoidHonored = usedAvoidEngine
-            if (!usedAvoidEngine) {
-                warning = "Couldn't avoid highways/tolls — circuit may use motorway"
-            }
-        }
-
-        val one = dedupe(merged).firstOrNull()?.withLabel("Circuit")
-        return RouteResult(
-            if (one != null) listOf(one) else emptyList(),
-            avoidHonored = avoidHonored,
-            warning = warning,
-        )
     }
 
     private fun computeRoutes(
@@ -289,7 +180,7 @@ object OfflineRouter {
                 val offlineAvoid = tryOfflineAvoid(ctx, fromLat, fromLon, toLat, toLon, forceLabel)
                 if (offlineAvoid != null) {
                     val warn = if (opts.avoidTolls) {
-                        "Avoiding motorways offline — tolls may still appear"
+                        NavPhrases.offlineAvoidTolls
                     } else {
                         null
                     }
@@ -297,7 +188,7 @@ object OfflineRouter {
                     return RouteResult(listOf(offlineAvoid), avoidHonored = !opts.avoidTolls, warning = warn)
                 }
             }
-            val msg = "Couldn't avoid highways/tolls online — showing normal (may use motorway)"
+            val msg = NavPhrases.onlineAvoidFailed
             LogBus.log("[route] $msg — OSRM fallback")
             // Last resort: Google-like fast OSRM (no Fun vias) so the map isn't weird.
             val fallback = cloudWithoutAvoids(

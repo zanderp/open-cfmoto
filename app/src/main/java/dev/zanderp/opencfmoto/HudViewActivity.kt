@@ -4,9 +4,12 @@
 package dev.zanderp.opencfmoto
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -14,6 +17,8 @@ import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.ContextThemeWrapper
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -39,7 +44,7 @@ class HudViewActivity : AppCompatActivity() {
 
     private lateinit var surface: SurfaceView
     private lateinit var gpxHost: FrameLayout
-    private lateinit var hint: TextView
+    private lateinit var hint: View
     private lateinit var titleView: TextView
     private var attached = false
     private var noSessionToastAt = 0L
@@ -71,6 +76,15 @@ class HudViewActivity : AppCompatActivity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(baseLeftPad + bars.left, baseTopPad + bars.top, baseRightPad + bars.right, v.paddingBottom)
+            insets
+        }
+        val controls = findViewById<View>(R.id.hud_controls)
+        val baseBottomPad = controls.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(controls) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, baseBottomPad + bars.bottom)
             insets
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -111,6 +125,7 @@ class HudViewActivity : AppCompatActivity() {
         findViewById<View>(R.id.hud_map_hub).setOnClickListener {
             GpxActivity.start(this)
         }
+        findViewById<View>(R.id.hud_open_map).setOnClickListener { GpxActivity.start(this) }
         findViewById<View>(R.id.hud_toggle_controls).setOnClickListener { toggleControls() }
         findViewById<View>(R.id.hud_fullscreen).setOnClickListener { setFullscreen(!fullscreen) }
         findViewById<View>(R.id.hud_theme).setOnClickListener { cycleMapTheme() }
@@ -183,10 +198,12 @@ class HudViewActivity : AppCompatActivity() {
             findViewById<View>(R.id.hud_topbar).visibility =
                 if (fullscreen) View.GONE else View.VISIBLE
             findViewById<View>(R.id.hud_map_hub).visibility = View.GONE
+            // The controls only do something once the bike is live; the empty state stands alone.
             findViewById<View>(R.id.hud_controls).visibility =
-                if (fullscreen) View.GONE else View.VISIBLE
-            findViewById<View>(R.id.hud_toggle_controls).visibility = View.VISIBLE
-            titleView.text = "Dash view"
+                if (fullscreen || !live) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.hud_toggle_controls).visibility =
+                if (live) View.VISIBLE else View.GONE
+            titleView.setText(R.string.hud_dash_view)
         }
     }
 
@@ -198,22 +215,43 @@ class HudViewActivity : AppCompatActivity() {
         stopGpxPreview()
         gpxPreview = true
         gpxHost.removeAllViews()
+        // Exactly what the bike shows: its screen size, density and orientation (so its layout
+        // variant and text sizes too), drawn at its own pixels then scaled as one to the phone.
+        val (bikeW, bikeH) = bikeScreenPx()
+        val dashCtx = bikeContext(bikeW, bikeH)
         val root = try {
-            LayoutInflater.from(this).inflate(R.layout.presentation_gpx, gpxHost, false)
+            LayoutInflater.from(dashCtx).inflate(R.layout.presentation_gpx, gpxHost, false)
         } catch (e: Exception) {
             gpxPreview = false
             LogBus.log("[HUD] inflate map chrome failed: $e")
-            Toast.makeText(this, "Map UI failed to open", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
-        gpxHost.addView(
-            root,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
+        val frame = BikeFrame(this).apply {
+            addView(root, FrameLayout.LayoutParams(bikeW, bikeH))
+        }
+        gpxHost.setBackgroundColor(Color.BLACK)
+        gpxHost.addView(frame, FrameLayout.LayoutParams(bikeW, bikeH))
+        gpxHost.addOnLayoutChangeListener(fitBikeFrame)
+        gpxHost.post { fitBikeFrame.onLayoutChange(gpxHost, 0, 0, 0, 0, 0, 0, 0, 0) }
+        // A landscape dash fills a phone turned sideways.
+        requestedOrientation = if (bikeW >= bikeH) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        }
+        LogBus.log("[HUD] preview as the bike: ${bikeW}x${bikeH} @${dashCtx.resources.configuration.densityDpi}dpi")
+        // projected: the bike's own chrome (no phone back / Hub buttons, its text sizes).
+        // End: back to the phone's map page, where the next search starts.
+        val ui = GpxDashUi(
+            dashCtx, root, { LogBus.log(it) },
+            isAlive = { !isFinishing && gpxPreview }, projected = true,
+            onRiderEnd = {
+                GpxSession.clear()
+                GpxActivity.start(this)
+                finish()
+            },
         )
-        val ui = GpxDashUi(this, root, { LogBus.log(it) }, isAlive = { !isFinishing && gpxPreview })
         val ok = try {
             ui.bind()
         } catch (e: Exception) {
@@ -227,7 +265,7 @@ class HudViewActivity : AppCompatActivity() {
             gpxPreview = false
             try { ui.release() } catch (_: Exception) {}
             gpxHost.removeAllViews()
-            Toast.makeText(this, "Could not load map — try again from Map hub", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hud_map_failed, Toast.LENGTH_LONG).show()
             return
         }
         gpxUi = ui
@@ -260,9 +298,62 @@ class HudViewActivity : AppCompatActivity() {
         boundSessionKey = null
         try { gpxUi?.release() } catch (_: Exception) {}
         gpxUi = null
+        gpxHost.removeOnLayoutChangeListener(fitBikeFrame)
         gpxHost.removeAllViews()
         gpxHost.visibility = View.GONE
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         insetsController.show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /**
+     * The bike's screen in the preview. The bike has no status bar nor camera notch, so the dash
+     * inside gets empty insets: the phone's (its notch, sideways) would shift the cards.
+     */
+    private class BikeFrame(ctx: Context) : FrameLayout(ctx) {
+        override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            val none = WindowInsets.Builder().build()
+            for (i in 0 until childCount) getChildAt(i).dispatchApplyWindowInsets(none)
+            return insets
+        }
+    }
+
+    /** The bike-sized frame scaled as one to fit the phone, centred (black around it). */
+    private val fitBikeFrame = View.OnLayoutChangeListener { host, _, _, _, _, _, _, _, _ ->
+        val frame = (host as FrameLayout).getChildAt(0) ?: return@OnLayoutChangeListener
+        val w = frame.layoutParams.width
+        val h = frame.layoutParams.height
+        if (host.width == 0 || host.height == 0 || w <= 0 || h <= 0) return@OnLayoutChangeListener
+        val s = minOf(host.width.toFloat() / w, host.height.toFloat() / h)
+        frame.pivotX = 0f
+        frame.pivotY = 0f
+        frame.scaleX = s
+        frame.scaleY = s
+        frame.translationX = (host.width - w * s) / 2f
+        frame.translationY = (host.height - h * s) / 2f
+    }
+
+    /**
+     * The bike's map screen in pixels: the paired dash's measured panel, else its profile's,
+     * else 800×480 — what most CFMOTO dashes have.
+     */
+    private fun bikeScreenPx(): Pair<Int, Int> {
+        val qr = BikeMemory.lastQr(this)
+        qr?.let { DashMemory.get(this, it.ssid) }?.let { return it }
+        val profile = BikeProfiles.selectByQr(qr, this)
+        return profile.panelSize ?: (profile.aaVideo.width to profile.aaVideo.height)
+    }
+
+    /** A context configured like the bike's screen (same density formula as [VideoPipeline]). */
+    private fun bikeContext(w: Int, h: Int): ContextThemeWrapper {
+        val dpi = Math.round(160.0 * w / VideoPipeline.TARGET_DASH_WIDTH_DP).toInt().coerceIn(160, 640)
+        val conf = Configuration(resources.configuration).apply {
+            densityDpi = dpi
+            screenWidthDp = w * 160 / dpi
+            screenHeightDp = h * 160 / dpi
+            smallestScreenWidthDp = minOf(screenWidthDp, screenHeightDp)
+            orientation = if (w >= h) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        }
+        return ContextThemeWrapper(createConfigurationContext(conf), R.style.Theme_OpenCfMoto_Dash)
     }
 
     private fun cycleMapTheme() {
@@ -284,11 +375,12 @@ class HudViewActivity : AppCompatActivity() {
         fullscreen = on
         findViewById<View>(R.id.hud_topbar).visibility = if (on) View.GONE else View.VISIBLE
         if (!gpxPreview) {
-            findViewById<View>(R.id.hud_controls).visibility = if (on) View.GONE else View.VISIBLE
+            val live = AaVideoBridge.pipeline != null
+            findViewById<View>(R.id.hud_controls).visibility = if (on || !live) View.GONE else View.VISIBLE
         }
         if (on) {
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
-            Toast.makeText(this, "Fullscreen — press Back to exit", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_fullscreen_hint, Toast.LENGTH_SHORT).show()
         } else {
             insetsController.show(WindowInsetsCompat.Type.systemBars())
         }
@@ -301,7 +393,7 @@ class HudViewActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - noSessionToastAt > 3000) {
                 noSessionToastAt = now
-                Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -356,12 +448,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun key(code: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -369,12 +461,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun scroll(delta: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hud_connect_first, Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }

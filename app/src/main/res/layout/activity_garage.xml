@@ -1,98 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Garage: the remembered bikes as cards (photo, name, active state), and "add a bike" at the
+     bottom — scan the dash QR, or the smaller manual Wi‑Fi link. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/garage_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:context=".GarageActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp">
+        android:paddingHorizontal="4dp">
 
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:contentDescription="@string/garage_garage"
-            android:src="@drawable/ic_devices"
-            android:tint="@color/brand_orange" />
+        <ImageButton
+            android:id="@+id/garage_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
             android:text="@string/garage_garage"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
+
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
     </LinearLayout>
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:id="@+id/garage_intro"
+        style="@style/SettingDesc"
+        android:layout_marginTop="0dp"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="4dp"
-        android:text="@string/garage_each_bike_keeps_its_own_name_photo_screen_fit_re"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp"
-        android:lineSpacingExtra="3dp" />
+        android:text="@string/garage_intro" />
 
-    <TextView
-        android:id="@+id/garage_empty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
-        android:gravity="center"
-        android:paddingHorizontal="32dp"
-        android:text="@string/garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na"
-        android:textColor="@color/text_secondary"
-        android:textSize="15sp"
-        android:lineSpacingExtra="4dp"
-        android:visibility="gone" />
-
+    <!-- No bike yet: an empty garage, the bike greyed out where it will go. -->
     <ScrollView
+        android:id="@+id/garage_empty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="16dp">
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:paddingVertical="16dp">
+
+            <FrameLayout
+                android:layout_width="300dp"
+                android:layout_height="230dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:layoutDirection="ltr">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/ill_garage" />
+
+                <!-- The picture is cut behind the seat: that edge sits against the door post. -->
+                <ImageView
+                    android:layout_width="126dp"
+                    android:layout_height="113dp"
+                    android:layout_marginLeft="100.5dp"
+                    android:layout_marginTop="101dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/hero_bike"
+                    android:tint="@color/outline_strong" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:text="@string/garage_empty_title"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/garage_empty_body"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ScrollView
+        android:id="@+id/garage_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:id="@+id/garage_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingHorizontal="16dp"
             android:paddingBottom="16dp" />
     </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingBottom="16dp"
-        android:paddingTop="4dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/garage_scan"
+            style="@style/Widget.OpenCfMoto.Button.Connect"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/garage_scan_new_bike"
-            app:icon="@drawable/ic_qr" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/garage_manual"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/garage_enter_wi_fi_manually"
-            app:icon="@drawable/ic_wifi" />
+            android:text="@string/garage_scan_new_bike" />
     </LinearLayout>
 </LinearLayout>

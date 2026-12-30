@@ -7,6 +7,8 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
@@ -18,10 +20,10 @@ import android.text.method.ScrollingMovementMethod
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -29,6 +31,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.text.SimpleDateFormat
@@ -52,9 +56,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bikeView: TextView
     private lateinit var connectBtn: Button
     private lateinit var toggleLogBtn: Button
+    private lateinit var bottomNav: BottomNavigationView
+    /** Tab whose page is showing (0 before the first one), so a switch slides toward its side. */
+    private var shownTab = 0
+    private lateinit var backdrop: android.graphics.drawable.Drawable
+    private lateinit var homeCards: HomeCards
+    private var heroPhotoKey: String? = null
+    private var heroPhoto: Bitmap? = null
     private lateinit var prober: EasyConnProber
     private var bleWakeUp: BleWakeUp? = null
     private val ts = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    /** Suggestions under the Rides tab's search bar. */
+    private lateinit var ridesSuggester: PlaceSuggester
     /** True when the pending QR scan should kick off the Android Auto flow (vs the mirror path). */
     private var pendingAaStart = false
     /** Guards the "close the official CFMoto app" prompt so it shows once per error, not every redraw. */
@@ -73,11 +86,11 @@ class MainActivity : AppCompatActivity() {
         log("QR raw: $raw")
         val qr = QrData.parse(raw)
         if (qr == null) {
-            val hint = QrData.parseFailureHint(raw)
-            log("QR parse FAILED — missing ssid/pwd?" + (hint?.let { " ($it)" } ?: ""))
+            val mismatch = QrData.parseFailure(raw)
+            log("QR parse FAILED — missing ssid/pwd?" + (mismatch?.let { " (${it.english})" } ?: ""))
             Toast.makeText(
                 this,
-                hint ?: getString(R.string.main_invalid_qr),
+                mismatch?.res ?: R.string.main_invalid_qr,
                 Toast.LENGTH_LONG,
             ).show()
             return@registerForActivityResult
@@ -336,13 +349,10 @@ class MainActivity : AppCompatActivity() {
         try {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(R.string.main_crash_title)
-                .setMessage(
-                    "OpenCfMoto closed unexpectedly last time. The log and crash report were saved — " +
-                        "open Logs and tap Share Logs so we can see what happened.",
-                )
-                .setPositiveButton("Share Logs") { _, _ -> shareLog() }
-                .setNegativeButton("Keep logs") { _, _ -> }
-                .setNeutralButton("Dismiss") { _, _ -> CrashGuard.clearCrash(this) }
+                .setMessage(R.string.main_crash_body)
+                .setPositiveButton(R.string.main_crash_share) { _, _ -> shareLog() }
+                .setNegativeButton(R.string.main_crash_keep) { _, _ -> }
+                .setNeutralButton(R.string.main_dismiss) { _, _ -> CrashGuard.clearCrash(this) }
                 .show()
         } catch (e: Exception) {
             log("crash recovery UI failed: $e")
@@ -375,16 +385,8 @@ class MainActivity : AppCompatActivity() {
                         log("screen-capture armed (FGS up after ${tries * 100}ms) — pick Entire screen or a single app (Android 14+)")
                         androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                             .setTitle(R.string.main_mirror_ready_title)
-                            .setMessage(
-                                "Entire screen — best for riding. " +
-                                    "Uses Setup ▸ Screen fit and Setup ▸ Mirror orientation " +
-                                    "(Match dash rotates the phone so the TFT fills).\n\n" +
-                                    "Single app — that app must stay on screen; Android sends no frames " +
-                                    "in the background. Prefer GPX / Tracks or Android Auto for pocket use.\n\n" +
-                                    "Bike touch does not drive mirrored apps. Continue connects and " +
-                                    "sends OpenCfMoto to the background.",
-                            )
-                            .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
+                            .setMessage(R.string.main_mirror_ready_body)
+                            .setPositiveButton(R.string.ob_continue) { _, _ -> startMirrorLink() }
                             .setCancelable(false)
                             .show()
                     } catch (e: Exception) {
@@ -407,11 +409,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.applyToHolder(this)
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+            // No bottom padding: the tab bar pads itself for the navigation bar.
+            v.setPadding(b.left, b.top, b.right, 0)
             insets
         }
 
@@ -432,43 +435,41 @@ class MainActivity : AppCompatActivity() {
         (connectBtn as? MaterialButton)?.setIconResource(R.drawable.ic_power)
         findViewById<android.widget.TextView>(R.id.brand_version).text =
             "v${BuildConfig.VERSION_NAME}"
-        // Scan / Map / Mirror: icon on top (Tile style). maxLines=1 + autoSize keeps labels
-        // horizontal on narrow phones / large system font (Samsung S22 report).
-        fun MaterialButton.asIconTopTile(iconRes: Int) {
-            setIconResource(iconRes)
-            iconGravity = MaterialButton.ICON_GRAVITY_TOP
-            iconPadding = resources.getDimensionPixelSize(R.dimen.btn_tile_icon_padding)
-            maxLines = 1
-            isSingleLine = true
+        // Vehicle-tab shortcuts: an icon-only tile with its label underneath (reference-app look).
+        // Tapping the label acts like the tile, unless the tile is disabled for the current phase.
+        fun bindTile(tileId: Int, labelId: Int, iconRes: Int) {
+            val tile = findViewById<MaterialButton>(tileId)
+            val label = findViewById<TextView>(labelId)
+            tile.setIconResource(iconRes)
+            tile.contentDescription = label.text
+            label.setOnClickListener { if (tile.isEnabled) tile.performClick() }
         }
-        (findViewById<View>(R.id.btn_aa_start) as? MaterialButton)?.asIconTopTile(R.drawable.ic_qr)
-        (findViewById<View>(R.id.btn_gpx) as? MaterialButton)?.asIconTopTile(R.drawable.ic_place)
-        (findViewById<View>(R.id.btn_mirror_start) as? MaterialButton)?.asIconTopTile(R.drawable.ic_cast)
+        bindTile(R.id.btn_gpx, R.id.label_gpx, R.drawable.ic_place)
+        bindTile(R.id.btn_park_here, R.id.label_park_here, R.drawable.ic_dash_parking)
+        bindTile(R.id.btn_go_home, R.id.label_go_home, R.drawable.ic_home)
         (findViewById<View>(R.id.btn_aa_stop) as? MaterialButton)?.setIconResource(R.drawable.ic_stop)
-        (findViewById<View>(R.id.btn_hud_view) as? MaterialButton)?.apply {
-            setIconResource(R.drawable.ic_cast)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            maxLines = 1
+
+        backdrop = ContextCompat.getDrawable(this, R.drawable.bg_home_gradient)!!.mutate()
+        findViewById<View>(R.id.main).background = android.graphics.drawable.LayerDrawable(
+            arrayOf(android.graphics.drawable.ColorDrawable(ContextCompat.getColor(this, R.color.bg)), backdrop),
+        )
+        findViewById<androidx.core.widget.NestedScrollView>(R.id.page_vehicle)
+            .setOnScrollChangeListener { _: View, _: Int, _: Int, _: Int, _: Int -> paintBackdrop() }
+        homeCards = HomeCards(this, openMap = ::onMapPressed)
+
+        // Bottom tabs (menu inflated here for the same reason as the icons above).
+        bottomNav = findViewById(R.id.bottom_nav)
+        bottomNav.inflateMenu(R.menu.main_tabs)
+        bottomNav.isItemActiveIndicatorEnabled = false
+        bottomNav.setOnItemSelectedListener { item ->
+            // Taps only: the selection restored in onCreate happens before the first layout.
+            if (item.itemId != shownTab && bottomNav.isLaidOut) bottomNav.navHaptic()
+            showTab(item.itemId)
+            true
         }
-        (findViewById<View>(R.id.btn_controls) as? MaterialButton)?.apply {
-            setIconResource(R.drawable.ic_devices)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            maxLines = 1
-        }
-        // Footer 2×2 — icon + label (same pattern as Dash view / Controls).
-        fun MaterialButton.asFooterLink(iconRes: Int) {
-            setIconResource(iconRes)
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            iconPadding = (6 * resources.displayMetrics.density).toInt()
-            iconSize = (18 * resources.displayMetrics.density).toInt()
-            setIconTintResource(R.color.text_secondary)
-            maxLines = 1
-            isSingleLine = true
-        }
-        (findViewById<View>(R.id.btn_setup) as? MaterialButton)?.asFooterLink(R.drawable.ic_settings)
-        (findViewById<View>(R.id.btn_devices) as? MaterialButton)?.asFooterLink(R.drawable.ic_devices)
-        (findViewById<View>(R.id.btn_trip) as? MaterialButton)?.asFooterLink(R.drawable.ic_ride)
-        (toggleLogBtn as? MaterialButton)?.asFooterLink(R.drawable.ic_logs)
+        val tab = savedInstanceState?.getInt(STATE_TAB, R.id.tab_vehicle) ?: R.id.tab_vehicle
+        bottomNav.selectedItemId = tab
+        showTab(tab)
 
         // All components (bike PXC, Android Auto receiver, video pipeline — including those
         // running in the foreground service) log through LogBus; mirror it into the view.
@@ -486,7 +487,10 @@ class MainActivity : AppCompatActivity() {
         }
         maybeShowCrashRecovery()
         // Soft dep check after auto-connect has had time to start — never race Connect.
-        logView.postDelayed({ DependencyPrompt.showOnLaunchIfNeeded(this) }, 2500)
+        // Not on first launch: the guided setup covers it.
+        logView.postDelayed({
+            if (SetupActivity.hasSeen(this)) DependencyPrompt.showOnLaunchIfNeeded(this)
+        }, 2500)
         // Opening the home screen must not resume a killed NAV_TO (looks like "Arrived at X").
         val startingGpx = intent?.getBooleanExtra(EXTRA_START_GPX, false) == true
         val projecting = ConnectionState.phase == Phase.STREAMING ||
@@ -514,7 +518,9 @@ class MainActivity : AppCompatActivity() {
 
         // Android 13+: request notification permission up front so the mediaProjection
         // foreground-service notification can be posted (some setups gate the FGS on it).
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+        // On first launch the guided setup asks for it with everything else.
+        if (SetupActivity.hasSeen(this) &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -563,16 +569,36 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_hud_view).setOnClickListener { startActivity(Intent(this, HudViewActivity::class.java)) }
         findViewById<View>(R.id.btn_controls).setOnClickListener { startActivity(Intent(this, ControlsActivity::class.java)) }
-        findViewById<Button>(R.id.btn_navigate).setOnClickListener { navigateToTyped() }
         val destField = findViewById<android.widget.EditText>(R.id.et_destination)
         destField?.setOnEditorActionListener { _, _, _ ->
+            ridesSuggester.stop()
             navigateToTyped(); true
         }
+        // Suggestions while typing, as on the map; picked, the place goes where the search would.
+        val ridesBox = findViewById<android.widget.LinearLayout>(R.id.rides_suggest_box)
+        fun showRides(on: Boolean) {
+            ridesBox.isVisible = on
+            findViewById<View>(R.id.rides_suggest_divider).isVisible = on
+        }
+        ridesSuggester = PlaceSuggester(
+            this, destField, near = ::lastKnownLatLon, offerHome = true,
+            show = { places ->
+                ridesBox.removeAllViews()
+                places.forEach { p -> ridesBox.addView(PlaceSuggestionRow.create(this, p) { goToPicked(p) }) }
+                showRides(true)
+            },
+            hide = {
+                ridesBox.removeAllViews()
+                showRides(false)
+            },
+        )
         // Bike Search tap → focus this field + show the phone keyboard (Presentation has no IME).
         DashRemote.setTypeOnPhoneHandler {
             runOnUiThread {
                 val field = findViewById<android.widget.EditText>(R.id.et_destination)
                     ?: return@runOnUiThread
+                // The search box lives on the Rides tab; it can't take focus while hidden.
+                bottomNav.selectedItemId = R.id.tab_rides
                 try {
                     startActivity(
                         Intent(this, MainActivity::class.java)
@@ -607,11 +633,7 @@ class MainActivity : AppCompatActivity() {
                     (getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)
                         ?.vibrate(40)
                 } catch (_: Exception) {}
-                Toast.makeText(
-                    this,
-                    "Bike search open — type here. Results appear on the dash.",
-                    Toast.LENGTH_LONG,
-                ).show()
+                Toast.makeText(this, R.string.main_bike_search_open, Toast.LENGTH_LONG).show()
             }
         }
         // Live suggestions on the dash while typing on the phone.
@@ -630,8 +652,29 @@ class MainActivity : AppCompatActivity() {
             }
         })
         findViewById<View>(R.id.btn_devices).setOnClickListener { GarageActivity.start(this) }
+        findViewById<View>(R.id.hero).setOnClickListener { GarageActivity.start(this) }
+        findViewById<View>(R.id.btn_home_setup).setOnClickListener { SetupActivity.start(this) }
+        findViewById<View>(R.id.row_map).setOnClickListener { onMapPressed() }
+        findViewById<View>(R.id.row_saved_trips).setOnClickListener { TripsListActivity.start(this) }
+        findViewById<View>(R.id.row_trip_computer).setOnClickListener { TripActivity.start(this) }
+        findViewById<View>(R.id.row_button_mapping).setOnClickListener {
+            startActivity(Intent(this, ButtonMappingActivity::class.java))
+        }
+        findViewById<View>(R.id.row_screen_margins).setOnClickListener { ScreenMarginsActivity.start(this) }
+        findViewById<View>(R.id.row_upkeep).apply {
+            findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_wrench)
+            findViewById<TextView>(R.id.row_title).setText(R.string.upkeep_title)
+            setOnClickListener { UpkeepActivity.start(this@MainActivity) }
+        }
 
-        findViewById<View>(R.id.btn_trip).setOnClickListener { TripActivity.start(this) }
+        // One tap home: the map opens on the route home; no home yet, its page first.
+        findViewById<View>(R.id.btn_go_home).setOnClickListener {
+            if (MapPlaces.home(this) == null) {
+                HomeAddressActivity.start(this, thenRoute = true)
+            } else {
+                GpxActivity.startGoHome(this)
+            }
+        }
 
         findViewById<Button>(R.id.btn_share_log).setOnClickListener { shareLog() }
 
@@ -659,10 +702,11 @@ class MainActivity : AppCompatActivity() {
 
         // First launch: walk the user through the one-time prerequisites.
         try {
-            if (!SetupActivity.hasSeen(this)) SetupActivity.start(this)
+            if (!SetupActivity.hasSeen(this)) OnboardingActivity.start(this)
             else maybeAutoConnect()
             maybeResumeFromParked(intent)
             maybeStartFromBtTrigger(intent)
+            maybeStartScanFromOnboarding(intent)
         } catch (e: Exception) {
             log("startup failed (UI still up): $e")
             CrashGuard.persistSession(this)
@@ -679,10 +723,18 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         maybeResumeFromParked(intent)
         maybeStartFromBtTrigger(intent)
+        maybeStartScanFromOnboarding(intent)
         if (intent.getBooleanExtra(EXTRA_START_GPX, false)) {
             intent.removeExtra(EXTRA_START_GPX)
             beginGpxProjection()
         }
+    }
+
+    /** The guided setup ended with "Scan the QR code": open the scanner straight away. */
+    private fun maybeStartScanFromOnboarding(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_START_SCAN, false) != true) return
+        intent.removeExtra(EXTRA_START_SCAN)
+        startAaScan()
     }
 
     override fun onResume() {
@@ -691,6 +743,8 @@ class MainActivity : AppCompatActivity() {
         // the Connect button.
         refreshBikeLabel()
         renderStatus(ConnectionState.phase, ConnectionState.detail)
+        homeCards.refresh()
+        refreshUpkeep()
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
         // comes into range shortly after launch. Guarded so it only ever starts one attempt.
@@ -833,8 +887,11 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** Launch the QR scanner for the Android Auto path (profile is chosen from the scan result). */
-    private fun startAaScan() {
+    /**
+     * Launch the QR scanner for the Android Auto path (profile is chosen from the scan result):
+     * on its choices (scan, photo, Wi-Fi by hand), or straight on the camera when [cameraOnly].
+     */
+    private fun startAaScan(cameraOnly: Boolean = false) {
         if (DependencyPrompt.showForConnect(this, forScan = true)) {
             log("→ Scan blocked — missing dependencies (see dialog)")
             return
@@ -844,7 +901,9 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection = null   // bike uses the AA pipeline, not mirror
         ensureLocationPermission()
         try {
-            scanLauncher.launch(Intent(this, QrScanActivity::class.java))
+            scanLauncher.launch(
+                Intent(this, QrScanActivity::class.java).putExtra(QrScanActivity.EXTRA_CAMERA, cameraOnly),
+            )
         } catch (e: Exception) {
             log("scan launch failed ($e)")
             pendingAaStart = false
@@ -859,9 +918,58 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Update the big status header + Connect button label from a [ConnectionState] transition. */
+    /**
+     * Status details are published in English (they also go to the log and to telemetry, and the
+     * rival / VPN prompts match on them); show the known ones in the phone's language.
+     */
+    private fun localizedDetail(detail: String): String {
+        val res = when (detail.replace('‑', '-')) {
+            "will resume when the bike is back" -> R.string.conn_d_resume_when_back
+            "tap to resume" -> R.string.conn_d_tap_to_resume
+            "Map switch failed — Stop, then Map" -> R.string.conn_d_map_switch_failed
+            "prober start failed", "prober restart failed" -> R.string.conn_d_link_failed
+            "reconnecting" -> R.string.conn_d_reconnecting
+            "waiting for bike Wi-Fi" -> R.string.conn_d_waiting_wifi
+            "VPN kill-switch blocking bike Wi-Fi" -> R.string.conn_d_vpn
+            "close the official CFMoto app, then reconnect" -> R.string.conn_d_rival
+            "lost bike link" -> R.string.conn_d_lost_link
+            "hotspot scan failed" -> R.string.conn_d_hotspot_failed
+            "Wi-Fi Direct failed" -> R.string.conn_d_p2p_failed
+            "phone Wi-Fi is off" -> R.string.conn_d_wifi_off
+            "Yunmo link dropped" -> R.string.conn_d_yunmo_dropped
+            else -> {
+                val attempt = detail.removePrefix("attempt ").toIntOrNull()
+                return if (detail.startsWith("attempt ") && attempt != null) {
+                    getString(R.string.conn_d_attempt, attempt)
+                } else {
+                    detail
+                }
+            }
+        }
+        return getString(res)
+    }
+
+    /** The Garage's maintenance line, with a count there and on its tab when something is due. */
+    private fun refreshUpkeep() {
+        val due = Upkeep.dueCount(this)
+        findViewById<View>(R.id.row_upkeep).apply {
+            findViewById<TextView>(R.id.row_desc).text = UpkeepActivity.summary(context)
+            UpkeepActivity.badge(this, due.takeIf { it > 0 }?.toString())
+        }
+        if (due > 0) {
+            bottomNav.getOrCreateBadge(R.id.tab_garage).apply {
+                number = due
+                backgroundColor = getColor(R.color.status_error)
+                badgeTextColor = getColor(R.color.white)
+            }
+        } else {
+            bottomNav.removeBadge(R.id.tab_garage)
+        }
+    }
+
     private fun renderStatus(phase: Phase, detail: String) {
         statusView.text = getString(phase.labelRes)
-        bikeView.text = if (detail.isNotBlank()) detail else bikeLabelText()
+        bikeView.text = if (detail.isNotBlank()) localizedDetail(detail) else bikeLabelText()
         if (phase == Phase.ERROR && detail.isNotBlank() && !isHusConnectNoise(detail)) {
             try {
                 AnonymousTelemetry.reportError(this, detail)
@@ -876,6 +984,9 @@ class MainActivity : AppCompatActivity() {
         }
         statusView.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
         statusIcon.setColorFilter(color)
+        // "Ready" / "Stopped" say nothing the Connect button doesn't; show the pill only when something is happening.
+        findViewById<View>(R.id.status_pill).visibility =
+            if (phase == Phase.IDLE || phase == Phase.STOPPED) View.GONE else View.VISIBLE
         statusProgress.visibility = if (phase.busy) View.VISIBLE else View.GONE
 
         // The bike's link ports are held by the official CFMoto app — offer to close it (see
@@ -923,19 +1034,107 @@ class MainActivity : AppCompatActivity() {
         // Map / Mirror stay available while live so the rider can switch dash content.
         setEnabled(R.id.btn_mirror_start, !busy || live)
         setEnabled(R.id.btn_gpx, !busy || live)
+        setEnabled(R.id.row_map, !busy || live)
         setEnabled(R.id.btn_aa_stop, busy || live)
     }
 
     private fun setEnabled(id: Int, enabled: Boolean) {
         findViewById<View>(id)?.let {
             it.isEnabled = enabled
-            it.alpha = if (enabled) 1f else 0.4f
+            // Vehicle-tab tiles dim together with their label (the column tagged "tile").
+            val dimmed = (it.parent as? View)?.takeIf { p -> p.tag == "tile" } ?: it
+            dimmed.alpha = if (enabled) 1f else 0.4f
         }
     }
 
     /** Show which bike (if any) is remembered, under the status header. */
     private fun refreshBikeLabel() {
         bikeView.text = bikeLabelText()
+        refreshHero()
+    }
+
+    /** Show one tab page; the Vehicle tab gets the soft gradient backdrop, the others plain grey. */
+    private fun showTab(itemId: Int) {
+        val pages = mapOf(
+            R.id.tab_vehicle to R.id.page_vehicle,
+            R.id.tab_rides to R.id.page_rides,
+            R.id.tab_garage to R.id.page_garage,
+            R.id.tab_me to R.id.page_me,
+        )
+        val shown = if (itemId in pages) itemId else R.id.tab_vehicle
+        val previous = pages[shownTab]
+        for ((tab, page) in pages) {
+            if (tab != shown && page != previous) findViewById<View>(page).visibility = View.GONE
+        }
+        // Slide toward the tab's side of the bar: a tab on the right comes in from the right.
+        val order = pages.keys.toList()
+        PageSlide.swap(
+            previous?.let { findViewById(it) },
+            findViewById(pages.getValue(shown)),
+            forward = order.indexOf(shown) >= order.indexOf(shownTab),
+        )
+        shownTab = shown
+        paintBackdrop()
+    }
+
+    /** The Vehicle tab's gradient over the page grey, gone once the page has scrolled past the bike. */
+    private fun paintBackdrop() {
+        val scrolled = findViewById<View>(R.id.page_vehicle).scrollY / (260 * resources.displayMetrics.density)
+        backdrop.alpha = if (shownTab == R.id.tab_vehicle) ((1f - scrolled).coerceIn(0f, 1f) * 255).toInt() else 0
+    }
+
+    /**
+     * Vehicle-tab hero and Garage-tab card: the active bike's name and Garage photo (or a
+     * silhouette inviting one). The decoded photo is cached by path + mtime, since the Garage
+     * overwrites the same file when the photo changes.
+     */
+    private fun refreshHero() {
+        val bike = BikeMemory.selected(this)
+        val path = bike?.photoPath
+        val key = path?.let { "$it@${File(it).lastModified()}" }
+        if (key != heroPhotoKey) {
+            heroPhotoKey = key
+            heroPhoto = path?.let { runCatching { BitmapFactory.decodeFile(it) }.getOrNull() }
+        }
+        val photo = heroPhoto
+        val hasPhoto = photo != null
+        // With the default picture, the model it shows; the rider's own name for the bike wins.
+        val named = bike?.name?.takeIf { hasPhoto || BikeMemory.hasOwnName(bike) }
+        findViewById<TextView>(R.id.home_bike_title).text = named ?: DEFAULT_MODEL
+        findViewById<TextView>(R.id.hero_name).text = named ?: DEFAULT_MODEL.replace(' ', '\n')
+        // A cut-out stands on the backdrop like the default bike; any other photo gets a card.
+        val inCard = hasPhoto && path?.endsWith(".png") != true
+        findViewById<View>(R.id.hero_name).isVisible = !inCard
+        findViewById<ImageView>(R.id.hero_bike).apply {
+            isVisible = !inCard
+            if (hasPhoto && !inCard) setImageBitmap(photo) else setImageResource(R.drawable.hero_bike)
+        }
+        findViewById<View>(R.id.hero_photo_card).isVisible = inCard
+        findViewById<ImageView>(R.id.hero_photo).setImageBitmap(if (inCard) photo else null)
+
+        findViewById<TextView>(R.id.garage_bike_name).text = bike?.name ?: getString(R.string.main_no_bike_paired_yet)
+        findViewById<TextView>(R.id.garage_bike_detail).text = getString(
+            if (bike != null) R.string.garage_manage_bikes else R.string.garage_tap_to_add,
+        )
+        findViewById<ImageView>(R.id.garage_bike_photo).apply {
+            if (photo != null) {
+                setImageBitmap(photo)
+                clearColorFilter()
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setPadding(0, 0, 0, 0)
+            } else {
+                setImageResource(R.drawable.ic_moto)
+                setColorFilter(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                val pad = (14 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::bottomNav.isInitialized) outState.putInt(STATE_TAB, bottomNav.selectedItemId)
     }
 
     /**
@@ -947,26 +1146,21 @@ class MainActivity : AppCompatActivity() {
         val installed = RivalClient.isInstalled(this)
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.main_rival_title)
-            .setMessage(
-                "The official CFMoto/EasyConnect app is running and holding the bike's link ports, so " +
-                    "the dash stays blank. Close it, then reconnect.\n\n" +
-                    "\"Close & retry\" tries to stop it for you; if the dash is still blank, use " +
-                    "\"App settings\" and tap Force stop."
-            )
-            .setPositiveButton("Close & retry") { _, _ ->
+            .setMessage(R.string.main_rival_body)
+            .setPositiveButton(R.string.main_rival_close_retry) { _, _ ->
                 val killed = RivalClient.closeBestEffort(this)
                 log(if (killed) "→ asked Android to close the official CFMoto app; retrying…"
                     else "→ couldn't auto-close the official CFMoto app — open its settings to Force stop.")
                 connectBtn.postDelayed({ reconnectSavedBike() }, 1500)
             }
-            .setNeutralButton("App settings") { _, _ ->
+            .setNeutralButton(R.string.setup_app_settings) { _, _ ->
                 if (!RivalClient.openAppInfo(this)) {
                     Toast.makeText(this, R.string.main_settings_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.main_dismiss, null)
             .setCancelable(true)
-            .apply { if (!installed) setMessage("Something is holding the bike's link ports (10920-10922). Close any other CFMoto/EasyConnect app and reconnect.") }
+            .apply { if (!installed) setMessage(R.string.main_rival_other_body) }
             .show()
     }
 
@@ -976,28 +1170,20 @@ class MainActivity : AppCompatActivity() {
      */
     private fun promptVpnKillSwitch() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("VPN is blocking the bike")
-            .setMessage(
-                "Android Auto reached the phone, but a VPN kill-switch is blocking the bike Wi‑Fi " +
-                    "(Network.bindSocket → EPERM).\n\n" +
-                    "Fix (any one):\n" +
-                    "• Turn the VPN off for this ride\n" +
-                    "• Disable Always-on VPN → \"Block connections without VPN\"\n" +
-                    "• Allow LAN / local network in the VPN app (PCAPdroid, AdGuard, etc.)\n\n" +
-                    "Then tap Connect again."
-            )
-            .setPositiveButton("VPN settings") { _, _ ->
+            .setTitle(R.string.main_vpn_title)
+            .setMessage(R.string.main_vpn_body)
+            .setPositiveButton(R.string.main_vpn_settings) { _, _ ->
                 try {
                     startActivity(Intent("android.net.vpn.SETTINGS"))
                 } catch (_: Exception) {
                     try {
                         startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                     } catch (_: Exception) {
-                        Toast.makeText(this, "Open Settings ▸ Network ▸ VPN", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, R.string.main_vpn_manual, Toast.LENGTH_LONG).show()
                     }
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.main_dismiss, null)
             .setCancelable(true)
             .show()
     }
@@ -1401,6 +1587,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
+     * A suggestion picked in the Rides tab, the exact place: its card on the bike when our map is
+     * there, straight to Google Maps when Android Auto is, else its card on the phone map.
+     */
+    private fun goToPicked(place: MapPlace) {
+        val field = findViewById<android.widget.EditText>(R.id.et_destination)
+        field.clearFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+            ?.hideSoftInputFromWindow(field.windowToken, 0)
+        field.setText("")
+        val aaLive = AaVideoBridge.pipeline != null
+        when {
+            GpxSession.active && DashRemote.isAvailable && DashRemote.submitPlace(place) ->
+                Toast.makeText(this, getString(R.string.main_searching_dash, place.name), Toast.LENGTH_SHORT).show()
+            aaLive && !GpxSession.active -> {
+                Toast.makeText(this, getString(R.string.main_sent_aa, place.name), Toast.LENGTH_SHORT).show()
+                if (!NavLauncher.navigate(this, place.name, ::log)) {
+                    NavLauncher.navigateLatLon(this, place.lat, place.lon, place.name, log = ::log)
+                }
+            }
+            else -> GpxActivity.startPlace(this, place)
+        }
+    }
+
+    /**
      * Look up [dest] (location-biased when possible), then fire Google Maps navigation with
      * lat/lng so Android Auto gets a clean destination instead of an ambiguous free-text query.
      */
@@ -1421,7 +1631,7 @@ class MainActivity : AppCompatActivity() {
                         val place = best.name.ifBlank { dest }
                         log("[search] AA: resolved → $place (${best.lat},${best.lon})")
                         if (!NavLauncher.navigate(this, place, ::log)) {
-                            NavLauncher.navigateLatLon(this, best.lat, best.lon, place, ::log)
+                            NavLauncher.navigateLatLon(this, best.lat, best.lon, place, log = ::log)
                         }
                     } else {
                         log("[search] AA: no geocode hit — free-text navigate \"$dest\"")
@@ -1458,18 +1668,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopEverything() {
         log("→ stopping everything (Android Auto + bike)")
-        try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
-        try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }
-        try { if (::prober.isInitialized) prober.stop() } catch (e: Exception) { log("prober stop: $e") }
+        try { if (::prober.isInitialized && prober !== BikeLink.prober) prober.stop() } catch (e: Exception) {
+            log("prober stop: $e")
+        }
         try { bleWakeUp?.stop() } catch (_: Exception) {}
         bleWakeUp = null
-        ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
-        ProjectionHolder.projection = null
-        try { GpxSession.clear() } catch (_: Exception) {}
-        try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
-        try { DashClockBle.stop() } catch (_: Exception) {}
-        try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
-        ConnectionState.set(Phase.STOPPED, "")
+        BikeLink.stopProjection(this, ::log)
     }
 
     /**
@@ -1499,11 +1703,13 @@ class MainActivity : AppCompatActivity() {
         val ms = BikeLink.prober?.msSinceLastFrame() ?: Long.MAX_VALUE
         if (mirroring && ms < 15_000L) {
             log("→ Mirror: already mirroring (last frame ${ms}ms ago) — ignore duplicate tap")
-            Toast.makeText(
-                this,
-                "Already mirroring — wait for the dash, or tap Stop first",
-                Toast.LENGTH_SHORT,
-            ).show()
+            Toast.makeText(this, R.string.main_already_mirroring, Toast.LENGTH_SHORT).show()
+            return
+        }
+        // Nothing to show the screen on yet: add the bike first, rather than ask to share the screen.
+        if (BikeMemory.lastQr(this) == null && !mirroring && ConnectionState.phase != Phase.STREAMING) {
+            Toast.makeText(this, R.string.mirror_need_bike, Toast.LENGTH_LONG).show()
+            startAaScan()
             return
         }
         log("→ Mirror: cast phone screen to dash")
@@ -1517,7 +1723,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Single-app mirror needs Android 14+. Whole screen will be used.",
+                    R.string.mirror_whole_screen,
                     Toast.LENGTH_LONG,
                 ).show()
                 mpm.createScreenCaptureIntent()
@@ -1559,7 +1765,7 @@ class MainActivity : AppCompatActivity() {
                 else putExtra(Intent.EXTRA_STREAM, uris[0])
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            startActivity(Intent.createChooser(send, "Share log"))
+            startActivity(Intent.createChooser(send, getString(R.string.main_share_log_chooser)))
             log("log saved: ${file.absolutePath} (${file.length()} bytes)")
         } catch (e: Exception) {
             log("share failed: $e")
@@ -1593,17 +1799,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun showUpdateDialog(release: UpdateChecker.Release) {
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Update ${release.version}")
+            .setTitle(getString(R.string.main_update_title, release.version))
             .setMessage(ReleaseNotes.toSpanned(release.notes))
-            .setPositiveButton("Download") { _, _ ->
+            .setPositiveButton(R.string.main_update_download) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
                 } catch (_: Exception) {
                     Toast.makeText(this, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Skip") { _, _ -> UpdateChecker.skip(this, release.version) }
-            .setNeutralButton("Later", null)
+            .setNegativeButton(R.string.main_update_skip) { _, _ -> UpdateChecker.skip(this, release.version) }
+            .setNeutralButton(R.string.ob_later, null)
             .show()
         // Headings/bullets/bold come from [ReleaseNotes]; make markdown links tappable too.
         dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =
@@ -1672,7 +1878,7 @@ class MainActivity : AppCompatActivity() {
                 log = LogBus.snapshot(),
             )
             val dir = File(cacheDir, "logs").apply { mkdirs() }
-            val file = File(dir, "opencfmoto-report.txt")
+            val file = File(dir, "cfliberty-report.txt")
             file.writeText(text)
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val send = Intent(Intent.ACTION_SEND).apply {
@@ -1756,10 +1962,16 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_START_GPX = "start_gpx"
+        /** Set by [OnboardingActivity] when the rider chose to scan the dash QR right away. */
+        const val EXTRA_START_SCAN = "start_scan"
         const val EXTRA_BT_TRIGGER = "bt_trigger"
         /** When set with [EXTRA_START_GPX], join the bike even if not already live. */
         const val EXTRA_GPX_TO_BIKE = "gpx_to_bike"
         private const val REQ_BT_FOR_AA = 4
+        /** Saved bottom-tab selection across recreation. */
+        /** The bike in drawable/hero_bike. */
+        private const val DEFAULT_MODEL = "450 SR-S"
+        private const val STATE_TAB = "tab"
         /** Latched once an auto-connect attempt actually starts, so it fires only once per process. */
         @Volatile private var autoConnectStarted = false
         /** So the "idle/not-in-range" reason is logged once, not on every onResume retry. */

@@ -98,7 +98,7 @@ class DashMapController(
         title = "You"
         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         setFlat(true)
-        icon = sizedDrawable(R.drawable.ic_nav_arrow, 48, 48)
+        icon = sizedDrawable(R.drawable.ic_nav_arrow, 56, 56)
     }
 
     private var destMarker: Marker? = null

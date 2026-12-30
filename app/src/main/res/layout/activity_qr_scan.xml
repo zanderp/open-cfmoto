@@ -1,87 +1,298 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Connecting a bike, in two steps:
+     1. qr_choose_page — how to read the dash QR: scan it, import a photo of it, or type the Wi-Fi.
+     2. qr_camera_page — only after "Scan": full-screen camera with a viewfinder, back, torch, zoom
+        and one line of help. The camera never starts before step 2. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/qr_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    tools:context=".QrScanActivity">
 
-    <androidx.camera.view.PreviewView
-        android:id="@+id/preview_view"
+    <!-- ============================== 2. Camera ============================== -->
+    <FrameLayout
+        android:id="@+id/qr_camera_page"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:background="@color/black"
+        android:visibility="gone">
 
+        <androidx.camera.view.PreviewView
+            android:id="@+id/preview_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <dev.zanderp.opencfmoto.ScanFrameView
+            android:id="@+id/scan_frame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/qr_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <ImageButton
+                android:id="@+id/qr_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_round_scrim"
+                android:contentDescription="@string/ob_back"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/white" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/qr_title"
+                android:textColor="@color/white"
+                android:textSize="18sp" />
+
+            <ImageButton
+                android:id="@+id/qr_torch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_round_scrim"
+                android:contentDescription="@string/qr_torch"
+                android:src="@drawable/ic_flash"
+                android:tint="@color/white"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/qr_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/qr_aim_hint"
+                android:textColor="@color/white"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/qr_hint_more"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:alpha="0.8"
+                android:gravity="center"
+                android:text="@string/qr_ios_hint"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/qr_grant_camera"
+                style="@style/Widget.OpenCfMoto.Button.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/qr_allow_camera"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/qr_zoom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_zoom_pill"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_zoom_1x"
+                    style="@style/Widget.OpenCfMoto.ZoomChip"
+                    android:text="@string/qr_1x" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_zoom_2x"
+                    style="@style/Widget.OpenCfMoto.ZoomChip"
+                    android:layout_marginHorizontal="4dp"
+                    android:text="@string/qr_2x" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_zoom_3x"
+                    style="@style/Widget.OpenCfMoto.ZoomChip"
+                    android:text="@string/qr_3x" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ============================== 1. Choose ============================== -->
     <LinearLayout
+        android:id="@+id/qr_choose_page"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="#99000000"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="14dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/hint"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/qr_point_the_camera_at_the_bike_s_motoplay_qr_if_it"
-            android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:lineSpacingExtra="2dp" />
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
 
-        <Button
-            android:id="@+id/btn_manual_wifi"
-            style="@style/Widget.Material3.Button.TextButton"
+            <ImageButton
+                android:id="@+id/qr_choose_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ob_back"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/text_primary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/qr_choose_title"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <Space
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/garage_enter_wi_fi_manually"
-            android:textColor="#FFB74D" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
 
-        <Button
-            android:id="@+id/btn_qr_photo"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/qr_from_photo"
-            android:textColor="#FFB74D" />
-    </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="24dp">
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="120dp"
-        android:background="#88000000"
-        android:orientation="horizontal"
-        android:padding="6dp">
+                <ImageView
+                    android:layout_width="220dp"
+                    android:layout_height="183dp"
+                    android:layout_marginTop="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ill_dash_phone" />
 
-        <Button
-            android:id="@+id/btn_zoom_1x"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="4dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="@string/qr_1x"
-            android:textColor="#FFFFFF" />
+                <TextView
+                    style="@style/PageTitle"
+                    android:layout_marginTop="20dp"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/qr_choose_heading" />
 
-        <Button
-            android:id="@+id/btn_zoom_2x"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="4dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="@string/qr_2x"
-            android:textColor="#FFFFFF" />
+                <TextView
+                    style="@style/PageBody"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/qr_choose_body" />
 
-        <Button
-            android:id="@+id/btn_zoom_3x"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="@string/qr_3x"
-            android:textColor="#FFFFFF" />
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/qr_opt_scan"
+                            style="@style/IconRow">
+
+                            <ImageView
+                                style="@style/IconRowIcon"
+                                android:backgroundTint="@color/accent_container"
+                                android:src="@drawable/ic_qr"
+                                android:tint="@color/accent_dark" />
+
+                            <LinearLayout style="@style/IconRowText">
+
+                                <TextView
+                                    style="@style/IconRowTitle"
+                                    android:text="@string/qr_opt_scan" />
+
+                                <TextView
+                                    style="@style/IconRowDesc"
+                                    android:text="@string/qr_opt_scan_desc" />
+                            </LinearLayout>
+
+                            <ImageView style="@style/IconRowChevron" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/btn_qr_photo"
+                            style="@style/IconRow">
+
+                            <ImageView
+                                style="@style/IconRowIcon"
+                                android:src="@drawable/ic_image" />
+
+                            <LinearLayout style="@style/IconRowText">
+
+                                <TextView
+                                    style="@style/IconRowTitle"
+                                    android:text="@string/qr_photo_short" />
+
+                                <TextView
+                                    style="@style/IconRowDesc"
+                                    android:text="@string/qr_opt_photo_desc" />
+                            </LinearLayout>
+
+                            <ImageView style="@style/IconRowChevron" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/btn_manual_wifi"
+                            style="@style/IconRow">
+
+                            <ImageView
+                                style="@style/IconRowIcon"
+                                android:src="@drawable/ic_wifi" />
+
+                            <LinearLayout style="@style/IconRowText">
+
+                                <TextView
+                                    style="@style/IconRowTitle"
+                                    android:text="@string/qr_opt_manual" />
+
+                                <TextView
+                                    style="@style/IconRowDesc"
+                                    android:text="@string/qr_opt_manual_desc" />
+                            </LinearLayout>
+
+                            <ImageView style="@style/IconRowChevron" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
 </FrameLayout>

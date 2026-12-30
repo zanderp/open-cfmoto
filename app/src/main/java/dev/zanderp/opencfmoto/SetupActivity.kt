@@ -7,33 +7,30 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
+import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
 
 /**
- * One-time guided setup + persistent settings. Shows a live checklist of the prerequisites for
- * Android Auto projection (install, permissions, head-unit mode) and the display/battery options.
- * Each selector reflects the saved choice with a highlighted segment so the current setting is
- * always visible. Status is re-evaluated in [onResume] so returning from a permission prompt or the
- * Play Store re-ticks the steps.
+ * Settings, laid out like the official app: a hub of categories, each opening a sub-page of the same
+ * layout. The first-run checklist moved to [OnboardingActivity]; the hub's "Guided setup" row reopens
+ * it and shows what is still missing. Each selector reflects the saved choice (highlighted segment,
+ * or a switch for yes/no settings), re-evaluated in [onResume].
  */
 class SetupActivity : AppCompatActivity() {
 
-    private lateinit var step1Title: TextView
-    private lateinit var step1Btn: MaterialButton
-    private lateinit var step2Title: TextView
-    private lateinit var step2Btn: MaterialButton
     private lateinit var qualityDesc: TextView
     private lateinit var fitDesc: TextView
     private lateinit var mirrorOrientDesc: TextView
@@ -50,6 +47,40 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var btStatus: TextView
     private lateinit var resumeBtn: MaterialButton
 
+    /** A yes/no setting's switch and how to read its saved value. */
+    private class SwitchBinding(val switch: MaterialSwitch, val read: () -> Boolean)
+    private val switches = mutableListOf<SwitchBinding>()
+    /** True while [refreshOptions] syncs the switches, so their listeners don't write back. */
+    private var syncingSwitches = false
+
+    /** Row → (page, title) for every page reachable from the main page or the expert list. */
+    private val sections = mapOf(
+        R.id.hub_supported to (R.id.section_supported to R.string.setup_supported_bikes),
+        R.id.hub_expert to (R.id.settings_expert to R.string.settings_expert),
+        R.id.hub_display to (R.id.section_display to R.string.settings_cat_display),
+        R.id.hub_map to (R.id.section_map to R.string.settings_cat_map),
+        R.id.hub_bike to (R.id.section_bike to R.string.settings_cat_bike),
+        R.id.hub_connection to (R.id.section_connection to R.string.settings_cat_connection),
+        R.id.hub_battery to (R.id.section_battery to R.string.settings_cat_battery),
+        R.id.hub_privacy to (R.id.section_privacy to R.string.settings_cat_logs),
+        R.id.hub_advanced to (R.id.section_advanced to R.string.settings_cat_clock),
+    )
+    /** Rows listed under "Expert settings": going back from them returns to that list. */
+    private val expertRows = setOf(
+        R.id.hub_display, R.id.hub_map, R.id.hub_bike, R.id.hub_connection,
+        R.id.hub_battery, R.id.hub_privacy, R.id.hub_advanced,
+    )
+    /** Row of the open page, or null on the main page. */
+    private var openSection: Int? = null
+    private lateinit var sectionBack: OnBackPressedCallback
+
+    /** One level up: an expert category goes back to the expert list, the rest to the main page. */
+    private fun parentOf(rowId: Int?): Int? =
+        if (rowId != null && rowId in expertRows) R.id.hub_expert else null
+
+    /** How deep [rowId]'s page sits under the main page (0), so a step up slides back. */
+    private fun depth(rowId: Int?): Int = if (rowId == null) 0 else 1 + depth(parentOf(rowId))
+
     private val importSettingsLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -59,6 +90,7 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_setup)
 
         // Draw content clear of the status/navigation bars (edge-to-edge is enforced on newer Android).
@@ -68,10 +100,6 @@ class SetupActivity : AppCompatActivity() {
             insets
         }
 
-        step1Title = findViewById(R.id.step1_title)
-        step1Btn = findViewById(R.id.step1_btn)
-        step2Title = findViewById(R.id.step2_title)
-        step2Btn = findViewById(R.id.step2_btn)
         qualityDesc = findViewById(R.id.quality_desc)
         fitDesc = findViewById(R.id.fit_desc)
         mirrorOrientDesc = findViewById(R.id.mirror_orient_desc)
@@ -88,10 +116,41 @@ class SetupActivity : AppCompatActivity() {
         btStatus = findViewById(R.id.bt_status)
         resumeBtn = findViewById(R.id.resume_perm_btn)
 
-        step1Btn.setOnClickListener { openAndroidAuto() }
-        step2Btn.setOnClickListener { requestMissingPermissions() }
-        findViewById<MaterialButton>(R.id.step2_settings_btn).setOnClickListener { openAppSettings() }
-        findViewById<MaterialButton>(R.id.step3_btn).setOnClickListener { openAndroidAutoSettings() }
+        // Hub ⇄ sub-pages: toolbar arrow and system back return to the hub before leaving.
+        for ((rowId, _) in sections) findViewById<View>(rowId).setOnClickListener { showSection(rowId) }
+        findViewById<View>(R.id.hub_guided).setOnClickListener { OnboardingActivity.start(this) }
+        findViewById<View>(R.id.settings_back).setOnClickListener {
+            it.navHaptic()
+            if (openSection != null) showSection(parentOf(openSection)) else finish()
+        }
+        sectionBack = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = showSection(parentOf(openSection))
+        }
+        onBackPressedDispatcher.addCallback(this, sectionBack)
+        findViewById<View>(R.id.row_settings_button_mapping).setOnClickListener {
+            startActivity(Intent(this, ButtonMappingActivity::class.java))
+        }
+
+        bindSwitch(R.id.autoconnect_row, R.id.autoconnect_switch, { AppSettings.autoConnect(this) }, ::setAutoConnect)
+        bindSwitch(R.id.recovery_row, R.id.recovery_switch, { AppSettings.autoRecovery(this) }, ::setAutoRecovery)
+        bindSwitch(R.id.keepwifi_row, R.id.keepwifi_switch, { AppSettings.keepWifiAfterDisconnect(this) }, ::setKeepWifi)
+        bindSwitch(R.id.holds_row, R.id.holds_switch, { ButtonTimingPrefs.holdsEnabled(this) }, ::setHoldsEnabled)
+        bindSwitch(R.id.logtrips_row, R.id.logtrips_switch, { AppSettings.logTrips(this) }, ::setLogTrips)
+        bindSwitch(R.id.autopark_row, R.id.autopark_switch, { AppSettings.autoPark(this) }) { on ->
+            AppSettings.setAutoPark(this, on)
+            refreshOptions()
+        }
+        bindSwitch(R.id.telemetry_row, R.id.telemetry_switch, { AppSettings.anonymousTelemetry(this) }, ::setTelemetry)
+        // Builds without a telemetry endpoint never upload, so the switch would do nothing.
+        if (BuildConfig.TELEMETRY_URL.isBlank()) {
+            findViewById<View>(R.id.privacy_label).visibility = View.GONE
+            findViewById<View>(R.id.privacy_card).visibility = View.GONE
+        }
+        bindSwitch(R.id.secrets_row, R.id.secrets_switch, { AppSettings.includeSecretsInLogs(this) }, ::setSecrets)
+        bindSwitch(R.id.nontouch_row, R.id.nontouch_switch, { AppSettings.forceNonTouch(this) }, ::setForceNonTouch)
+        bindSwitch(R.id.forcetouch_row, R.id.forcetouch_switch, { AppSettings.forceTouch(this) }, ::setForceTouch)
+        bindSwitch(R.id.btclock_row, R.id.btclock_switch, { AppSettings.bluetoothClockSync(this) }, ::setBtClock)
+        wireNavigation()
 
         findViewById<MaterialButton>(R.id.quality_smooth).setOnClickListener { setQuality(VideoQuality.SMOOTH) }
         findViewById<MaterialButton>(R.id.quality_balanced).setOnClickListener { setQuality(VideoQuality.BALANCED) }
@@ -135,17 +194,9 @@ class SetupActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.dbltap_very_slow).setOnClickListener {
             setDoubleTap(DoubleTapDelay.VERY_SLOW)
         }
-        findViewById<MaterialButton>(R.id.holds_on).setOnClickListener { setHoldsEnabled(true) }
-        findViewById<MaterialButton>(R.id.holds_off).setOnClickListener { setHoldsEnabled(false) }
         findViewById<MaterialButton>(R.id.hold_short).setOnClickListener { setLongPress(LongPressDelay.SHORT) }
         findViewById<MaterialButton>(R.id.hold_normal).setOnClickListener { setLongPress(LongPressDelay.NORMAL) }
         findViewById<MaterialButton>(R.id.hold_long).setOnClickListener { setLongPress(LongPressDelay.LONG) }
-        findViewById<MaterialButton>(R.id.autoconnect_on).setOnClickListener { setAutoConnect(true) }
-        findViewById<MaterialButton>(R.id.autoconnect_off).setOnClickListener { setAutoConnect(false) }
-        findViewById<MaterialButton>(R.id.recovery_on).setOnClickListener { setAutoRecovery(true) }
-        findViewById<MaterialButton>(R.id.recovery_off).setOnClickListener { setAutoRecovery(false) }
-        findViewById<MaterialButton>(R.id.btclock_on).setOnClickListener { setBtClock(true) }
-        findViewById<MaterialButton>(R.id.btclock_off).setOnClickListener { setBtClock(false) }
         findViewById<MaterialButton>(R.id.clocklab_preset_latest).setOnClickListener {
             setClockLabPreset(ClockLabPreset.LATEST)
         }
@@ -179,14 +230,6 @@ class SetupActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.clocklab_sync_phone).setOnClickListener {
             setClockLabTimeSync(ClockTimeSyncMode.PHONE)
         }
-        findViewById<MaterialButton>(R.id.keepwifi_on).setOnClickListener { setKeepWifi(true) }
-        findViewById<MaterialButton>(R.id.keepwifi_off).setOnClickListener { setKeepWifi(false) }
-        findViewById<MaterialButton>(R.id.logtrips_on).setOnClickListener { setLogTrips(true) }
-        findViewById<MaterialButton>(R.id.logtrips_off).setOnClickListener { setLogTrips(false) }
-        findViewById<MaterialButton>(R.id.nontouch_on).setOnClickListener { setForceNonTouch(true) }
-        findViewById<MaterialButton>(R.id.nontouch_off).setOnClickListener { setForceNonTouch(false) }
-        findViewById<MaterialButton>(R.id.forcetouch_on).setOnClickListener { setForceTouch(true) }
-        findViewById<MaterialButton>(R.id.forcetouch_off).setOnClickListener { setForceTouch(false) }
         findViewById<MaterialButton>(R.id.profile_auto).setOnClickListener { setProfileOverride(ProfileOverride.AUTO) }
         findViewById<MaterialButton>(R.id.profile_legacy).setOnClickListener { setProfileOverride(ProfileOverride.LEGACY) }
         findViewById<MaterialButton>(R.id.profile_nk800).setOnClickListener { setProfileOverride(ProfileOverride.NK800) }
@@ -199,10 +242,6 @@ class SetupActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.transport_auto).setOnClickListener { setTransport(WifiTransport.AUTO) }
         findViewById<MaterialButton>(R.id.transport_ap).setOnClickListener { setTransport(WifiTransport.AP) }
         findViewById<MaterialButton>(R.id.transport_p2p).setOnClickListener { setTransport(WifiTransport.P2P) }
-        findViewById<MaterialButton>(R.id.secrets_on).setOnClickListener { setSecrets(true) }
-        findViewById<MaterialButton>(R.id.secrets_off).setOnClickListener { setSecrets(false) }
-        findViewById<MaterialButton>(R.id.telemetry_on).setOnClickListener { setTelemetry(true) }
-        findViewById<MaterialButton>(R.id.telemetry_off).setOnClickListener { setTelemetry(false) }
         findViewById<MaterialButton>(R.id.settings_share).setOnClickListener { shareSettingsJson() }
         findViewById<MaterialButton>(R.id.settings_import).setOnClickListener {
             importSettingsLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
@@ -210,9 +249,93 @@ class SetupActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.bt_settings_btn).setOnClickListener { BluetoothHelper.openBluetoothSettings(this) }
         resumeBtn.setOnClickListener { requestOverlayPermission() }
 
-        findViewById<MaterialButton>(R.id.setup_done_btn).setOnClickListener {
-            markSeen(this)
-            finish()
+        val saved = savedInstanceState?.getString(STATE_SECTION)
+        showSection(sections.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        openSection?.let { outState.putString(STATE_SECTION, resources.getResourceEntryName(it)) }
+    }
+
+    /** Show the sub-page behind hub row [rowId], or the hub itself when null. */
+    private fun showSection(rowId: Int?) {
+        val target = rowId?.let { sections[it] }
+        val section = if (target != null) rowId else null
+        val fromId = openSection?.let { sections[it]?.first } ?: R.id.settings_hub
+        val toId = target?.first ?: R.id.settings_hub
+        val forward = depth(section) >= depth(openSection)
+        openSection = section
+        for (id in sections.values.map { it.first } + R.id.settings_hub) {
+            if (id != fromId && id != toId) findViewById<View>(id).visibility = View.GONE
+        }
+        PageSlide.swap(findViewById(fromId), findViewById(toId), forward)
+        findViewById<TextView>(R.id.settings_title).setText(target?.second ?: R.string.settings_title)
+        sectionBack.isEnabled = target != null
+    }
+
+    /** Yes/no setting as a switch row: the row toggles it, [write] persists the new value. */
+    private fun bindSwitch(rowId: Int, switchId: Int, read: () -> Boolean, write: (Boolean) -> Unit) {
+        val switch = findViewById<MaterialSwitch>(switchId)
+        findViewById<View>(rowId).setOnClickListener { switch.toggle() }
+        switch.setOnCheckedChangeListener { _, checked ->
+            if (!syncingSwitches && checked != read()) write(checked)
+        }
+        switches += SwitchBinding(switch, read)
+    }
+
+    /**
+     * Navigation (main page) and "Map and guidance" (expert): the same map preferences the map and
+     * the bike read when a ride starts, so nothing on the map itself needs a setting.
+     */
+    private fun wireNavigation() {
+        findViewById<View>(R.id.nav_home_row).setOnClickListener { HomeAddressActivity.start(this) }
+        fun choice(id: Int, write: () -> Unit) = findViewById<MaterialButton>(id).setOnClickListener {
+            write()
+            refreshOptions()
+        }
+        choice(R.id.nav_route_fast) { MapPrefs.setRouteMode(this, RouteMode.FAST) }
+        choice(R.id.nav_route_fun) { MapPrefs.setRouteMode(this, RouteMode.FUN) }
+        choice(R.id.nav_units_metric) { MapPrefs.setUnits(this, MapUnits.METRIC) }
+        choice(R.id.nav_units_imperial) { MapPrefs.setUnits(this, MapUnits.IMPERIAL) }
+        choice(R.id.mapx_chrome_dark) { MapPrefs.setChrome(this, MapChrome.DARK) }
+        choice(R.id.mapx_chrome_black) { MapPrefs.setChrome(this, MapChrome.BLACK) }
+        choice(R.id.mapx_chrome_slate) { MapPrefs.setChrome(this, MapChrome.SLATE) }
+        choice(R.id.mapx_chrome_forest) { MapPrefs.setChrome(this, MapChrome.FOREST) }
+        bindSwitch(R.id.nav_tolls_row, R.id.nav_tolls_switch, { MapPrefs.avoidTolls(this) }) {
+            MapPrefs.setAvoidTolls(this, it)
+        }
+        bindSwitch(R.id.nav_hwy_row, R.id.nav_hwy_switch, { MapPrefs.avoidHighways(this) }) {
+            MapPrefs.setAvoidHighways(this, it)
+        }
+        bindSwitch(R.id.nav_voice_row, R.id.nav_voice_switch, { MapPrefs.voicePrompts(this) }) {
+            MapPrefs.setVoicePrompts(this, it)
+        }
+        bindSwitch(R.id.mapx_next_stop_row, R.id.mapx_next_stop_switch, { MapPrefs.showNextStop(this) }) {
+            MapPrefs.setShowNextStop(this, it)
+        }
+        bindSwitch(R.id.mapx_auto_finish_row, R.id.mapx_auto_finish_switch, { MapPrefs.autoFinishOnArrive(this) }) {
+            MapPrefs.setAutoFinishOnArrive(this, it)
+        }
+        bindSwitch(R.id.mapx_buildings_row, R.id.mapx_buildings_switch, { MapPrefs.buildings3d(this) }) {
+            MapPrefs.setBuildings3d(this, it)
+        }
+        bindSwitch(R.id.mapx_classic_row, R.id.mapx_classic_switch, { MapPrefs.bikeClassicMap(this) }) {
+            MapPrefs.setBikeClassicMap(this, it)
+        }
+        val orsKey = findViewById<EditText>(R.id.mapx_ors_key)
+        orsKey.setText(MapPrefs.orsApiKey(this))
+        findViewById<MaterialButton>(R.id.mapx_ors_save).setOnClickListener {
+            val key = orsKey.text?.toString()?.trim().orEmpty()
+            MapPrefs.setOrsApiKey(this, key)
+            val msg = if (key.isEmpty()) {
+                "ORS key cleared — Avoid still works via free Valhalla routing"
+            } else {
+                "ORS key saved — stricter avoid highways/tolls enabled"
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(orsKey.windowToken, 0)
         }
     }
 
@@ -232,15 +355,15 @@ class SetupActivity : AppCompatActivity() {
                     Intent.EXTRA_TEXT,
                     "OpenCfMoto bike tuning ($profile) — profile / resolution / margins / buttons " +
                         "(no passwords, no bike name/SSID).\n" +
-                        "Import via Setup → Wi‑Fi & logs → Import…",
+                        "Import via Settings → Expert settings → Logs & backup → Import…",
                 )
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 clipData = android.content.ClipData.newUri(contentResolver, file.name, uri)
             }
-            startActivity(Intent.createChooser(send, "Share settings JSON"))
+            startActivity(Intent.createChooser(send, getString(R.string.setup_share_settings_chooser)))
         } catch (e: Exception) {
-            Toast.makeText(this, "Share failed: $e", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.setup_share_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -248,27 +371,22 @@ class SetupActivity : AppCompatActivity() {
         try {
             val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             if (text.isNullOrBlank()) {
-                Toast.makeText(this, "Empty file", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.setup_import_empty, Toast.LENGTH_SHORT).show()
                 return
             }
-            val onto = BikeMemory.lastBikeName(this) ?: "the selected bike"
+            val onto = BikeMemory.lastBikeName(this) ?: getString(R.string.setup_import_selected_bike)
             AlertDialog.Builder(this)
-                .setTitle("Import settings?")
-                .setMessage(
-                    "Replace bike tuning for $onto — profile, resolution, fit, power, margins, " +
-                        "handlebar buttons, Control AA, non-touch, Wi‑Fi transport?\n\n" +
-                        "Personal prefs (map theme, saved places, auto-connect, …) are left alone. " +
-                        "Wi‑Fi passwords are never imported."
-                )
+                .setTitle(R.string.setup_import_title)
+                .setMessage(getString(R.string.setup_import_message, onto))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Import") { _, _ ->
+                .setPositiveButton(R.string.setup_import_ok) { _, _ ->
                     val result = SettingsBackup.importJson(this, text)
                     refreshOptions()
                     Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
                 }
                 .show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Import failed: $e", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.setup_import_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -355,87 +473,75 @@ class SetupActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.setup_toast_hold, getString(delay.labelRes)), Toast.LENGTH_SHORT).show()
     }
 
+    // Switches and choices show their state on the row, so plain on/off changes need no toast;
+    // only changes that wait for the next connection say so.
     private fun setHoldsEnabled(on: Boolean) {
         ButtonTimingPrefs.setHoldsEnabled(this, on)
         refreshOptions()
-        Toast.makeText(
-            this,
-            if (on) "Hold detection on"
-            else "Hold detection off — long presses count as taps / ×2",
-            Toast.LENGTH_SHORT,
-        ).show()
     }
 
     private fun setAutoConnect(on: Boolean) {
         AppSettings.setAutoConnect(this, on)
         refreshOptions()
-        Toast.makeText(this, "Auto-connect ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setAutoRecovery(on: Boolean) {
         AppSettings.setAutoRecovery(this, on)
         refreshOptions()
-        Toast.makeText(this, "Auto-recovery ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setBtClock(on: Boolean) {
         AppSettings.setBluetoothClockSync(this, on)
         refreshOptions()
-        Toast.makeText(this, "Bluetooth clock ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setClockLabPreset(preset: ClockLabPreset) {
         AppSettings.applyClockLabPreset(this, preset)
         refreshOptions()
-        Toast.makeText(this, "Clock lab: ${preset.name}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setClockLabQuery(mode: ClockQueryMode) {
         AppSettings.setClockLabQuery(this, mode)
         refreshOptions()
-        Toast.makeText(this, "QUERY_TIME: ${mode.id}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setClockLabTimeSync(mode: ClockTimeSyncMode) {
         AppSettings.setClockLabTimeSync(this, mode)
         refreshOptions()
-        Toast.makeText(this, "TIME_SYNC: ${mode.id}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setKeepWifi(on: Boolean) {
         AppSettings.setKeepWifiAfterDisconnect(this, on)
         refreshOptions()
-        Toast.makeText(this, "Keep bike Wi-Fi ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setLogTrips(on: Boolean) {
         AppSettings.setLogTrips(this, on)
         refreshOptions()
-        Toast.makeText(this, "Trip logging ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
     }
 
     private fun setForceNonTouch(on: Boolean) {
         AppSettings.setForceNonTouch(this, on)
         refreshOptions()
-        toast("Disable touchscreen: ${if (on) "on" else "off"}")
+        toast(getString(if (on) R.string.setup_toast_nontouch_on else R.string.setup_toast_nontouch_off))
     }
 
     private fun setForceTouch(on: Boolean) {
         AppSettings.setForceTouch(this, on)
         refreshOptions()
-        toast("Force touchscreen: ${if (on) "on" else "off"}")
+        toast(getString(if (on) R.string.setup_toast_forcetouch_on else R.string.setup_toast_forcetouch_off))
     }
 
     private fun setProfileOverride(ov: ProfileOverride) {
         ProfilePrefs.set(this, ov)
         refreshOptions()
-        toast("Bike profile: ${ov.shortLabel}")
+        toast(getString(R.string.setup_toast_profile, ov.shortLabel))
     }
 
     private fun setTransport(t: WifiTransport) {
         AppSettings.setTransport(this, t)
         refreshOptions()
-        toast(getString(R.string.setup_toast_transport, t.label))
+        toast(getString(R.string.setup_toast_transport, getString(t.labelRes)))
     }
 
     private fun setSecrets(on: Boolean) {
@@ -443,8 +549,7 @@ class SetupActivity : AppCompatActivity() {
         refreshOptions()
         Toast.makeText(
             this,
-            if (on) "Shared logs will include secrets — turn off before posting publicly"
-            else "Log redaction on",
+            if (on) R.string.setup_secrets_on else R.string.setup_secrets_off,
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -462,7 +567,7 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, "$msg (applies next connect)", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.setup_toast_next_connect, msg), Toast.LENGTH_SHORT).show()
 
     /** Update every selector's description + highlight the active segment. */
     private fun refreshOptions() {
@@ -543,28 +648,36 @@ class SetupActivity : AppCompatActivity() {
             R.id.theme_auto to MapTheme.AUTO,
             R.id.theme_day to MapTheme.DAY,
             R.id.theme_night to MapTheme.NIGHT)
+        val home = MapPlaces.home(this)
+        findViewById<TextView>(R.id.nav_home_desc).text = when {
+            home == null -> getString(R.string.settings_home_none)
+            else -> MapPlaces.homeAddress(home) ?: getString(R.string.home_no_address)
+        }
+        val routeMode = MapPrefs.routeMode(this)
+        highlight(routeMode,
+            R.id.nav_route_fast to RouteMode.FAST,
+            R.id.nav_route_fun to RouteMode.FUN)
+        findViewById<TextView>(R.id.nav_route_desc).setText(
+            if (routeMode == RouteMode.FUN) R.string.map_route_fun_desc else R.string.map_route_fast_desc,
+        )
+        highlight(MapPrefs.units(this),
+            R.id.nav_units_metric to MapUnits.METRIC,
+            R.id.nav_units_imperial to MapUnits.IMPERIAL)
+        highlight(MapPrefs.chrome(this),
+            R.id.mapx_chrome_dark to MapChrome.DARK,
+            R.id.mapx_chrome_black to MapChrome.BLACK,
+            R.id.mapx_chrome_slate to MapChrome.SLATE,
+            R.id.mapx_chrome_forest to MapChrome.FOREST)
         highlight(dbl,
             R.id.dbltap_fast to DoubleTapDelay.FAST,
             R.id.dbltap_normal to DoubleTapDelay.NORMAL,
             R.id.dbltap_slow to DoubleTapDelay.SLOW,
             R.id.dbltap_very_slow to DoubleTapDelay.VERY_SLOW)
-        highlight(holdsOn,
-            R.id.holds_on to true,
-            R.id.holds_off to false)
         highlight(hold,
             R.id.hold_short to LongPressDelay.SHORT,
             R.id.hold_normal to LongPressDelay.NORMAL,
             R.id.hold_long to LongPressDelay.LONG)
 
-        highlight(AppSettings.autoConnect(this),
-            R.id.autoconnect_on to true,
-            R.id.autoconnect_off to false)
-        highlight(AppSettings.autoRecovery(this),
-            R.id.recovery_on to true,
-            R.id.recovery_off to false)
-        highlight(AppSettings.bluetoothClockSync(this),
-            R.id.btclock_on to true,
-            R.id.btclock_off to false)
         highlight(AppSettings.clockLabQuery(this),
             R.id.clocklab_query_empty to ClockQueryMode.EMPTY,
             R.id.clocklab_query_carbit to ClockQueryMode.CARBIT,
@@ -579,18 +692,6 @@ class SetupActivity : AppCompatActivity() {
             R.id.clocklab_preset_zontes to ClockLabPreset.ZONTES,
             R.id.clocklab_preset_phone to ClockLabPreset.PHONE_SYNC,
             R.id.clocklab_preset_bt to ClockLabPreset.BT_LISTEN)
-        highlight(AppSettings.keepWifiAfterDisconnect(this),
-            R.id.keepwifi_on to true,
-            R.id.keepwifi_off to false)
-        highlight(AppSettings.logTrips(this),
-            R.id.logtrips_on to true,
-            R.id.logtrips_off to false)
-        highlight(AppSettings.forceNonTouch(this),
-            R.id.nontouch_on to true,
-            R.id.nontouch_off to false)
-        highlight(AppSettings.forceTouch(this),
-            R.id.forcetouch_on to true,
-            R.id.forcetouch_off to false)
         highlight(ProfilePrefs.get(this),
             R.id.profile_auto to ProfileOverride.AUTO,
             R.id.profile_legacy to ProfileOverride.LEGACY,
@@ -600,7 +701,7 @@ class SetupActivity : AppCompatActivity() {
             R.id.profile_nk_adv to ProfileOverride.NK_ADV,
             R.id.profile_clc450 to ProfileOverride.CLC450)
         val transport = AppSettings.transport(this)
-        findViewById<android.widget.TextView>(R.id.transport_desc).text = transport.label
+        findViewById<android.widget.TextView>(R.id.transport_desc).setText(transport.labelRes)
         highlight(transport,
             R.id.transport_auto to WifiTransport.AUTO,
             R.id.transport_ap to WifiTransport.AP,
@@ -609,13 +710,12 @@ class SetupActivity : AppCompatActivity() {
         findViewById<android.widget.TextView>(R.id.secrets_desc).text =
             if (secrets) getString(R.string.setup_secrets_on_desc)
             else getString(R.string.setup_off_passwords_and_serials_are_redacted_recommend)
-        highlight(secrets, R.id.secrets_on to true, R.id.secrets_off to false)
-        val telemetry = AppSettings.anonymousTelemetry(this)
-        findViewById<android.widget.TextView>(R.id.telemetry_desc).text =
-            getString(R.string.setup_anonymous_telemetry_desc)
         findViewById<android.widget.TextView>(R.id.telemetry_id).text =
             getString(R.string.setup_anonymous_id, AnonymousTelemetry.anonUuidForDisplay(this))
-        highlight(telemetry, R.id.telemetry_on to true, R.id.telemetry_off to false)
+
+        syncingSwitches = true
+        for (binding in switches) binding.switch.isChecked = binding.read()
+        syncingSwitches = false
     }
 
     /** Refresh the Bluetooth pairing status line shown in the helper card. */
@@ -623,17 +723,23 @@ class SetupActivity : AppCompatActivity() {
         btStatus.text = BluetoothHelper.status(this).describe(this)
     }
 
-    /** Paint the segment matching [selected] in brand color; the rest stay neutral tonal. */
+    /**
+     * Paint the segment matching [selected] in ink; the rest stay pale. TalkBack also hears which
+     * one is selected, so the choice doesn't rely on colour alone.
+     */
     private fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-        val onColor = ContextCompat.getColor(this, R.color.brand_orange)
-        val onText = ContextCompat.getColor(this, R.color.on_brand)
+        val onColor = ContextCompat.getColor(this, R.color.ink)
+        val onText = ContextCompat.getColor(this, R.color.on_ink)
         val offColor = ContextCompat.getColor(this, R.color.surface_high)
         val offText = ContextCompat.getColor(this, R.color.text_primary)
+        val selectedLabel = getString(R.string.settings_selected)
         for ((id, value) in pairs) {
             val btn = findViewById<MaterialButton>(id)
             val on = value == selected
             btn.backgroundTintList = ColorStateList.valueOf(if (on) onColor else offColor)
             btn.setTextColor(if (on) onText else offText)
+            btn.isSelected = on
+            ViewCompat.setStateDescription(btn, if (on) selectedLabel else null)
         }
     }
 
@@ -645,14 +751,14 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        val aaOk = SetupHelper.isAndroidAutoInstalled(this)
-        step1Title.text = tick(aaOk) + " " + getString(R.string.setup_1_android_auto)
-        step1Btn.text = if (aaOk) getString(R.string.setup_open_android_auto) else getString(R.string.setup_install_android_auto)
-
-        val permsOk = SetupHelper.permissionsGranted(this)
-        step2Title.text = tick(permsOk) + " " + getString(R.string.setup_2_permissions)
-        step2Btn.text = if (permsOk) getString(R.string.setup_all_granted) else getString(R.string.setup_grant_permissions)
-        step2Btn.isEnabled = !permsOk
+        // Guided-setup row: Android Auto installed + the permissions the app can't work without.
+        val todo = (if (SetupHelper.isAndroidAutoInstalled(this)) 0 else 1) +
+            SetupHelper.missingPermissions(this).size
+        findViewById<TextView>(R.id.hub_guided_summary).text =
+            if (todo == 0) getString(R.string.settings_guided_ready)
+            else resources.getQuantityString(R.plurals.settings_guided_todo, todo, todo)
+        findViewById<android.widget.ImageView>(R.id.hub_guided_icon)
+            .setImageResource(if (todo == 0) R.drawable.ic_check else R.drawable.ic_settings)
 
         val resumeOk = SetupHelper.canAutoResume(this)
         resumeBtn.text = if (resumeOk) getString(R.string.setup_seamless_resume_enabled)
@@ -660,90 +766,10 @@ class SetupActivity : AppCompatActivity() {
         resumeBtn.isEnabled = !resumeOk
     }
 
-    /** Deep-link to the "Display over other apps" screen for this app (overlay = seamless auto-resume). */
-    private fun requestOverlayPermission() {
-        if (SetupHelper.canAutoResume(this)) return
-        try {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.fromParts("package", packageName, null)))
-            Toast.makeText(this, getString(R.string.setup_overlay_for_seamless_resume),
-                Toast.LENGTH_LONG).show()
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_overlay_permission_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun tick(ok: Boolean): String = if (ok) "\u2713" else "\u2022"
-
-    private fun requestMissingPermissions() {
-        val missing = SetupHelper.missingPermissions(this)
-        if (missing.isEmpty()) { refresh(); return }
-        ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQ_PERMS)
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray,
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        refresh()
-        // If anything is still missing after the prompt, the user likely hit "Don't allow" — point
-        // them at the system settings where it can still be granted.
-        if (!SetupHelper.permissionsGranted(this)) {
-            Toast.makeText(this,
-                getString(R.string.setup_some_permissions_still_off),
-                Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun openAppSettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", packageName, null)))
-        } catch (_: Exception) {
-            Toast.makeText(this, getString(R.string.main_settings_failed), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun openAndroidAuto() {
-        if (SetupHelper.isAndroidAutoInstalled(this)) {
-            openAndroidAutoSettings()
-            return
-        }
-        val market = Intent(Intent.ACTION_VIEW,
-            Uri.parse("market://details?id=${SetupHelper.GEARHEAD_PACKAGE}"))
-        try {
-            startActivity(market)
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=${SetupHelper.GEARHEAD_PACKAGE}")))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_play_store_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun openAndroidAutoSettings() {
-        try {
-            startActivity(Intent("android.settings.ANDROID_AUTO_SETTINGS")
-                .setPackage(SetupHelper.GEARHEAD_PACKAGE))
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_MAIN).setClassName(
-                    SetupHelper.GEARHEAD_PACKAGE,
-                    "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity"))
-            } catch (_: Exception) {
-                Toast.makeText(this, getString(R.string.setup_android_auto_settings_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    private fun requestOverlayPermission() = SetupHelper.requestOverlayPermission(this)
 
     companion object {
-        private const val REQ_PERMS = 42
+        private const val STATE_SECTION = "section"
         private const val PREFS = "opencfmoto_bike"
         private const val KEY_SEEN = "setup_seen"
 

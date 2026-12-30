@@ -78,6 +78,10 @@ object BikeMemory {
         prefs(ctx).edit().putString(KEY_SELECTED, raw).apply()
     }
 
+    /** Whether the rider named this bike, rather than it still going by its Wi-Fi name. */
+    fun hasOwnName(bike: SavedBike): Boolean =
+        QrData.parse(bike.raw)?.let { displayName(it) != bike.name } ?: true
+
     /** Give a bike a new display name (blank keeps the current one). */
     fun rename(ctx: Context, raw: String, newName: String) {
         val trimmed = newName.trim()

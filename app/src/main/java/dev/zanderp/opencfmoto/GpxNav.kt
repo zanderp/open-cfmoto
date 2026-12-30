@@ -236,26 +236,14 @@ class GpxNav(
                 }
                 val distFromRider = (d - startDist).coerceAtLeast(0.0)
                 val distLabel = formatDistance(distFromRider, units)
-                val dirWord = when (dir) {
-                    TurnDir.LEFT -> "turn left"
-                    TurnDir.RIGHT -> "turn right"
-                    TurnDir.SHARP_LEFT -> "sharp left"
-                    TurnDir.SHARP_RIGHT -> "sharp right"
-                    else -> "continue"
-                }
-                val short = when (dir) {
-                    TurnDir.LEFT -> "← Left"
-                    TurnDir.RIGHT -> "Right →"
-                    TurnDir.SHARP_LEFT -> "←← Sharp"
-                    TurnDir.SHARP_RIGHT -> "Sharp →→"
-                    else -> "↑"
-                }
+                val dirWord = NavPhrases.trackTurn(dir)
+                val short = NavPhrases.trackTurnShort(dir)
                 return TurnCue(
                     index = i,
                     distanceAlongM = d,
                     distanceFromRiderM = distFromRider,
                     dir = dir,
-                    speak = "In $distLabel, $dirWord",
+                    speak = NavPhrases.inDistance(distLabel, dirWord),
                     shortLabel = "$short · $distLabel",
                     instr = dirWord,
                 )
@@ -294,7 +282,7 @@ class GpxNav(
                 distanceAlongM = cumDistM.getOrElse(idx) { startDist },
                 distanceFromRiderM = distFromRider,
                 dir = dir,
-                speak = "In $distLabel, $instr",
+                speak = NavPhrases.inDistance(distLabel, instr),
                 shortLabel = buildString {
                     append(arrowFor(dir))
                     if (road != null) append(" ").append(road)
@@ -397,30 +385,10 @@ class GpxNav(
         }
 
         /** Short HUD label while walking/riding back onto the route. */
-        fun joinRouteWord(dir: TurnDir): String = when (dir) {
-            TurnDir.LEFT -> "Turn left"
-            TurnDir.RIGHT -> "Turn right"
-            TurnDir.SHARP_LEFT -> "Sharp left"
-            TurnDir.SHARP_RIGHT -> "Sharp right"
-            TurnDir.SLIGHT_LEFT -> "Bear left"
-            TurnDir.SLIGHT_RIGHT -> "Bear right"
-            TurnDir.UTURN -> "Turn around"
-            TurnDir.STRAIGHT, TurnDir.CONTINUE -> "Go ahead"
-            else -> "To route"
-        }
+        fun joinRouteWord(dir: TurnDir): String = NavPhrases.joinRouteWord(dir)
 
         /** Spoken cue while off the road / joining the route. */
-        fun joinRouteSpeak(dir: TurnDir): String = when (dir) {
-            TurnDir.LEFT -> "turn left toward the route"
-            TurnDir.RIGHT -> "turn right toward the route"
-            TurnDir.SHARP_LEFT -> "sharp left toward the route"
-            TurnDir.SHARP_RIGHT -> "sharp right toward the route"
-            TurnDir.SLIGHT_LEFT -> "bear left toward the route"
-            TurnDir.SLIGHT_RIGHT -> "bear right toward the route"
-            TurnDir.UTURN -> "turn around toward the route"
-            TurnDir.STRAIGHT, TurnDir.CONTINUE -> "go ahead to the route"
-            else -> "head to the route"
-        }
+        fun joinRouteSpeak(dir: TurnDir): String = NavPhrases.joinRouteSpeak(dir)
 
         /** Off-route distance above which we guide by compass toward the snap point. */
         const val OFF_ROUTE_GUIDE_M = 40.0
@@ -448,46 +416,8 @@ class GpxNav(
             }
         }
 
-        fun instruction(type: String, modifier: String?, road: String?, exit: Int?): String {
-            val m = modifier?.lowercase()
-            val onto = if (road != null) " onto $road" else ""
-            return when (type.lowercase()) {
-                "roundabout", "rotary", "roundabout turn" ->
-                    if (exit != null) "at the roundabout take exit $exit$onto"
-                    else "at the roundabout${modWord(m)?.let { ", $it" } ?: ""}$onto"
-                "merge" -> "merge${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "fork" -> "keep ${sideWord(m) ?: "ahead"}$onto"
-                "on ramp" -> "take the ramp${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "off ramp" -> "take the exit${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "end of road" -> "turn ${sideWord(m) ?: "ahead"}$onto"
-                "new name", "continue" -> if (road != null) "continue onto $road" else "continue straight"
-                "arrive" -> "you have arrived"
-                else -> when (m) {
-                    "uturn" -> "make a U-turn$onto"
-                    null, "straight" -> "continue straight$onto"
-                    else -> "turn ${modWord(m)}$onto"
-                }
-            }
-        }
-
-        private fun modWord(m: String?): String? = when (m) {
-            "sharp left" -> "sharp left"
-            "sharp right" -> "sharp right"
-            "slight left" -> "slight left"
-            "slight right" -> "slight right"
-            "left" -> "left"
-            "right" -> "right"
-            "straight" -> "straight"
-            "uturn" -> "around"
-            else -> null
-        }
-
-        private fun sideWord(m: String?): String? = when {
-            m == null -> null
-            m.contains("left") -> "left"
-            m.contains("right") -> "right"
-            else -> null
-        }
+        fun instruction(type: String, modifier: String?, road: String?, exit: Int?): String =
+            NavPhrases.instruction(type, modifier, road, exit)
 
         fun arrowFor(dir: TurnDir): String = when (dir) {
             TurnDir.LEFT -> "←"
@@ -565,20 +495,20 @@ class GpxNav(
         fun roundedSpokenDistance(metres: Double, units: MapUnits): String = when (units) {
             MapUnits.IMPERIAL -> {
                 val miles = metres / 1609.344
-                if (miles >= 0.2) String.format("%.1f miles", miles)
+                if (miles >= 0.2) String.format("%.1f %s", miles, NavPhrases.spokenUnit("miles"))
                 else {
                     val ft = metres * 3.28084
                     val steps = intArrayOf(50, 100, 150, 200, 300, 500, 800, 1000, 1500)
                     val r = steps.firstOrNull { it >= ft } ?: ((Math.round(ft / 500.0) * 500).toInt())
-                    "$r feet"
+                    "$r ${NavPhrases.spokenUnit("feet")}"
                 }
             }
             MapUnits.METRIC -> {
-                if (metres >= 1000) String.format("%.1f kilometers", metres / 1000.0)
+                if (metres >= 1000) String.format("%.1f %s", metres / 1000.0, NavPhrases.spokenUnit("kilometers"))
                 else {
                     val steps = intArrayOf(50, 100, 150, 200, 300, 400, 500, 700, 800)
                     val r = steps.firstOrNull { it >= metres } ?: ((Math.round(metres / 100.0) * 100).toInt())
-                    "$r meters"
+                    "$r ${NavPhrases.spokenUnit("meters")}"
                 }
             }
         }
@@ -644,20 +574,20 @@ class GpxNav(
         ): String {
             if (p == null) return ""
             val tot = formatDistance(totalM, units)
-            val off = if (p.offTrackM > 40) "OFF ${formatDistance(p.offTrackM, units)}" else ""
+            val off = if (p.offTrackM > 40) NavPhrases.hudOffTrack(formatDistance(p.offTrackM, units)) else ""
             val grade = p.gradePct?.let { g ->
                 if (abs(g) >= 2) String.format("%+d%%", g.roundToInt()) else ""
             } ?: ""
-            val avg = if (avgKmh >= 1f) "avg ${formatSpeed(avgKmh, units)}" else ""
+            val avg = if (avgKmh >= 1f) NavPhrases.hudAverage(formatSpeed(avgKmh, units)) else ""
             val wpt = if (showNextStop) {
                 p.nextWaypoint?.let { w ->
-                    val n = w.name?.takeIf { it.isNotBlank() } ?: "wpt"
+                    val n = w.name?.takeIf { it.isNotBlank() } ?: NavPhrases.hudWaypoint
                     val d = p.nextWaypointM?.let { formatDistance(it, units) } ?: ""
                     "→ $n $d"
                 } ?: ""
             } else ""
             return listOfNotNull(
-                "Route · $tot".takeIf { totalM > 0 },
+                NavPhrases.hudRoute(tot).takeIf { totalM > 0 },
                 off.takeIf { it.isNotEmpty() },
                 grade.takeIf { it.isNotEmpty() },
                 avg.takeIf { it.isNotEmpty() },

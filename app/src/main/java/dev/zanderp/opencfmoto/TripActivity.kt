@@ -8,10 +8,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.view.ViewCompat
@@ -41,7 +41,7 @@ class TripActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_trip)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trip_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -63,7 +63,14 @@ class TripActivity : AppCompatActivity() {
 
         startBtn.setOnClickListener { if (recorder.recording) recorder.stopAndSave() else tryStart() }
         resetBtn.setOnClickListener { recorder.discard() }
-        findViewById<MaterialButton>(R.id.trip_saved_btn).setOnClickListener { TripsListActivity.start(this) }
+        findViewById<MaterialButton>(R.id.trip_saved_btn).apply {
+            setIconResource(R.drawable.ic_tab_route)
+            setOnClickListener { TripsListActivity.start(this@TripActivity) }
+        }
+        findViewById<View>(R.id.trip_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
 
         render(recorder.snapshot())
     }
@@ -92,23 +99,24 @@ class TripActivity : AppCompatActivity() {
             return
         }
         if (!recorder.gpsAvailable()) {
-            gpsView.text = "GPS is off"
-            if (!silent) Toast.makeText(this, "Turn on GPS/Location to record", Toast.LENGTH_LONG).show()
+            gpsView.setText(R.string.trip_gps_off)
+            if (!silent) Toast.makeText(this, R.string.trip_turn_on_gps, Toast.LENGTH_LONG).show()
             return
         }
         if (!recorder.start() && !silent) {
-            Toast.makeText(this, "Couldn't start GPS", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.trip_gps_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun render(s: TripRecorder.Stats) {
         speedView.text = s.speedKmh.toString()
         gpsView.text = when {
-            !s.recording -> "Stopped"
-            !s.hasFix -> "Acquiring GPS…"
-            else -> "GPS fix" + if (s.accuracyM > 0) " ±${s.accuracyM}m" else ""
+            !s.recording -> getString(R.string.trip_stopped)
+            !s.hasFix -> getString(R.string.trip_acquiring)
+            s.accuracyM > 0 -> getString(R.string.trip_fix_accuracy, s.accuracyM)
+            else -> getString(R.string.trip_fix)
         }
-        distanceView.text = String.format(Locale.US, "%.2f km", s.distanceMeters / 1000.0)
+        distanceView.text = String.format(Locale.getDefault(), "%.2f km", s.distanceMeters / 1000.0)
         durationView.text = formatDuration(s.movingTimeMs)
         maxView.text = "${(s.maxSpeedMs * 3.6f).toInt()} km/h"
         val avgKmh = if (s.movingTimeMs > 0) (s.distanceMeters / (s.movingTimeMs / 1000.0)) * 3.6 else 0.0
@@ -127,7 +135,7 @@ class TripActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_LOCATION) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) tryStart()
-            else Toast.makeText(this, "Location permission is required for the trip HUD", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, R.string.trip_location_required, Toast.LENGTH_LONG).show()
         }
     }
 

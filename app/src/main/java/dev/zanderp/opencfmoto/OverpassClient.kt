@@ -50,7 +50,8 @@ object OverpassClient {
     /**
      * Real "what's near me" category search: finds OSM features carrying a tag (e.g. amenity=fuel)
      * within a radius of the rider, nearest first. This is what the category chips need — actual
-     * fuel stations / cafes around you, not a text search for the word "fuel".
+     * fuel stations / cafes around you, not a text search for the word "fuel". Places with neither
+     * a name nor a brand are called [unnamed] (the chip's own label, e.g. "Parking").
      */
     fun nearbyByTagAsync(
         tag: String,
@@ -58,12 +59,13 @@ object OverpassClient {
         lon: Double,
         radiusM: Int = 6_000,
         maxResults: Int = 30,
+        unnamed: String? = null,
         onResult: (List<MapPlace>) -> Unit,
         onError: (String) -> Unit,
     ) {
         thread(name = "overpass-nearby") {
             try {
-                onResult(nearbyByTag(tag, lat, lon, radiusM, maxResults))
+                onResult(nearbyByTag(tag, lat, lon, radiusM, maxResults, unnamed))
             } catch (e: Exception) {
                 onError(e.message ?: "Nearby search failed")
             }
@@ -76,13 +78,24 @@ object OverpassClient {
         lon: Double,
         radiusM: Int = 6_000,
         maxResults: Int = 30,
+        unnamed: String? = null,
     ): List<MapPlace> {
         val key = tag.substringBefore('=').trim()
         val value = tag.substringAfter('=', "").trim()
         if (key.isEmpty() || value.isEmpty()) return emptyList()
+        // Nominatim first: it answers in under a second, while the public Overpass servers are
+        // often overloaded (timeouts or instant refusals). Overpass only if Nominatim fails.
+        val quick = runCatching {
+            for (r in intArrayOf(radiusM, radiusM * 3, radiusM * 8)) {
+                val found = NominatimSearch.nearbyCategory(key, value, lat, lon, r, maxResults, unnamed)
+                if (found.isNotEmpty()) return found
+            }
+        }
+        if (quick.isSuccess) return emptyList()
+        LogBus.log("[poi] Nominatim nearby failed (${quick.exceptionOrNull()?.message}), trying Overpass")
         // Widen the search if the immediate area comes up empty (e.g. fuel out on the open road).
         for (r in intArrayOf(radiusM, radiusM * 3, radiusM * 8)) {
-            val found = queryNearby(key, value, lat, lon, r, maxResults)
+            val found = queryNearby(key, value, lat, lon, r, maxResults, unnamed)
             if (found.isNotEmpty()) return found
         }
         return emptyList()
@@ -95,6 +108,7 @@ object OverpassClient {
         lon: Double,
         radiusM: Int,
         maxResults: Int,
+        unnamed: String?,
     ): List<MapPlace> {
         val q = """
             [out:json][timeout:25];
@@ -125,6 +139,7 @@ object OverpassClient {
                 ?: tags?.optString("operator")?.takeIf { it.isNotBlank() }
             val name = tags?.optString("name")?.takeIf { it.isNotBlank() }
                 ?: brand
+                ?: unnamed
                 ?: value.replace('_', ' ').replaceFirstChar { it.uppercase() }
             val street = listOfNotNull(
                 tags?.optString("addr:street")?.takeIf { it.isNotBlank() },

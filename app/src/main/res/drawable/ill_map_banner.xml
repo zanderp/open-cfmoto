@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rides tab, behind "Open the map": dark streets, a route in the app's cyan, its start and pin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="344dp"
+    android:height="150dp"
+    android:viewportWidth="344"
+    android:viewportHeight="150">
+    <path android:fillColor="#1D2A3A" android:pathData="M0,0h344v150h-344z" />
+    <path android:fillColor="#17405C" android:pathData="M250,0C240,30 290,48 282,82C276,112 316,122 318,150L344,150L344,0Z" />
+    <path android:fillColor="#1F3B33" android:pathData="M150,0h62l-14,34l-56,-8z" />
+    <path android:strokeColor="#33445A" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M-5,40L130,58L262,28M96,-5L120,155M190,-5L214,155M-5,112L120,102L350,128" />
+    <path android:strokeColor="#2A394C" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M30,-5L48,155M150,58L160,108M-5,76L112,82M214,82L300,92" />
+    <path android:strokeColor="#16BEE8" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M168,132L163,106L208,111L200,46L262,30L286,44" />
+    <path android:fillColor="#FFFFFF" android:pathData="M168,132m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path android:fillColor="#16BEE8" android:pathData="M168,132m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <path android:fillColor="#16BEE8" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M286,8C276,8 268,16 268,26C268,39 286,56 286,56C286,56 304,39 304,26C304,16 296,8 286,8Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M286,26m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
+</vector>

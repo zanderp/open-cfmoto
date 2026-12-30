@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Dash view: the bike's screen mirrored on the phone. Icon bar fading over the top, a round
+     D-pad with back/home/voice and the knob at the bottom, and a proper empty state when the bike
+     isn't connected. All ids are the ones HudViewActivity binds. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/hud_root"
     android:layout_width="match_parent"
@@ -18,111 +21,222 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <!-- Shown when Android Auto isn't live yet and no Map preview -->
-    <TextView
+    <!-- Empty state: shown when Android Auto isn't live yet and there's no Map preview. -->
+    <LinearLayout
         android:id="@+id/hud_hint"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:padding="24dp"
-        android:text="@string/hud_start_android_auto_and_connect_to_your_bike_to_s"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:visibility="gone" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:visibility="gone">
 
-    <!-- Top bar: close + title + controls toggle -->
+        <ImageView
+            android:layout_width="200dp"
+            android:layout_height="167dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ill_dash_phone" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/hud_empty_title"
+            android:textColor="@color/white"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:text="@string/hud_empty_body"
+            android:textColor="#B3FFFFFF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/hud_open_map"
+            style="@style/HudPill"
+            android:layout_marginTop="24dp"
+            android:drawableStart="@drawable/ic_place"
+            android:text="@string/hud_open_map" />
+    </LinearLayout>
+
+    <!-- Top bar: back, title, then day/night, controls toggle and full screen. -->
     <LinearLayout
         android:id="@+id/hud_topbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:orientation="horizontal"
+        android:background="@drawable/bg_hud_top_scrim"
         android:gravity="center_vertical"
-        android:background="#66000000"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="6dp">
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="28dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/hud_close"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_str"
-            android:textSize="18sp" />
+            style="@style/HudRound"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             android:id="@+id/hud_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
             android:text="@string/hud_dash_view"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textColor="@color/white"
+            android:textSize="17sp" />
 
-        <Button
+        <ImageButton
             android:id="@+id/hud_map_hub"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_hub"
+            style="@style/HudRound"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/hud_hub"
+            android:src="@drawable/ic_place"
             android:visibility="gone" />
 
-        <Button
+        <ImageButton
             android:id="@+id/hud_theme"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:minWidth="44dp"
-            android:text="@string/hud_str_2"
-            android:textSize="16sp" />
+            style="@style/HudRound"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/hud_theme_toggle"
+            android:src="@drawable/ic_theme" />
 
-        <Button
+        <ImageButton
             android:id="@+id/hud_toggle_controls"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:text="@string/controls_controls" />
+            style="@style/HudRound"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/hud_controls_toggle"
+            android:src="@drawable/ic_dpad" />
 
-        <Button
+        <ImageButton
             android:id="@+id/hud_fullscreen"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:minWidth="44dp"
-            android:layout_marginStart="4dp"
-            android:text="@string/hud_str_3"
-            android:textSize="18sp" />
+            style="@style/HudRound"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/hud_fullscreen"
+            android:src="@drawable/ic_fullscreen" />
     </LinearLayout>
 
-    <!-- Bottom control bar (works on every dash via the AAP INPUT channel) -->
-    <HorizontalScrollView
+    <!-- Controls (sent to Android Auto over the input channel; work on every dash). -->
+    <LinearLayout
         android:id="@+id/hud_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#66000000"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="6dp"
-        android:scrollbars="none">
+        android:background="@drawable/bg_hud_bottom_scrim"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="16dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:divider="@null">
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:orientation="vertical">
 
-            <Button android:id="@+id/hud_knob_back" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/hud_str_4" android:textSize="18sp" />
-            <Button android:id="@+id/hud_left" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_2" />
-            <Button android:id="@+id/hud_up" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str" />
-            <Button android:id="@+id/hud_ok" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="60dp" android:text="OK" />
-            <Button android:id="@+id/hud_down" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_4" />
-            <Button android:id="@+id/hud_right" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/controls_str_3" />
-            <Button android:id="@+id/hud_knob_fwd" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="52dp" android:text="@string/hud_str_5" android:textSize="18sp" />
-            <Button android:id="@+id/hud_back" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/controls_back" />
-            <Button android:id="@+id/hud_home" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/controls_home" />
-            <Button android:id="@+id/hud_voice" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="64dp" android:text="@string/hud_str_6" android:textSize="16sp" />
+            <ImageButton
+                android:id="@+id/hud_back"
+                style="@style/HudRound"
+                android:contentDescription="@string/controls_back"
+                android:src="@drawable/ic_back_arrow" />
+
+            <ImageButton
+                android:id="@+id/hud_home"
+                style="@style/HudRound"
+                android:layout_marginTop="10dp"
+                android:contentDescription="@string/controls_home"
+                android:src="@drawable/ic_home" />
+
+            <ImageButton
+                android:id="@+id/hud_voice"
+                style="@style/HudRound"
+                android:layout_marginTop="10dp"
+                android:contentDescription="@string/hud_voice"
+                android:src="@drawable/ic_mic" />
         </LinearLayout>
-    </HorizontalScrollView>
+
+        <FrameLayout
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:background="@drawable/bg_dpad">
+
+            <ImageButton
+                android:id="@+id/hud_up"
+                style="@style/HudDpadKey"
+                android:layout_gravity="top|center_horizontal"
+                android:contentDescription="@string/hud_up"
+                android:src="@drawable/ic_chevron_up" />
+
+            <ImageButton
+                android:id="@+id/hud_down"
+                style="@style/HudDpadKey"
+                android:layout_gravity="bottom|center_horizontal"
+                android:contentDescription="@string/hud_down"
+                android:src="@drawable/ic_chevron_down" />
+
+            <ImageButton
+                android:id="@+id/hud_left"
+                style="@style/HudDpadKey"
+                android:layout_gravity="start|center_vertical"
+                android:contentDescription="@string/hud_left"
+                android:src="@drawable/ic_chevron_left" />
+
+            <ImageButton
+                android:id="@+id/hud_right"
+                style="@style/HudDpadKey"
+                android:layout_gravity="end|center_vertical"
+                android:contentDescription="@string/hud_right"
+                android:src="@drawable/ic_chevron_right" />
+
+            <TextView
+                android:id="@+id/hud_ok"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_dpad_ok"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="OK"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end|center_vertical"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/hud_knob_back"
+                style="@style/HudRound"
+                android:contentDescription="@string/hud_knob_left"
+                android:src="@drawable/ic_rotate_ccw" />
+
+            <ImageButton
+                android:id="@+id/hud_knob_fwd"
+                style="@style/HudRound"
+                android:layout_marginTop="10dp"
+                android:contentDescription="@string/hud_knob_right"
+                android:src="@drawable/ic_rotate_cw" />
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

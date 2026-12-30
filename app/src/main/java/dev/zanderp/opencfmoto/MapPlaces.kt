@@ -24,6 +24,7 @@ object MapPlaces {
     private const val KEY_MARKERS = "markers"
     private const val KEY_HISTORY = "history"
     private const val KEY_PARKED = "parked"
+    private const val AT_HOME_M = 100.0
     private const val KEY_HOME = "home"
     private const val MAX_HISTORY = 30
 
@@ -41,6 +42,16 @@ object MapPlaces {
 
     /** Saved “Home” pin (navigate back from anywhere). */
     fun home(ctx: Context): MapPlace? = load(ctx, KEY_HOME).firstOrNull()
+
+    /** The address home was chosen as; null for a home saved without one (older versions). */
+    fun homeAddress(home: MapPlace): String? =
+        home.subtitle.takeUnless { it.isBlank() || it == "Home" || it.startsWith("Set from") }
+
+    /** The bike is within [AT_HOME_M] of home: that is "at home", whatever the GPS says exactly. */
+    fun isAtHome(ctx: Context, place: MapPlace): Boolean {
+        val home = home(ctx) ?: return false
+        return GpxNav.haversineM(home.lat, home.lon, place.lat, place.lon) < AT_HOME_M
+    }
 
     fun setParked(ctx: Context, place: MapPlace) {
         // Replace previous parked pin (only one active parking spot).
@@ -73,8 +84,14 @@ object MapPlaces {
         return same(p, place)
     }
 
+    /** One home, under its address ([MapPlace.subtitle]); the previous one leaves every list. */
     fun setHome(ctx: Context, place: MapPlace) {
-        val home = place.copy(category = "home", name = place.name.ifBlank { "Home" }, subtitle = "Home")
+        forgetHome(ctx)
+        val home = place.copy(
+            category = "home",
+            name = place.name.ifBlank { "Home" },
+            subtitle = place.subtitle.ifBlank { "Home" },
+        )
         save(ctx, KEY_HOME, listOf(home))
         addFavorite(ctx, home)
         addMarker(ctx, home)
@@ -82,7 +99,17 @@ object MapPlaces {
     }
 
     fun clearHome(ctx: Context) {
+        forgetHome(ctx)
         save(ctx, KEY_HOME, emptyList())
+    }
+
+    /** The home pin out of the favourites, markers and recent places it was added to. */
+    private fun forgetHome(ctx: Context) {
+        home(ctx)?.let { old ->
+            removeFavorite(ctx, old)
+            removeMarker(ctx, old)
+            removeHistory(ctx, old)
+        }
     }
 
     /** Full replace used by [MapDataBackup] import. */
@@ -100,6 +127,9 @@ object MapPlaces {
         save(ctx, KEY_PARKED, listOfNotNull(parked))
         save(ctx, KEY_HOME, listOfNotNull(home))
     }
+
+    /** [place] is one of the favourites (same spot): it gets a star in lists and on the map. */
+    fun isFavorite(ctx: Context, place: MapPlace): Boolean = favorites(ctx).any { same(it, place) }
 
     fun addFavorite(ctx: Context, place: MapPlace) {
         save(ctx, KEY_FAV, (listOf(place) + favorites(ctx).filterNot { same(it, place) }).take(100))

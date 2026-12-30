@@ -11,4 +11,10 @@
     <dimen name="btn_tile_text_min">10sp</dimen>
     <dimen name="btn_icon_padding">6dp</dimen>
     <dimen name="btn_tile_icon_padding">2dp</dimen>
+
+    <!-- Corner radii of the reference look: buttons slightly rounded, cards softer. -->
+    <dimen name="radius_button">12dp</dimen>
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="icon_tile_size">70dp</dimen>
+    <dimen name="hero_min_height">140dp</dimen>
 </resources>

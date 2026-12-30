@@ -41,6 +41,12 @@ object TripStore {
         return files.mapNotNull { parse(it) }.sortedByDescending { it.start }
     }
 
+    /** The newest saved trip; only its file is read (they are named by start time). */
+    fun latest(ctx: Context): Trip? =
+        dir(ctx).listFiles { f -> f.name.endsWith(".json") }
+            ?.sortedByDescending { it.nameWithoutExtension.toLongOrNull() ?: 0L }
+            ?.firstNotNullOfOrNull { parse(it) }
+
     fun get(ctx: Context, id: String): Trip? {
         val f = File(dir(ctx), "$id.json")
         return if (f.exists()) parse(f) else null

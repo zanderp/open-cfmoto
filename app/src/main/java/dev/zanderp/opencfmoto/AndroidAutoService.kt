@@ -232,8 +232,8 @@ class AndroidAutoService : Service() {
         ConnectionState.set(Phase.WAITING_FOR_BIKE, "will resume when the bike is back")
         tearDownAaKeepService()
         updateNotification(
-            "Waiting for bike",
-            "Projection paused to save battery — resumes when the bike is back",
+            getString(R.string.notif_waiting_bike_title),
+            getString(R.string.notif_waiting_bike_text),
         )
     }
 
@@ -419,7 +419,7 @@ class AndroidAutoService : Service() {
     private fun postResumeFallbackNotification() {
         LogBus.log("[AA] auto-resume couldn't relaunch Android Auto in the background — prompting to tap")
         val hint = if (!SetupHelper.canAutoResume(this))
-            "Tap to resume — or enable “Display over other apps” in Setup for hands-free resume"
+            getString(R.string.notif_tap_resume_overlay)
         else
             getString(R.string.notif_tap_resume)
         updateNotification(getString(R.string.notif_bike_reconnected), hint, resume = true)

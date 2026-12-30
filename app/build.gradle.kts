@@ -16,7 +16,7 @@ android {
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
     defaultConfig {
-        applicationId = "dev.zanderp.opencfmoto"
+        applicationId = "io.github.tisepse.cfliberty"
         minSdk = 29
         targetSdk = 36
         versionCode = 77
@@ -32,11 +32,12 @@ android {
             ?: ""
         buildConfigField("String", "ORS_API_KEY", "\"$orsDefaultKey\"")
 
-        // Anonymous telemetry Worker base URL (no trailing slash). Empty disables uploads.
+        // Anonymous telemetry Worker base URL (no trailing slash). Empty disables uploads, the CF Liberty
+        // default: the original endpoint belongs to the OpenCfMoto project.
         // Override: -PtelemetryUrl=https://….workers.dev  or TELEMETRY_URL env / gradle.properties
         val telemetryUrl = (project.findProperty("telemetryUrl") as String?)
             ?: System.getenv("TELEMETRY_URL")
-            ?: "https://opencfmoto-telemetry.hello-3d9.workers.dev"
+            ?: ""
         buildConfigField("String", "TELEMETRY_URL", "\"$telemetryUrl\"")
 
         // Short git hash for Share Logs triage (configuration-cache safe).
@@ -96,6 +97,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.androidx.recyclerview)
     implementation(libs.mlkit.barcodescanner)
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
@@ -106,6 +108,8 @@ dependencies {
     implementation(libs.conscrypt.android)
     implementation(libs.osmdroid)
     implementation(libs.maplibre)
+    // Android's own "turn on location" dialog.
+    implementation(libs.play.services.location)
     // Compile-time OkHttp for MapLibre cellular pin (MapLibre brings it as runtime only).
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation(libs.junit)

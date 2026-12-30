@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Android 12+ only shows the precise-location prompt when coarse is requested alongside. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Wi‑Fi Direct (P2P) join for dashes that are Group Owners (e.g. CL‑C450). -->
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
@@ -81,14 +83,35 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- "Share" from Google Maps. -->
+        <activity
+            android:name=".ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".QrScanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".OnboardingActivity"
             android:exported="false" />
         <activity
             android:name=".SetupActivity"
             android:exported="false" />
         <activity
             android:name=".TripActivity"
+            android:exported="false" />
+        <activity
+            android:name=".UpkeepActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HomeAddressActivity"
             android:exported="false" />
         <activity
             android:name=".GpxActivity"
@@ -111,6 +134,7 @@
         <activity
             android:name=".HudViewActivity"
             android:exported="false"
+            android:theme="@style/Theme.OpenCfMoto.Dash.Phone"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity

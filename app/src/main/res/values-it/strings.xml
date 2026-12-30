@@ -5,7 +5,7 @@
     <string name="about_copyright_body">Sviluppato da Alexandru (zanderp). Software gratuito con GNU AGPL v3 o versione successiva: vedere LICENZA e AVVISO nella repository per il testo completo di copyright e attributi.</string>
     <string name="about_license_body">Puoi utilizzare, studiare, condividere e modificare questa app sotto AGPL. Se ridistribuisci una versione modificata (anche come servizio di rete), devi citare la fonte corrispondente completa con la stessa licenza.</string>
     <string name="about_credits">Sviluppato grazie alla community open-cfmoto lineage:\n\n• dcoletto / coletz — lavoro originale QR &amp; EasyConn\n• BojanJ: integrazione del ricevitore Android Auto\n• richardbizik: supporto 1000 MT‑X\n• ionutradu252 / open-cflink — controlli del manubrio, margini, riconnessione e lucidatura\n• eugen0309: percorso Wi‑Fi Direct/CL‑C450\n• unità principale rinnovata: stack di mirroring Android Auto (AGPL)\n\nE tutti coloro che hanno testato le moto, hanno condiviso registri/log e segnalato problemi.\n\nTraduzione IT a cura di raffybest94V01</string>
-    <string name="about_disclaimer">OpenCfMoto è un progetto indipendente della community non è affiliato, approvato o sponsorizzato da CFMOTO, Carbit, Google, Android Auto o altri marchi che concedono in licenza EasyConnect-style (inclusi Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli e Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto e i marchi correlati sono marchi dei rispettivi proprietari. Utilizzalo a tuo rischio e pericolo: imposta il percorso prima di partire.</string>
+    <string name="about_disclaimer">CF Liberty è un progetto indipendente della community non è affiliato, approvato o sponsorizzato da CFMOTO, Carbit, Google, Android Auto o altri marchi che concedono in licenza EasyConnect-style (inclusi Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli e Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto e i marchi correlati sono marchi dei rispettivi proprietari. Utilizzalo a tuo rischio e pericolo: imposta il percorso prima di partire.</string>
     <string name="supported_bikes_intro">Funziona con CFMoto MotoPlay / EasyConnect e altri cruscotti di Carbit-framework che mostrano un QR di abbinamento. Non è necessaria alcuna T-BOX. Stati Uniti o Internazionali: se vedi il QR, prova Connetterti / Scansionare.</string>
     <string name="supported_bikes_confirmed_title">Confermato con OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 150SC scooter\nAltro: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 · Moto Morini X-Cape 700 · Moto Morini Seiemmezzo · Morbidelli T1002VX</string>
@@ -81,7 +81,6 @@
     <string name="res_save">Salva</string>
     <string name="garage_garage">Garage</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Ogni moto mantiene il proprio nome, foto, dimensione dello schermo, risoluzione, modalità di avvio e mappatura dei pulsanti. Tocca una moto per selezionarla o modificarla.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Ancora nessuna moto.\nScansiona il QR del tuo cruscotto o inserisci nome Wi‑Fi e password (TRK).</string>
     <string name="garage_scan_new_bike">Scansiona la nuova moto</string>
     <string name="garage_enter_wi_fi_manually">Inserisci manualmente il Wi‑Fi</string>
     <string name="gpx_map">Mappa</string>
@@ -137,8 +136,6 @@
     <string name="gpx_project_gpx">Progetto GPX</string>
     <string name="gpx_map_settings">Impostazioni della mappa</string>
     <string name="gpx_units">Unità</string>
-    <string name="gpx_metric">Metrico</string>
-    <string name="gpx_imperial">Imperiale</string>
     <string name="gpx_voice_prompts">Istruzioni vocali</string>
     <string name="gpx_on">On / Acceso</string>
     <string name="gpx_next_stop_details">Dettagli della prossima fermata</string>
@@ -150,16 +147,10 @@
     <string name="gpx_forest">Foresta</string>
     <string name="gpx_3d_buildings">Edifici 3D</string>
     <string name="gpx_route_mode">Modalità percorso</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Veloce: strade più rapide. Divertente: percorso più tortuoso. Circuito: vai in un luogo e poi torni al punto di partenza.</string>
     <string name="gpx_fast">Veloce</string>
     <string name="gpx_fun">Divertimento</string>
-    <string name="gpx_circuit">Circuito</string>
     <string name="gpx_avoid_tolls">Evita i pedaggi</string>
     <string name="gpx_avoid_highways">Evita le autostrade</string>
-    <string name="gpx_fun_circuit_length">Distanza del circuito</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Mappe offline</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Scarica un’area da usare offline, come nelle mappe offline di Google Maps. Fallo con il Wi‑Fi di casa: il Wi‑Fi della moto non ha accesso a Internet.</string>
     <string name="gpx_detail">Dettagli</string>
@@ -180,7 +171,6 @@
     <string name="gpx_mark_parking_here">Segna il parcheggio qui</string>
     <string name="gpx_to_parked_bike">Alla moto parcheggiata</string>
     <string name="gpx_clear_parked_spot">Rimuovi posizione parcheggiata</string>
-    <string name="gpx_set_home_here">Imposta la casa qui</string>
     <string name="gpx_navigate_home">Naviga verso casa</string>
     <string name="gpx_download_roadside_poi">Scarica POI lungo la strada</string>
     <string name="gpx_export_map_data">Esporta dati mappa…</string>
@@ -208,7 +198,7 @@
     <string name="main_search_a_place_or_address">Cerca un luogo o un indirizzo...</string>
     <string name="main_go">Parti</string>
     <string name="main_rider_tips">Consigli per il rider</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connetti - avvia Android Auto sul cruscotto (diventa Stop se collegato).\n• Mappa: mappa OpenCfMoto/GPX (non Google Maps). Mirroring: trasmette lo schermo del telefono.\n• Durante la connessione, Mappa/Mirror cambia ciò che mostra il cruscotto.\n• Visualizzazione e controlli del cruscotto: HUD del telefono e D-pad/manubrio.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Connetti - avvia Android Auto sul cruscotto (diventa Stop se collegato).\n• Mappa: mappa CF Liberty/GPX (non Google Maps). Mirroring: trasmette lo schermo del telefono.\n• Durante la connessione, Mappa/Mirror cambia ciò che mostra il cruscotto.\n• Visualizzazione e controlli del cruscotto: HUD del telefono e D-pad/manubrio.</string>
     <string name="main_about_credits">Informazioni e crediti</string>
     <string name="main_check_for_update">Controlla l\'aggiornamento</string>
     <string name="main_report_a_problem">Segnala un problema</string>
@@ -231,7 +221,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">configura in modo che Android Auto possa eseguire il mirroring sul tuo cruscotto CFMoto, oltre a opzioni di display e batteria.</string>
     <string name="setup_get_started">Inizia</string>
     <string name="setup_1_android_auto">1.Android automatico</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto esegue Maps/Waze. OpenCfMoto trasmette il suo schermo alla moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto esegue Maps/Waze. CF Liberty trasmette il suo schermo alla moto.</string>
     <string name="setup_install_android_auto">Installa Android Auto</string>
     <string name="setup_2_permissions">2. Autorizzazioni</string>
     <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Fotocamera (scansiona il QR del cruscotto), Posizione (accedi al Wi-Fi della moto), Notifiche (continua a correre mentre guidi).</string>
@@ -336,13 +326,6 @@
     <string name="trips_next_day">Giorno dopo</string>
     <string name="trips_today">Oggi</string>
     <string name="trips_no_rides_this_day">Nessun viaggio oggi.</string>
-    <string name="dashset_settings">Impostazioni</string>
-    <string name="dashset_theme">Tema</string>
-    <string name="dashset_next_stop">Prossima fermata</string>
-    <string name="dashset_auto_finish">Stop automatico</string>
-    <string name="dashset_chrome">Chrome</string>
-    <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Lunghezza panoramica legacy (non usata: il circuito prevede andata e ritorno.)</string>
     <string name="dash_search_here">Cerca qui</string>
     <string name="dash_next_maneuver">Prossima svolta</string>
     <string name="dash_time">TEMPO</string>
@@ -368,7 +351,6 @@
     <string name="dash_end_navigation">Termina la navigazione</string>
     <string name="dash_go_home">Vai a casa</string>
     <string name="dash_recenter_recalc">Recenter/Ricalc</string>
-    <string name="dash_record_ride">Record del giro</string>
     <string name="dash_follow">Segui</string>
     <string name="dash_heading_up">In testa</string>
     <string name="dash_close">Vicino</string>
@@ -408,15 +390,15 @@
     <string name="main_rival_title">L\'app ufficiale CFMoto è d\'intralcio</string>
     <string name="main_bike_search_hint">Ricerca sul cruscotto della moto - scrivi qui</string>
     <string name="notif_aa_channel">Ricevitore Android Auto</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Riconnessione al cruscotto della moto…</string>
     <string name="notif_aa_receiving">Ricezione di Android Auto per il cruscotto della moto - tocca per aprire</string>
     <string name="notif_bike_reconnected">Moto ricollegata</string>
     <string name="notif_tap_resume">Tocca per riprendere il mirroring sul cruscotto</string>
-    <string name="notif_map_title">Mappa OpenCfMoto</string>
+    <string name="notif_map_title">Mappa CF Liberty</string>
     <string name="notif_map_text">Mappa sul cruscotto - il manubrio utilizza la mappatura dei pulsanti</string>
     <string name="notif_mirror_channel">Mirroring dello schermo</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Schermo speculare sulla moto</string>
     <string name="notif_media_channel">Controllo pulsante moto</string>
     <string name="notif_media_title">Controllo automatico Android</string>
@@ -447,7 +429,7 @@
     <string name="setup_toast_transport">Modalità Wi‑Fi:</string>
     <string name="setup_privacy">Privacy</string>
     <string name="setup_anonymous_telemetry">Report anonimi di utilizzo e crash</string>
-    <string name="setup_anonymous_telemetry_desc">Invia un id dispositivo casuale, la versione dell’app e (se presenti) testo di crash/errore al progetto OpenCfMoto per stimare quanti telefoni usano l’app e correggere i crash. Nessun account, nessuna traccia GPS, nessuna password Wi‑Fi, nessun nome moto. Off = niente di ciò viene condiviso.</string>
+    <string name="setup_anonymous_telemetry_desc">Invia un id dispositivo casuale, la versione dell’app e (se presenti) testo di crash/errore al progetto CF Liberty per stimare quanti telefoni usano l’app e correggere i crash. Nessun account, nessuna traccia GPS, nessuna password Wi‑Fi, nessun nome moto. Off = niente di ciò viene condiviso.</string>
     <string name="setup_anonymous_telemetry_on">On — ping e crash anonimi</string>
     <string name="setup_anonymous_telemetry_off">Off — niente viene condiviso</string>
     <string name="setup_anonymous_id">Id anonimo:</string>
@@ -462,7 +444,6 @@
     <string name="gpx_navigate_to_parked_name">Naviga verso la moto parcheggiata · %1$s</string>
     <string name="gpx_navigate_to_parked_bike">Naviga verso la moto parcheggiata</string>
     <string name="gpx_update_parking_here">Aggiorna il parcheggio qui</string>
-    <string name="gpx_navigate_home_name">Naviga verso casa · %1$s</string>
     <string name="gpx_need_gps_mark_parking">Serve un segnale GPS per segnare il parcheggio</string>
     <string name="gpx_parking_spot_updated">Posizione parcheggio aggiornata</string>
     <string name="gpx_parking_spot_saved">Posizione parcheggio salvata</string>
@@ -474,7 +455,7 @@
     <string name="main_report_hint_problem">Cosa è andato storto?</string>
     <string name="main_report_hint_bike_model">Modello moto (e.g. 800NK Advanced)</string>
     <string name="main_report_hint_year">Anno (opzionale)</string>
-    <string name="main_mirror_leave_shared_app">Lascia l’app condivisa sullo schermo (OpenCfMoto resta nella notifica)</string>
+    <string name="main_mirror_leave_shared_app">Lascia l’app condivisa sullo schermo (CF Liberty resta nella notifica)</string>
     <string name="main_share_problem_report">Condividi la segnalazione del problema</string>
     <string name="margins_summary_none">Nessuno — Android Auto usa l’intero cruscotto.</string>
     <string name="margins_summary_profile_default">Sopra %1$d · Sotto %2$d · Sinistra %3$d · Destra %4$d px (Profilo Predefinito)</string>

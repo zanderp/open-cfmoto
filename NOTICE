@@ -1,3 +1,21 @@
+CF Liberty
+==========
+
+CF Liberty is a modified version of OpenCfMoto
+<https://github.com/zanderp/open-cfmoto>.
+
+Modifications Copyright (C) 2026 TISEPSE, made from 24 October 2026:
+- a redesigned phone interface;
+- a complete French translation;
+- a new bike map and dash layout;
+- the CF Liberty name, application id and links;
+- anonymous statistics turned off.
+
+CF Liberty is distributed under the same license, the GNU Affero General Public
+License version 3 or later. The original notice follows, unchanged.
+
+================================================================================
+
 OpenCfMoto
 ==========
 
@@ -89,6 +107,7 @@ Nominatim / Valhalla when online) is © OpenStreetMap contributors, available un
 Open Database License (ODbL). OpenFreeMap styles/tiles: see openfreemap.org terms.
 Valhalla routing (avoid highways/tolls fallback): public instance at
 valhalla1.openstreetmap.de — please be polite with request volume.
+French street addresses: Base Adresse Nationale (data.geopf.fr), Licence Ouverte 2.0.
 
 --------------------------------------------------------------------------------
 Trademarks

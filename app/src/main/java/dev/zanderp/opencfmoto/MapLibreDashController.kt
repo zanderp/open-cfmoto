@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.RectF
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 import org.maplibre.android.camera.CameraPosition
@@ -46,9 +47,11 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
+import kotlin.math.abs
 
 /**
- * MapLibre vector map for phone Dash preview — OpenFreeMap style with pitch/3D when enabled.
+ * MapLibre vector map for the dash (phone preview and bike, see [DashMapEngine]) — OpenFreeMap
+ * tiles with OpenCfMoto's own day/night look ([MapLook]) and pitch/3D when enabled.
  */
 class MapLibreDashController(
     private val context: Context,
@@ -57,7 +60,13 @@ class MapLibreDashController(
     private var map: MapLibreMap? = null
     private var styleReady = false
     private var pendingStyleUri: String? = null
+    private var night = false
     private var buildings3d = true
+    private var gestures = true
+    /** Size of the rider arrow, pins and stops (1 = the phone map; the bike's is bigger). */
+    private var markerScale = 1f
+    /** Width of the route lines, the same way. */
+    private var lineScale = 1f
 
     private var remainPts: List<LatLng> = emptyList()
     private var donePts: List<LatLng> = emptyList()
@@ -67,8 +76,17 @@ class MapLibreDashController(
     private var me: LatLng? = null
     private var meBearing = 0f
     private var dest: LatLng? = null
-    private var pins: List<Pair<String, LatLng>> = emptyList()
+    private var pins: List<MapPlace> = emptyList()
+    private var stops: List<LatLng> = emptyList()
     private var onLongPress: ((Double, Double) -> Unit)? = null
+    private var onPinClick: ((MapPlace) -> Unit)? = null
+    /** Camera asked for before the map was ready (target + zoom), applied once it is. */
+    private var pendingCenter: Pair<LatLng, Double>? = null
+    /**
+     * Room the screen's own cards take over the map (left, top, right, bottom, px), read each time
+     * a route or results are framed; null = the bike dash's fixed margins.
+     */
+    var overviewPadding: (() -> IntArray)? = null
 
     fun setOnLongPress(cb: (Double, Double) -> Unit) {
         onLongPress = cb
@@ -77,7 +95,7 @@ class MapLibreDashController(
     fun onCreate(savedInstanceState: Bundle?) {
         mapView.onCreate(savedInstanceState)
         // Offline diagnostics: if the style/tiles can't load and no downloaded region covers the
-        // view, this fires — the bike keeps its osmdroid raster engine as the offline map.
+        // view, this fires (downloaded areas cover offline riding; see RegionPackStore).
         mapView.addOnDidFailLoadingMapListener { err ->
             LogBus.log("[MAP] MapLibre load failed (offline? no region for area?): $err")
         }
@@ -85,7 +103,7 @@ class MapLibreDashController(
             map = m
             m.uiSettings.isAttributionEnabled = true
             m.uiSettings.isLogoEnabled = false
-            m.uiSettings.setAllGesturesEnabled(true)
+            m.uiSettings.setAllGesturesEnabled(gestures)
             // Hide MapLibre's built-in top compass — it sits under our full-width search pill.
             // We have our own compass FAB (gpx_btn_north) in the quick bar instead.
             m.uiSettings.isCompassEnabled = false
@@ -93,8 +111,16 @@ class MapLibreDashController(
                 onLongPress?.invoke(ll.latitude, ll.longitude)
                 true
             }
+            m.addOnMapClickListener { ll ->
+                val cb = onPinClick ?: return@addOnMapClickListener false
+                val place = pinAt(ll) ?: return@addOnMapClickListener false
+                cb(place)
+                true
+            }
             val uri = pendingStyleUri ?: styleUri(night = NightPrefs.isNightNow(context))
             loadStyle(uri)
+            pendingCenter?.let { (target, zoom) -> setCenter(target.latitude, target.longitude, zoom) }
+            pendingCenter = null
         }
     }
 
@@ -114,6 +140,38 @@ class MapLibreDashController(
         styleReady = false
     }
     fun onLowMemory() = mapView.onLowMemory()
+
+    /** Rider arrow, pins and stops [scale] times their phone size (the bike map is read at arm's length). */
+    fun setMarkerScale(scale: Float) {
+        markerScale = scale
+        val style = map?.style ?: return
+        if (!styleReady) return
+        style.getLayer(LAYER_ME)?.setProperties(iconSize(ME_SIZE * scale))
+        style.getLayer(LAYER_DEST)?.setProperties(iconSize(DEST_SIZE * scale))
+        style.getLayer(LAYER_PINS)?.setProperties(iconSize(PIN_SIZE * scale))
+        style.getLayer(LAYER_STOPS)?.setProperties(
+            circleRadius(STOP_RADIUS * scale),
+            circleStrokeWidth(STOP_EDGE * scale),
+        )
+    }
+
+    /** Route lines [scale] times their phone width (the bike's are read at arm's length). */
+    fun setLineScale(scale: Float) {
+        lineScale = scale
+        val style = map?.style ?: return
+        if (!styleReady) return
+        style.getLayer(LAYER_ALTS)?.setProperties(lineWidth(ALT_WIDTH * scale))
+        style.getLayer(LAYER_DONE)?.setProperties(lineWidth(DONE_WIDTH * scale))
+        style.getLayer(LAYER_PREVIEW)?.setProperties(lineWidth(ROUTE_WIDTH * scale))
+        style.getLayer(LAYER_REMAIN)?.setProperties(lineWidth(ROUTE_WIDTH * scale))
+        style.getLayer(LAYER_TODEST)?.setProperties(lineWidth(TODEST_WIDTH * scale))
+    }
+
+    /** A still map (a preview in a scrolling page) leaves pans, zooms and taps to the page. */
+    fun setGesturesEnabled(enabled: Boolean) {
+        gestures = enabled
+        map?.uiSettings?.setAllGesturesEnabled(enabled)
+    }
 
     fun setBuildings3d(enabled: Boolean) {
         buildings3d = enabled
@@ -197,9 +255,33 @@ class MapLibreDashController(
     }
 
     fun setPins(places: List<MapPlace>) {
-        pins = places
-            .filter { !(it.lat == 0.0 && it.lon == 0.0) }
-            .map { it.name to LatLng(it.lat, it.lon) }
+        pins = places.filter { !(it.lat == 0.0 && it.lon == 0.0) }
+        pushPins()
+    }
+
+    /** Pins again, after a place became (or stopped being) a favourite. */
+    fun refreshPins() = pushPins()
+
+    /** A tap on a pin hands back its place (the phone map opens the place card). */
+    fun setOnPinClick(cb: (MapPlace) -> Unit) {
+        onPinClick = cb
+    }
+
+    /** The pin drawn under a tap, if any: the pin icon sits above its point, so search around it. */
+    private fun pinAt(ll: LatLng): MapPlace? {
+        val m = map ?: return null
+        if (!styleReady) return null
+        val p = m.projection.toScreenLocation(ll)
+        val r = 12 * mapView.resources.displayMetrics.density
+        val hit = m.queryRenderedFeatures(RectF(p.x - r, p.y - r, p.x + r, p.y + r), LAYER_PINS)
+            .firstOrNull() ?: return null
+        val i = runCatching { hit.getNumberProperty("i").toInt() }.getOrNull() ?: return null
+        return pins.getOrNull(i)
+    }
+
+    /** Route stops (and a chosen start) as blue dots on the line. */
+    fun setStops(points: List<Pair<Double, Double>>) {
+        stops = points.map { LatLng(it.first, it.second) }
         pushPins()
     }
 
@@ -210,6 +292,7 @@ class MapLibreDashController(
         zoom: Double,
         headingUp: Boolean = true,
         moving: Boolean = true,
+        easeMs: Int = 280,
     ) {
         val m = map ?: return
         me = LatLng(lat, lon)
@@ -228,11 +311,15 @@ class MapLibreDashController(
             .bearing(bearing)
             .tilt(tilt)
             .build()
-        m.easeCamera(CameraUpdateFactory.newCameraPosition(pos), 280)
+        val update = CameraUpdateFactory.newCameraPosition(pos)
+        if (easeMs > 0) m.easeCamera(update, easeMs) else m.moveCamera(update)
     }
 
     fun setCenter(lat: Double, lon: Double, zoom: Double = 14.0) {
-        val m = map ?: return
+        val m = map ?: run {
+            pendingCenter = LatLng(lat, lon) to zoom
+            return
+        }
         m.moveCamera(
             CameraUpdateFactory.newCameraPosition(
                 CameraPosition.Builder()
@@ -277,22 +364,27 @@ class MapLibreDashController(
             return
         }
         fun apply(attempt: Int) {
-            val m = map ?: return
-            if (mapView.width <= 0 || mapView.height <= 0) {
+            // Also waits for the map itself: a screen recreated on rotation frames before it's ready.
+            val m = map
+            if (m == null || mapView.width <= 0 || mapView.height <= 0) {
                 if (attempt < 50) mapView.postDelayed({ apply(attempt + 1) }, 40)
                 return
             }
             val d = mapView.resources.displayMetrics.density
             // Generous padding so the whole route sits in the clear map between chrome.
-            val left = (28 * d).toInt()
-            val top = (88 * d).toInt()
-            val right = (96 * d).toInt()
-            val bottom = (168 * d).toInt() // preview card + alts row
+            val padding = overviewPadding?.invoke() ?: intArrayOf(
+                (28 * d).toInt(),
+                (88 * d).toInt(),
+                (96 * d).toInt(),
+                (168 * d).toInt(), // preview card + alts row
+            )
+            val (left, top, right, bottom) = padding
             try {
-                val padding = intArrayOf(left, top, right, bottom)
                 val fitted = m.getCameraForLatLngBounds(bounds, padding)
                 val overview = if (fitted != null) {
-                    CameraPosition.Builder(fitted).tilt(0.0).bearing(0.0).build()
+                    // A route of a few metres would otherwise fill the screen with bare road.
+                    CameraPosition.Builder(fitted).zoom(fitted.zoom.coerceAtMost(17.0))
+                        .tilt(0.0).bearing(0.0).build()
                 } else {
                     // Fallback: bounds update then force a flat overview.
                     m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, left, top, right, bottom))
@@ -349,9 +441,11 @@ class MapLibreDashController(
         )
     }
 
-    private fun styleUri(night: Boolean): String =
-        RegionPackStore.localStyleUri(context, night)
+    private fun styleUri(night: Boolean): String {
+        this.night = night
+        return RegionPackStore.localStyleUri(context, night)
             ?: if (night) STYLE_NIGHT else STYLE_DAY
+    }
 
     private fun loadStyle(uri: String) {
         pendingStyleUri = uri
@@ -359,6 +453,7 @@ class MapLibreDashController(
         styleReady = false
         m.setStyle(Style.Builder().fromUri(uri)) { style ->
             ensureBuildingExtrusion(style)
+            MapLook.apply(style, night)
             ensureOverlayLayers(style)
             styleReady = true
             pushLines()
@@ -374,7 +469,8 @@ class MapLibreDashController(
      * off the OpenMapTiles `building` source-layer if the style doesn't already have one.
      */
     private fun ensureBuildingExtrusion(style: Style) {
-        if (style.getLayer(LAYER_BUILDINGS) != null) return
+        // OpenFreeMap Liberty ships its own "building-3d"; adding ours too drew every block twice.
+        if (style.layers.any { it is FillExtrusionLayer }) return
         // Find a vector source that carries the OpenMapTiles building layer.
         val srcId = style.sources.firstOrNull { it.id == "openmaptiles" }?.id
             ?: style.sources.firstOrNull()?.id ?: return
@@ -418,12 +514,13 @@ class MapLibreDashController(
         style.addSource(GeoJsonSource(SRC_TODEST))
         style.addSource(GeoJsonSource(SRC_ME))
         style.addSource(GeoJsonSource(SRC_PINS))
+        style.addSource(GeoJsonSource(SRC_STOPS))
         style.addSource(GeoJsonSource(SRC_DEST))
         // Alternative routes: greyed, drawn under the selected route.
         style.addLayer(
             LineLayer(LAYER_ALTS, SRC_ALTS).withProperties(
                 lineColor(Color.parseColor("#9AA0A6")),
-                lineWidth(5f),
+                lineWidth(ALT_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -431,15 +528,16 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_DONE, SRC_DONE).withProperties(
                 lineColor(Color.parseColor("#9AA0A6")),
-                lineWidth(5.5f),
+                lineWidth(DONE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
         )
         style.addLayer(
             LineLayer(LAYER_PREVIEW, SRC_PREVIEW).withProperties(
-                lineColor(Color.parseColor("#34A853")),
-                lineWidth(6.5f),
+                // Same blue as the route while riding: the line you see is the line you follow.
+                lineColor(Color.parseColor("#1A73E8")),
+                lineWidth(ROUTE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -447,7 +545,7 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_REMAIN, SRC_REMAIN).withProperties(
                 lineColor(Color.parseColor("#1A73E8")),
-                lineWidth(6.5f),
+                lineWidth(ROUTE_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
@@ -455,24 +553,36 @@ class MapLibreDashController(
         style.addLayer(
             LineLayer(LAYER_TODEST, SRC_TODEST).withProperties(
                 lineColor(Color.parseColor("#FBBC04")),
-                lineWidth(3.5f),
+                lineWidth(TODEST_WIDTH * lineScale),
                 lineCap(Property.LINE_CAP_ROUND),
                 lineJoin(Property.LINE_JOIN_ROUND),
             ),
         )
+        // Stops: CFMOTO-blue dots (the colour of the pins), a white edge lifts them off the line.
         style.addLayer(
-            CircleLayer(LAYER_PINS, SRC_PINS).withProperties(
-                circleColor(Color.parseColor("#FFCA28")),
-                circleRadius(6f),
-                circleStrokeColor(Color.BLACK),
-                circleStrokeWidth(1.2f),
+            CircleLayer(LAYER_STOPS, SRC_STOPS).withProperties(
+                circleColor(Color.parseColor("#16BEE8")),
+                circleRadius(STOP_RADIUS * markerScale),
+                circleStrokeColor(Color.WHITE),
+                circleStrokeWidth(STOP_EDGE * markerScale),
+            ),
+        )
+        // Places: CFMOTO-blue teardrops anchored at their point.
+        style.addLayer(
+            SymbolLayer(LAYER_PINS, SRC_PINS).withProperties(
+                // Each pin names its image: a star for favourites (see [pushPins]).
+                iconImage(Expression.get("img")),
+                iconSize(PIN_SIZE * markerScale),
+                iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                iconAllowOverlap(true),
+                iconIgnorePlacement(true),
             ),
         )
         // Destination: teardrop pin anchored at its point.
         style.addLayer(
             SymbolLayer(LAYER_DEST, SRC_DEST).withProperties(
                 iconImage(IMG_DEST),
-                iconSize(0.85f),
+                iconSize(DEST_SIZE * markerScale),
                 iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 iconAllowOverlap(true),
                 iconIgnorePlacement(true),
@@ -482,7 +592,7 @@ class MapLibreDashController(
         style.addLayer(
             SymbolLayer(LAYER_ME, SRC_ME).withProperties(
                 iconImage(IMG_ME),
-                iconSize(0.9f),
+                iconSize(ME_SIZE * markerScale),
                 iconRotate(Expression.get("bearing")),
                 iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
                 iconAllowOverlap(true),
@@ -494,6 +604,8 @@ class MapLibreDashController(
     private fun ensureImages(style: Style) {
         drawableToBitmap(R.drawable.ic_nav_arrow)?.let { style.addImage(IMG_ME, it) }
         drawableToBitmap(R.drawable.ic_dest_pin)?.let { style.addImage(IMG_DEST, it) }
+        drawableToBitmap(R.drawable.ic_map_pin)?.let { style.addImage(IMG_PIN, it) }
+        drawableToBitmap(R.drawable.ic_map_pin_fav)?.let { style.addImage(IMG_PIN_FAV, it) }
     }
 
     private fun drawableToBitmap(resId: Int): Bitmap? {
@@ -501,6 +613,9 @@ class MapLibreDashController(
         val w = (d.intrinsicWidth.takeIf { it > 0 } ?: 48)
         val h = (d.intrinsicHeight.takeIf { it > 0 } ?: 48)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        // The density it was drawn at: MapLibre sizes the image from it. Left to the phone's own,
+        // the bike's 160 dpi icons came out at less than half their size.
+        bmp.density = context.resources.displayMetrics.densityDpi
         val canvas = Canvas(bmp)
         d.setBounds(0, 0, w, h)
         d.draw(canvas)
@@ -536,13 +651,24 @@ class MapLibreDashController(
     private fun pushPins() {
         val style = map?.style ?: return
         if (!styleReady) return
-        val features = pins.map { (name, ll) ->
-            Feature.fromGeometry(Point.fromLngLat(ll.longitude, ll.latitude)).also {
-                it.addStringProperty("name", name)
+        val favorites = MapPlaces.favorites(context)
+        val features = pins.mapIndexed { i, place ->
+            val favorite = place.category != "home" && favorites.any {
+                abs(it.lat - place.lat) < 1e-5 && abs(it.lon - place.lon) < 1e-5
+            }
+            Feature.fromGeometry(Point.fromLngLat(place.lon, place.lat)).also {
+                it.addStringProperty("name", place.name)
+                it.addNumberProperty("i", i)
+                it.addStringProperty("img", if (favorite) IMG_PIN_FAV else IMG_PIN)
             }
         }
         (style.getSource(SRC_PINS) as? GeoJsonSource)
             ?.setGeoJson(FeatureCollection.fromFeatures(features))
+        (style.getSource(SRC_STOPS) as? GeoJsonSource)?.setGeoJson(
+            FeatureCollection.fromFeatures(
+                stops.map { Feature.fromGeometry(Point.fromLngLat(it.longitude, it.latitude)) },
+            ),
+        )
         val d = dest
         val destFc = if (d == null) {
             FeatureCollection.fromFeatures(emptyArray())
@@ -589,6 +715,7 @@ class MapLibreDashController(
         private const val SRC_ME = "ocm-me"
         private const val SRC_PINS = "ocm-pins"
         private const val SRC_DEST = "ocm-dest"
+        private const val SRC_STOPS = "ocm-stops"
         private const val LAYER_REMAIN = "ocm-remain-l"
         private const val LAYER_DONE = "ocm-done-l"
         private const val LAYER_ALTS = "ocm-alts-l"
@@ -597,8 +724,20 @@ class MapLibreDashController(
         private const val LAYER_ME = "ocm-me-l"
         private const val LAYER_PINS = "ocm-pins-l"
         private const val LAYER_DEST = "ocm-dest-l"
+        private const val LAYER_STOPS = "ocm-stops-l"
         private const val LAYER_BUILDINGS = "ocm-buildings-3d"
         private const val IMG_ME = "ocm-me-arrow"
         private const val IMG_DEST = "ocm-dest-pin"
+        private const val IMG_PIN = "ocm-place-pin"
+        private const val IMG_PIN_FAV = "ocm-place-pin-fav"
+        private const val ME_SIZE = 0.9f
+        private const val DEST_SIZE = 1f
+        private const val PIN_SIZE = 0.8f
+        private const val STOP_RADIUS = 6.5f
+        private const val STOP_EDGE = 2.5f
+        private const val ROUTE_WIDTH = 6.5f
+        private const val DONE_WIDTH = 5.5f
+        private const val ALT_WIDTH = 5f
+        private const val TODEST_WIDTH = 3.5f
     }
 }

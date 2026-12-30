@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dialogs of the maintenance page: title, help, fields, then full-width buttons. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:id="@+id/dlg_title"
+            style="@style/SettingTitle"
+            android:textSize="21sp" />
+
+        <TextView
+            android:id="@+id/dlg_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/dlg_fields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dlg_primary"
+            style="@style/Widget.OpenCfMoto.Button.Connect"
+            android:layout_width="match_parent"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dlg_second"
+            style="@style/Widget.OpenCfMoto.Button.Outlined"
+            android:layout_width="match_parent"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/dlg_danger"
+            style="@style/Widget.OpenCfMoto.Button.Outlined"
+            android:layout_width="match_parent"
+            android:textColor="@color/status_error"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

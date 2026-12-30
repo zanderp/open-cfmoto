@@ -1,165 +1,287 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Screen margins: a live sketch of the dash on top, one slider per edge below. Changes apply as
+     you drag, so there is no Done button — the back arrow is enough. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/margins_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="24dp">
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageButton
+            android:id="@+id/margins_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
             android:text="@string/margins_screen_margins"
             android:textColor="@color/text_primary"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="12dp"
-            android:text="@string/margins_inset_android_auto_from_each_edge_of_the_dash_pi"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/tv_margins_summary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/margins_top"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <SeekBar
-                android:id="@+id/seek_margin_top"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="200" />
-            <TextView
-                android:id="@+id/tv_margin_top"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="@string/margins_0"
-                android:textColor="@color/text_primary" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/margins_bottom"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <SeekBar
-                android:id="@+id/seek_margin_bottom"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="200" />
-            <TextView
-                android:id="@+id/tv_margin_bottom"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="@string/margins_0"
-                android:textColor="@color/text_primary" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/margins_left"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <SeekBar
-                android:id="@+id/seek_margin_left"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="200" />
-            <TextView
-                android:id="@+id/tv_margin_left"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="@string/margins_0"
-                android:textColor="@color/text_primary" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/margins_right"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <SeekBar
-                android:id="@+id/seek_margin_right"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:max="200" />
-            <TextView
-                android:id="@+id/tv_margin_right"
-                android:layout_width="40dp"
-                android:layout_height="wrap_content"
-                android:gravity="end"
-                android:text="@string/margins_0"
-                android:textColor="@color/text_primary" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_margins_reset"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/margins_reset_to_profile_default" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_margins_done"
-            style="@style/Widget.OpenCfMoto.Segment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/about_done" />
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
     </LinearLayout>
-</ScrollView>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/PageBody"
+                android:layout_marginTop="4dp"
+                android:text="@string/margins_inset_android_auto_from_each_edge_of_the_dash_pi"
+                android:textSize="15sp" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <dev.zanderp.opencfmoto.MarginsPreviewView
+                        android:id="@+id/margins_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/tv_margins_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        style="@style/SettingBlock"
+                        android:clipToPadding="false"
+                        android:paddingBottom="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/SettingTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:labelFor="@id/seek_margin_top"
+                                android:text="@string/margins_top" />
+
+                            <TextView
+                                android:id="@+id/tv_margin_top"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/margins_0"
+                                android:textColor="@color/accent_dark"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/seek_margin_top"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="-16dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginEnd="-16dp"
+                            android:max="200"
+                            android:minHeight="40dp"
+                            android:progressBackgroundTint="@color/text_secondary"
+                            android:progressTint="@color/accent"
+                            android:thumbTint="@color/accent" />
+                    </LinearLayout>
+
+                    <View style="@style/RowDivider" />
+
+                    <LinearLayout
+                        style="@style/SettingBlock"
+                        android:clipToPadding="false"
+                        android:paddingBottom="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/SettingTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:labelFor="@id/seek_margin_bottom"
+                                android:text="@string/margins_bottom" />
+
+                            <TextView
+                                android:id="@+id/tv_margin_bottom"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/margins_0"
+                                android:textColor="@color/accent_dark"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/seek_margin_bottom"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="-16dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginEnd="-16dp"
+                            android:max="200"
+                            android:minHeight="40dp"
+                            android:progressBackgroundTint="@color/text_secondary"
+                            android:progressTint="@color/accent"
+                            android:thumbTint="@color/accent" />
+                    </LinearLayout>
+
+                    <View style="@style/RowDivider" />
+
+                    <LinearLayout
+                        style="@style/SettingBlock"
+                        android:clipToPadding="false"
+                        android:paddingBottom="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/SettingTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:labelFor="@id/seek_margin_left"
+                                android:text="@string/margins_left" />
+
+                            <TextView
+                                android:id="@+id/tv_margin_left"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/margins_0"
+                                android:textColor="@color/accent_dark"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/seek_margin_left"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="-16dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginEnd="-16dp"
+                            android:max="200"
+                            android:minHeight="40dp"
+                            android:progressBackgroundTint="@color/text_secondary"
+                            android:progressTint="@color/accent"
+                            android:thumbTint="@color/accent" />
+                    </LinearLayout>
+
+                    <View style="@style/RowDivider" />
+
+                    <LinearLayout
+                        style="@style/SettingBlock"
+                        android:clipToPadding="false"
+                        android:paddingBottom="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/SettingTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:labelFor="@id/seek_margin_right"
+                                android:text="@string/margins_right" />
+
+                            <TextView
+                                android:id="@+id/tv_margin_right"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/margins_0"
+                                android:textColor="@color/accent_dark"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/seek_margin_right"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="-16dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginEnd="-16dp"
+                            android:max="200"
+                            android:minHeight="40dp"
+                            android:progressBackgroundTint="@color/text_secondary"
+                            android:progressTint="@color/accent"
+                            android:thumbTint="@color/accent" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_margins_reset"
+                style="@style/Widget.OpenCfMoto.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/margins_reset_to_profile_default" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

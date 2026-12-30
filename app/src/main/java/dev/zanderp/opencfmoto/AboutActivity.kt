@@ -7,9 +7,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,7 +20,7 @@ class AboutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_about)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.about_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -29,7 +29,7 @@ class AboutActivity : AppCompatActivity() {
         }
 
         findViewById<TextView>(R.id.about_version).text =
-            "Version ${BuildConfig.VERSION_NAME}  ·  build ${BuildConfig.VERSION_CODE}"
+            getString(R.string.about_version_fmt, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         findViewById<MaterialButton>(R.id.btn_about_website).setOnClickListener {
             openUrl(URL_WEBSITE)
@@ -46,24 +46,27 @@ class AboutActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btn_about_license).setOnClickListener {
             openUrl(URL_NOTICE)
         }
-        findViewById<MaterialButton>(R.id.btn_about_done).setOnClickListener { finish() }
+        findViewById<View>(R.id.about_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
     }
 
     private fun openUrl(url: String) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
-            Toast.makeText(this, "Couldn't open link", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.about_link_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
     companion object {
         private const val URL_WEBSITE = "https://alexandru.rocks"
-        private const val URL_GITHUB = "https://github.com/zanderp/open-cfmoto"
+        private const val URL_GITHUB = "https://github.com/TISEPSE/cf-liberty"
         private const val URL_DISCORD = "https://discord.gg/KNTjJhmFZ6"
         const val URL_KOFI = "https://ko-fi.com/alexandrupopa"
         private const val URL_NOTICE =
-            "https://github.com/zanderp/open-cfmoto/blob/main/NOTICE"
+            "https://github.com/TISEPSE/cf-liberty/blob/ui-redesign/NOTICE"
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, AboutActivity::class.java))

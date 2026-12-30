@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Maintenance and fuel: odometer, tank, what is due, what was done. UpkeepActivity fills it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/upkeep_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    tools:context=".UpkeepActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <ImageButton
+            android:id="@+id/upkeep_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ob_back"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/upkeep_title"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp" />
+
+        <Space
+            android:layout_width="48dp"
+            android:layout_height="48dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <include
+                    android:id="@+id/upkeep_odo"
+                    layout="@layout/item_upkeep_row" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/upkeep_fuel" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        style="@style/SettingBlock"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/upkeep_fuel_title"
+                            style="@style/SettingTitle"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:id="@+id/upkeep_fuel_desc"
+                            style="@style/SettingDesc" />
+
+                        <ProgressBar
+                            android:id="@+id/upkeep_fuel_bar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="8dp"
+                            android:layout_marginTop="14dp"
+                            android:importantForAccessibility="no"
+                            android:progressDrawable="@drawable/bar_fuel" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/upkeep_filled"
+                            style="@style/Widget.OpenCfMoto.Button.Connect"
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/upkeep_fuel_filled" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/upkeep_stations"
+                            style="@style/Widget.OpenCfMoto.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:text="@string/upkeep_fuel_stations" />
+                    </LinearLayout>
+
+                    <View style="@style/RowDivider" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/upkeep_remind"
+                        style="@style/Widget.OpenCfMoto.Button.Row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/SectionLabel"
+                android:text="@string/upkeep_tasks" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/upkeep_tasks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <View style="@style/RowDivider" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/upkeep_add"
+                        style="@style/Widget.OpenCfMoto.Button.Row"
+                        android:text="@string/upkeep_add" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/SettingDesc"
+                android:layout_marginTop="10dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/upkeep_source" />
+
+            <TextView
+                android:id="@+id/upkeep_log_label"
+                style="@style/SectionLabel"
+                android:text="@string/upkeep_log" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/upkeep_log_card"
+                style="@style/Card.OpenCfMoto.Rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/upkeep_log"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

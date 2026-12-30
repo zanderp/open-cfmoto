@@ -5,7 +5,7 @@
     <string name="about_copyright_body">Întreținut de Alexandru (zanderp). Software liber sub GNU AGPL v3 sau ulterior — vezi LICENSE și NOTICE din repository pentru textul complet de copyright și atribuire.</string>
     <string name="about_license_body">Poți folosi, studia, partaja și modifica această aplicație sub AGPL. Dacă redistribui o versiune modificată (inclusiv ca serviciu pe rețea), trebuie să oferi sursa completă corespunzătoare sub aceeași licență.</string>
     <string name="about_credits">Construit pe linia comunității open-cfmoto:\n\n• dcoletto / coletz — QR &amp; EasyConn original\n• BojanJ — integrare receptor Android Auto\n• richardbizik — suport 1000 MT‑X\n• ionutradu252 / open-cflink — butoane ghidon, margini, reconectare &amp; polish\n• eugen0309 — Wi‑Fi Direct / CL‑C450\n• headunit-revived — stivă de proiecție Android Auto (AGPL)\n\nȘi tuturor celor care au testat pe moto, au trimis loguri și au raportat probleme.</string>
-    <string name="about_disclaimer">OpenCfMoto este un proiect comunitar independent. Nu este afiliat, susținut sau sponsorizat de CFMOTO, Carbit, Google, Android Auto sau alte mărci cu borduri EasyConnect (inclusiv Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli și Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto și mărcile aferente aparțin deținătorilor lor. Folosești pe propria răspundere — setează traseul înainte să pleci.</string>
+    <string name="about_disclaimer">CF Liberty este un proiect comunitar independent. Nu este afiliat, susținut sau sponsorizat de CFMOTO, Carbit, Google, Android Auto sau alte mărci cu borduri EasyConnect (inclusiv Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli și Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto și mărcile aferente aparțin deținătorilor lor. Folosești pe propria răspundere — setează traseul înainte să pleci.</string>
     <string name="supported_bikes_intro">Funcționează cu CFMoto MotoPlay / EasyConnect și alte borduri pe framework Carbit care arată un QR de asociere. Nu e nevoie de T‑BOX. SUA și internațional — dacă vezi QR-ul, încearcă Conectează.</string>
     <string name="supported_bikes_confirmed_title">Confirmate cu OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nAltele: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -81,7 +81,6 @@
     <string name="res_save">Salvează</string>
     <string name="garage_garage">Garaj</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Fiecare moto are propriul nume, poză, potrivire ecran, rezoluție, mod alimentare și mapare butoane. Atinge o moto ca să o activezi sau să o editezi.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Nicio moto încă.\nScanează QR-ul de pe bord sau introdu manual numele Wi‑Fi + parola (TRK).</string>
     <string name="garage_scan_new_bike">Scanează moto nouă</string>
     <string name="garage_enter_wi_fi_manually">Introdu Wi‑Fi manual</string>
     <string name="gpx_map">Hartă</string>
@@ -102,8 +101,6 @@
     <string name="gpx_project_gpx">Proiectează GPX</string>
     <string name="gpx_map_settings">Setări hartă</string>
     <string name="gpx_units">Unități</string>
-    <string name="gpx_metric">Metric</string>
-    <string name="gpx_imperial">Imperial</string>
     <string name="gpx_voice_prompts">Indicații vocale</string>
     <string name="gpx_on">Pornit</string>
     <string name="gpx_next_stop_details">Detalii următoarea oprire</string>
@@ -115,16 +112,10 @@
     <string name="gpx_forest">Pădure</string>
     <string name="gpx_3d_buildings">Clădiri 3D</string>
     <string name="gpx_route_mode">Mod traseu</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Rapid = drumuri cele mai scurte. Distracție = mai șerpuite. Circuit = du-te undeva și întoarce-te acasă.</string>
     <string name="gpx_fast">Rapid</string>
     <string name="gpx_fun">Distracție</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Evită taxele</string>
     <string name="gpx_avoid_highways">Evită autostrăzile</string>
-    <string name="gpx_fun_circuit_length">Lungime circuit distractiv</string>
-    <string name="gpx_30_km">30 km</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Hărți offline</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Descarcă o zonă ca să mergi fără internet — ca zonele offline din Google Maps. Fă-o pe Wi‑Fi de acasă; Wi‑Fi-ul de pe moto nu are internet.</string>
     <string name="gpx_detail">Detaliu</string>
@@ -145,7 +136,6 @@
     <string name="gpx_mark_parking_here">Marchează parcarea aici</string>
     <string name="gpx_to_parked_bike">Spre moto parcată</string>
     <string name="gpx_clear_parked_spot">Șterge locul de parcare</string>
-    <string name="gpx_set_home_here">Setează Acasă aici</string>
     <string name="gpx_navigate_home">Navighează Acasă</string>
     <string name="gpx_download_roadside_poi">Descarcă POI de pe traseu</string>
     <string name="gpx_export_map_data">Exportă date hartă…</string>
@@ -173,7 +163,7 @@
     <string name="main_search_a_place_or_address">Caută un loc sau o adresă…</string>
     <string name="main_go">Go</string>
     <string name="main_rider_tips">Sfaturi pentru rider</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Conectează — pornește Android Auto pe bord (devine Oprește cât ești conectat).\n• Hartă — harta OpenCfMoto / GPX (nu Google Maps). Oglindă — proiectează ecranul telefonului.\n• Cât ești conectat, Hartă / Oglindă comută ce se vede pe bord.\n• Vedere bord &amp; Comenzi — HUD pe telefon și D-pad / ghidon.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Conectează — pornește Android Auto pe bord (devine Oprește cât ești conectat).\n• Hartă — harta CF Liberty / GPX (nu Google Maps). Oglindă — proiectează ecranul telefonului.\n• Cât ești conectat, Hartă / Oglindă comută ce se vede pe bord.\n• Vedere bord &amp; Comenzi — HUD pe telefon și D-pad / ghidon.</string>
     <string name="main_about_credits">Despre &amp; credite</string>
     <string name="main_check_for_update">Verifică actualizare</string>
     <string name="main_report_a_problem">Raportează o problemă</string>
@@ -196,7 +186,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Configurare o singură dată ca Android Auto să poată proiecta pe bordul CFMoto, plus opțiuni de afișaj și baterie.</string>
     <string name="setup_get_started">Începe</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto rulează Maps/Waze. OpenCfMoto îi transmite ecranul pe moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto rulează Maps/Waze. CF Liberty îi transmite ecranul pe moto.</string>
     <string name="setup_install_android_auto">Instalează Android Auto</string>
     <string name="setup_2_permissions">2. Permisiuni</string>
     <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Cameră (scanează QR-ul de pe bord), Locație (conectare la Wi‑Fi-ul moto), Notificări (rămâne activ cât mergi).</string>
@@ -301,13 +291,6 @@
     <string name="trips_next_day">Ziua următoare</string>
     <string name="trips_today">Azi</string>
     <string name="trips_no_rides_this_day">Niciun tur în această zi.</string>
-    <string name="dashset_settings">Setări</string>
-    <string name="dashset_theme">Temă</string>
-    <string name="dashset_next_stop">Următoarea oprire</string>
-    <string name="dashset_auto_finish">Închidere automată</string>
-    <string name="dashset_chrome">Aspect</string>
-    <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Lungime scenică legacy (nefolosită — Circuit = dus-întors)</string>
     <string name="dash_search_here">Caută aici</string>
     <string name="dash_next_maneuver">Următoarea manevră</string>
     <string name="dash_time">TIMP</string>
@@ -333,7 +316,6 @@
     <string name="dash_end_navigation">Oprește navigarea</string>
     <string name="dash_go_home">Du-te Acasă</string>
     <string name="dash_recenter_recalc">Recentrază / Recalculează</string>
-    <string name="dash_record_ride">Înregistrează turul</string>
     <string name="dash_follow">Urmărește</string>
     <string name="dash_heading_up">Direcție în sus</string>
     <string name="dash_close">Închide</string>
@@ -373,15 +355,15 @@
     <string name="main_rival_title">Aplicația oficială CFMoto blochează conexiunea</string>
     <string name="main_bike_search_hint">Căutare pe bord — tastează aici</string>
     <string name="notif_aa_channel">Receptor Android Auto</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Reconectare la bordul moto…</string>
     <string name="notif_aa_receiving">Primește Android Auto pentru bord — atinge ca să deschizi</string>
     <string name="notif_bike_reconnected">Moto reconectată</string>
     <string name="notif_tap_resume">Atinge ca să reiei proiecția pe bord</string>
-    <string name="notif_map_title">Hartă OpenCfMoto</string>
+    <string name="notif_map_title">Hartă CF Liberty</string>
     <string name="notif_map_text">Hartă pe bord — ghidonul folosește maparea ta de butoane</string>
     <string name="notif_mirror_channel">Oglindire ecran</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Oglindește ecranul pe moto</string>
     <string name="notif_media_channel">Control butoane moto</string>
     <string name="notif_media_title">Control Android Auto</string>
@@ -413,7 +395,7 @@
 
     <string name="setup_privacy">Confidențialitate</string>
     <string name="setup_anonymous_telemetry">Rapoarte anonime de utilizare &amp; crash</string>
-    <string name="setup_anonymous_telemetry_desc">Trimite un id aleatoriu de dispozitiv, versiunea aplicației și (dacă e cazul) text de crash/eroare către proiectul OpenCfMoto, ca să vedem cam câte telefoane folosesc aplicația și să reparăm crash-uri. Fără cont, fără trasee GPS, fără parole Wi‑Fi, fără numele moto. Oprit = nu se încarcă nimic.</string>
+    <string name="setup_anonymous_telemetry_desc">Trimite un id aleatoriu de dispozitiv, versiunea aplicației și (dacă e cazul) text de crash/eroare către proiectul CF Liberty, ca să vedem cam câte telefoane folosesc aplicația și să reparăm crash-uri. Fără cont, fără trasee GPS, fără parole Wi‑Fi, fără numele moto. Oprit = nu se încarcă nimic.</string>
     <string name="setup_anonymous_telemetry_on">Pornit — ping-uri &amp; crash-uri anonime</string>
     <string name="setup_anonymous_telemetry_off">Oprit — nu se încarcă nimic</string>
     <string name="setup_anonymous_id">Id anonim: %1$s</string>

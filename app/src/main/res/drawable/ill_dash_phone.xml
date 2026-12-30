@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding illustration: the bike dash showing navigation above a phone on Wi‑Fi, over a soft
+     cyan glow (same idea as the reference app's MotoPlay screen, drawn from scratch). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="240dp"
+    android:height="200dp"
+    android:viewportWidth="240"
+    android:viewportHeight="200">
+
+    <!-- Glow -->
+    <path android:pathData="M120,125m-95,0a95,95 0,1 1,190 0a95,95 0,1 1,-190 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="120"
+                android:centerY="125"
+                android:endColor="#0016BEE8"
+                android:gradientRadius="95"
+                android:startColor="#4016BEE8"
+                android:type="radial" />
+        </aapt:attr>
+    </path>
+
+    <!-- Dash -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,14H176A14,14 0,0 1,190 28V82A14,14 0,0 1,176 96H64A14,14 0,0 1,50 82V28A14,14 0,0 1,64 14Z"
+        android:strokeWidth="3"
+        android:strokeColor="#1D1F23" />
+    <path
+        android:fillColor="#EEF0F3"
+        android:pathData="M68,24H172A8,8 0,0 1,180 32V78A8,8 0,0 1,172 86H68A8,8 0,0 1,60 78V32A8,8 0,0 1,68 24Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M60,70C90,62 100,40 130,44S170,30 180,34"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M96,86L121,24"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#16BEE8"
+        android:pathData="M120,55m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M120,48L125,61L120,58L115,61Z" />
+
+    <!-- Phone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M107,110H133A9,9 0,0 1,142 119V181A9,9 0,0 1,133 190H107A9,9 0,0 1,98 181V119A9,9 0,0 1,107 110Z"
+        android:strokeWidth="3"
+        android:strokeColor="#1D1F23" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M115,117H125"
+        android:strokeWidth="3"
+        android:strokeColor="#1D1F23"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M110,147A14,14 0,0 1,130 147"
+        android:strokeWidth="2.5"
+        android:strokeColor="#8A9099"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M114,152A8,8 0,0 1,126 152"
+        android:strokeWidth="2.5"
+        android:strokeColor="#8A9099"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#8A9099"
+        android:pathData="M120,157m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M114,183H126"
+        android:strokeWidth="2"
+        android:strokeColor="#1D1F23"
+        android:strokeLineCap="round" />
+</vector>

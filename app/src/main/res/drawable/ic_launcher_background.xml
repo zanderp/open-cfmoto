@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- App icon background: soft white-to-cool-grey, like the reference app's light screens. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,11 +9,11 @@
         android:pathData="M0,0h108v108h-108z">
         <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
             <gradient
-                android:startColor="#FF7A33"
-                android:endColor="#E24E12"
+                android:startColor="#FFFFFF"
+                android:endColor="#D6E6EF"
                 android:startX="0"
                 android:startY="0"
-                android:endX="108"
+                android:endX="0"
                 android:endY="108"
                 android:type="linear" />
         </aapt:attr>

@@ -50,6 +50,11 @@ object AppSettings {
     fun setLogTrips(ctx: Context, on: Boolean) =
         prefs(ctx).edit().putBoolean(KEY_LOG_TRIPS, on).apply()
 
+    /** Remember where the bike is when its screen goes off ([AutoPark]). */
+    fun autoPark(ctx: Context): Boolean = prefs(ctx).getBoolean("auto_park", true)
+    fun setAutoPark(ctx: Context, on: Boolean) =
+        prefs(ctx).edit().putBoolean("auto_park", on).apply()
+
     fun forceNonTouch(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_FORCE_NON_TOUCH, false)
     fun setForceNonTouch(ctx: Context, on: Boolean) {
         val e = prefs(ctx).edit().putBoolean(KEY_FORCE_NON_TOUCH, on)
@@ -168,10 +173,10 @@ object AppSettings {
 }
 
 /** How to join the bike Wi‑Fi. [AUTO] prefers AP when the QR advertises it, else P2P. */
-enum class WifiTransport(val id: String, val label: String) {
-    AUTO("auto", "Auto (from QR)"),
-    AP("ap", "Force Wi‑Fi AP"),
-    P2P("p2p", "Force Wi‑Fi Direct"),
+enum class WifiTransport(val id: String, val label: String, @androidx.annotation.StringRes val labelRes: Int) {
+    AUTO("auto", "Auto (from QR)", R.string.pref_transport_auto),
+    AP("ap", "Force Wi‑Fi AP", R.string.pref_transport_ap),
+    P2P("p2p", "Force Wi‑Fi Direct", R.string.pref_transport_p2p),
     ;
 
     companion object {

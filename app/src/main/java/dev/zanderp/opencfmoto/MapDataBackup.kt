@@ -38,8 +38,7 @@ object MapDataBackup {
                 .put("mapTheme", NightPrefs.theme(context).name)
                 .put("routeMode", MapPrefs.routeMode(context).name)
                 .put("avoidTolls", MapPrefs.avoidTolls(context))
-                .put("avoidHighways", MapPrefs.avoidHighways(context))
-                .put("funCircuitKm", MapPrefs.funCircuitKm(context)),
+                .put("avoidHighways", MapPrefs.avoidHighways(context)),
         )
         root.put("favorites", placesArray(MapPlaces.favorites(context)))
         root.put("markers", placesArray(MapPlaces.markers(context)))
@@ -53,14 +52,14 @@ object MapDataBackup {
         val root = try {
             JSONObject(json.trim().removePrefix("\uFEFF"))
         } catch (e: Exception) {
-            return Result(false, "Not valid JSON: ${e.message}")
+            return Result(false, context.getString(R.string.backup_not_json, e.message))
         }
         if (root.optString("format") != FORMAT) {
-            return Result(false, "Not an OpenCfMoto map file")
+            return Result(false, context.getString(R.string.mapbackup_wrong_format))
         }
         val ver = root.optInt("version", 0)
         if (ver < 1 || ver > VERSION) {
-            return Result(false, "Unsupported map backup version $ver")
+            return Result(false, context.getString(R.string.mapbackup_wrong_version, ver))
         }
         try {
             root.optJSONObject("prefs")?.let { p ->
@@ -84,7 +83,6 @@ object MapDataBackup {
                 }
                 if (p.has("avoidTolls")) MapPrefs.setAvoidTolls(context, p.optBoolean("avoidTolls"))
                 if (p.has("avoidHighways")) MapPrefs.setAvoidHighways(context, p.optBoolean("avoidHighways"))
-                if (p.has("funCircuitKm")) MapPrefs.setFunCircuitKm(context, p.optInt("funCircuitKm", 60))
             }
             MapPlaces.replaceAll(
                 context,
@@ -95,13 +93,13 @@ object MapDataBackup {
                 home = root.optJSONObject("home")?.let { parsePlace(it) },
             )
         } catch (e: Exception) {
-            return Result(false, "Import failed: ${e.message}")
+            return Result(false, context.getString(R.string.setup_import_failed, e.message))
         }
-        return Result(true, "Map data imported")
+        return Result(true, context.getString(R.string.mapbackup_imported))
     }
 
     fun suggestedFileName(): String =
-        "OpenCfMoto-map-${SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())}.json"
+        "CFLiberty-map-${SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())}.json"
 
     private fun placesArray(list: List<MapPlace>): JSONArray {
         val arr = JSONArray()

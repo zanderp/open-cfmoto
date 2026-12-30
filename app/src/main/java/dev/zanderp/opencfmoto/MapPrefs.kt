@@ -35,11 +35,11 @@ object MapPrefs {
     private const val KEY_AUTO_FINISH = "auto_finish_arrive"
     private const val KEY_CHROME = "chrome"
     private const val KEY_BUILDINGS_3D = "buildings_3d"
+    private const val KEY_BIKE_CLASSIC_MAP = "bike_classic_map"
     private const val KEY_ORS_KEY = "ors_api_key"
     private const val KEY_ROUTE_MODE = "route_mode"
     private const val KEY_AVOID_TOLLS = "avoid_tolls"
     private const val KEY_AVOID_HIGHWAYS = "avoid_highways"
-    private const val KEY_CIRCUIT_KM = "fun_circuit_km"
 
     private fun prefs(ctx: Context) =
         ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -105,6 +105,16 @@ object MapPrefs {
     }
 
     /**
+     * Fallback for dashes where the vector map misbehaves: draw the bike map with the old
+     * osmdroid raster engine. Off by default; see [DashMapEngine].
+     */
+    fun bikeClassicMap(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BIKE_CLASSIC_MAP, false)
+
+    fun setBikeClassicMap(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_BIKE_CLASSIC_MAP, on).apply()
+    }
+
+    /**
      * Optional personal OpenRouteService API key (free tier). When set, routing uses ORS for
      * reliable road-snapped turn-by-turn instead of the public OSRM demo server.
      */
@@ -135,13 +145,6 @@ object MapPrefs {
         prefs(ctx).edit().putBoolean(KEY_AVOID_HIGHWAYS, on).apply()
     }
 
-    /** Target length for Fun → Create circuit (km). Clamped 20–150. */
-    fun funCircuitKm(ctx: Context): Int =
-        prefs(ctx).getInt(KEY_CIRCUIT_KM, 60).coerceIn(20, 150)
-
-    fun setFunCircuitKm(ctx: Context, km: Int) {
-        prefs(ctx).edit().putInt(KEY_CIRCUIT_KM, km.coerceIn(20, 150)).apply()
-    }
 
     /** Snapshot used by [OfflineRouter] for every route request. */
     fun routeOptions(ctx: Context): RouteOptions = RouteOptions(
@@ -149,7 +152,6 @@ object MapPrefs {
         avoidTolls = avoidTolls(ctx),
         avoidHighways = avoidHighways(ctx),
         maxAlternatives = 4,
-        circuitKm = funCircuitKm(ctx),
     )
 }
 
@@ -160,7 +162,6 @@ data class RouteOptions(
     val avoidHighways: Boolean = false,
     /** Extra alternatives beyond the primary (OSRM `alternatives=N` → up to N+1 total). */
     val maxAlternatives: Int = 4,
-    val circuitKm: Int = 60,
 ) {
     val wantsAvoids: Boolean get() = avoidTolls || avoidHighways
 }

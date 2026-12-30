@@ -5,7 +5,7 @@
     <string name="about_copyright_body">Onderhouden door Alexandru (zanderp). Gratis software onder de GNU AGPL v3 of hoger — zie LICENTIE en MEDEDELING in de repository voor de volledige copyright- en toeschrijvingstekst.</string>
     <string name="about_license_body">U mag deze app gebruiken, bestuderen, delen en wijzigen onder de AGPL. Als u een gewijzigde versie herdistribueert (ook als netwerkdienst), moet u de volledige bijbehorende bron onder dezelfde licentie aanbieden.</string>
     <string name="about_credits">Gebouwd op de open-cfmoto-gemeenschapslijn:\n\n• dcoletto / coletz — origineel QR- en EasyConn-werk\n• BojanJ — Integratie van Android Auto-ontvangers\n• richardbizik — 1000 MT‑X-ondersteuning\n• ionutradu252 / open-cflink — stuurbediening, marges, opnieuw verbinden en polijsten\n• eugen0309 — Wi‑Fi Direct/CL‑C450-pad\n• Autoradio nieuw leven ingeblazen: Android Auto-projectiestapel (AGPL)\n\nEn iedereen die motoren heeft getest, logs heeft gedeeld en problemen heeft gemeld.</string>
-    <string name="about_disclaimer">OpenCfMoto is een onafhankelijk gemeenschapsproject. Het is niet aangesloten bij, onderschreven door of gesponsord door CFMOTO, Carbit, Google, Android Auto of andere merken die licenties voor dashes in EasyConnect-stijl hebben (waaronder Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli en Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto en gerelateerde merken zijn handelsmerken van hun respectievelijke eigenaren. Gebruik op eigen risico: bepaal uw route voordat u gaat rijden.</string>
+    <string name="about_disclaimer">CF Liberty is een onafhankelijk gemeenschapsproject. Het is niet aangesloten bij, onderschreven door of gesponsord door CFMOTO, Carbit, Google, Android Auto of andere merken die licenties voor dashes in EasyConnect-stijl hebben (waaronder Voge, Zontes, Moto Morini, Benelli, QJ Motor, Morbidelli en Longjia). CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto en gerelateerde merken zijn handelsmerken van hun respectievelijke eigenaren. Gebruik op eigen risico: bepaal uw route voordat u gaat rijden.</string>
     <string name="supported_bikes_intro">Werkt met CFMoto MotoPlay / EasyConnect en andere Carbit-framework-streepjes die een koppelings-QR weergeven. Geen T-BOX vereist. Amerikaans en internationaal: probeer Connect als u de QR ziet.</string>
     <string name="supported_bikes_confirmed_title">Bevestigd met OpenCfMoto</string>
     <string name="supported_bikes_confirmed">CFMoto: 800MT (MT‑X / Explore / Explore GT) · 1000 MT‑X · 800NK (US CRCP) · 800NK Advanced · 675NK · 700MT Adventure · 450MT · 450SR (+ SR‑S / TC) · 450CL‑C / CL‑C450 · 450NK · 150SC scooter · CFORCE 850 / 1000 · GOES Terrox 1000 / Gladiator G3 1000\nOverig: Voge DS800 Rally / DS900X · Moto Morini X-Cape 649 / 700 / Seiemmezzo · Benelli TRK 702 / 702X · Rieju 307 · Zontes 125X · Morbidelli T1002VX / T352X · QJ Motor SRK800RR / SRK450RR / SRK250RD / SRT 600 / SRV600</string>
@@ -81,7 +81,6 @@
     <string name="res_save">Redden</string>
     <string name="garage_garage">Garage</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Elke motor behoudt zijn eigen naam, foto, schermpasvorm, resolutie, energiemodus en knoptoewijzing. Tik op een motor om deze actief te maken of te bewerken.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Nog geen motoren.\nScan uw dashboard-QR of voer Wi‑Fi-naam en wachtwoord (TRK) in.</string>
     <string name="garage_scan_new_bike">Nieuwe motor scannen</string>
     <string name="garage_enter_wi_fi_manually">Voer Wi‑Fi handmatig in</string>
     <string name="gpx_map">Kaart</string>
@@ -102,8 +101,6 @@
     <string name="gpx_project_gpx">Project-GPX</string>
     <string name="gpx_map_settings">Kaartinstellingen</string>
     <string name="gpx_units">Eenheden</string>
-    <string name="gpx_metric">Metrisch</string>
-    <string name="gpx_imperial">Imperiaal</string>
     <string name="gpx_voice_prompts">Gesproken aanwijzingen</string>
     <string name="gpx_on">Op</string>
     <string name="gpx_next_stop_details">Gegevens volgende stop</string>
@@ -115,16 +112,10 @@
     <string name="gpx_forest">Woud</string>
     <string name="gpx_3d_buildings">3D gebouwen</string>
     <string name="gpx_route_mode">Routemodus</string>
-    <string name="gpx_fast_quickest_roads_fun_twistier_circuit_go_to_a">Snel = snelste wegen. Leuk = bochtiger. Circuit = naar een plaats gaan en naar huis terugkeren.</string>
     <string name="gpx_fast">Snel</string>
     <string name="gpx_fun">Plezier</string>
-    <string name="gpx_circuit">Circuit</string>
     <string name="gpx_avoid_tolls">Vermijd tol</string>
     <string name="gpx_avoid_highways">Vermijd snelwegen</string>
-    <string name="gpx_fun_circuit_length">Leuke circuitlengte</string>
-    <string name="gpx_30_km">30 kilometer</string>
-    <string name="gpx_60_km">60 km</string>
-    <string name="gpx_100_km">100 km</string>
     <string name="gpx_offline_maps">Offline kaarten</string>
     <string name="gpx_download_an_area_to_ride_without_a_connection_li">Download een gebied om zonder verbinding te rijden, zoals offline gebieden van Google Maps. Doe het via wifi thuis; motor Wi‑Fi heeft geen internet.</string>
     <string name="gpx_detail">Detail</string>
@@ -145,7 +136,6 @@
     <string name="gpx_mark_parking_here">Markeer hier de parkeerplaats</string>
     <string name="gpx_to_parked_bike">Naar geparkeerde motor</string>
     <string name="gpx_clear_parked_spot">Duidelijke parkeerplaats</string>
-    <string name="gpx_set_home_here">Stel hier Thuis in</string>
     <string name="gpx_navigate_home">Navigeer naar huis</string>
     <string name="gpx_download_roadside_poi">POI langs de weg downloaden</string>
     <string name="gpx_export_map_data">Kaartgegevens exporteren…</string>
@@ -173,7 +163,7 @@
     <string name="main_search_a_place_or_address">Zoek een plaats of adres…</string>
     <string name="main_go">Gaan</string>
     <string name="main_rider_tips">Tips voor ruiters</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Verbinden: start Android Auto op het dashboard (wordt Stop wanneer gekoppeld).\n• Kaart — OpenCfMoto-kaart / GPX (niet Google Maps). Spiegelen: telefoonscherm casten.\n• Terwijl de verbinding is gemaakt, schakelt Kaart/Spiegel over naar wat het dashboard laat zien.\n• Dashweergave en bedieningselementen: telefoon-HUD en D-pad/stuur.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Verbinden: start Android Auto op het dashboard (wordt Stop wanneer gekoppeld).\n• Kaart — CF Liberty-kaart / GPX (niet Google Maps). Spiegelen: telefoonscherm casten.\n• Terwijl de verbinding is gemaakt, schakelt Kaart/Spiegel over naar wat het dashboard laat zien.\n• Dashweergave en bedieningselementen: telefoon-HUD en D-pad/stuur.</string>
     <string name="main_about_credits">Over &amp; kredieten</string>
     <string name="main_check_for_update">Controleer op update</string>
     <string name="main_report_a_problem">Meld een probleem</string>
@@ -196,7 +186,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Een eenmalige installatie zodat Android Auto kan projecteren op uw CFMoto-dashboard, plus weergave- en batterijopties.</string>
     <string name="setup_get_started">Ga aan de slag</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto voert Maps/Waze uit. OpenCfMoto stuurt zijn scherm door naar de motor.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto voert Maps/Waze uit. CF Liberty stuurt zijn scherm door naar de motor.</string>
     <string name="setup_install_android_auto">Installeer Android Auto</string>
     <string name="setup_2_permissions">2. Machtigingen</string>
     <string name="setup_camera_scan_the_dash_qr_location_join_the_bike_w">Camera (scan de QR op het dashboard), Locatie (meld je aan bij de Wi-Fi van de motor), Meldingen (blijf rennen terwijl je motort).</string>
@@ -301,13 +291,6 @@
     <string name="trips_next_day">Volgende dag</string>
     <string name="trips_today">Vandaag</string>
     <string name="trips_no_rides_this_day">Geen ritten deze dag.</string>
-    <string name="dashset_settings">Instellingen</string>
-    <string name="dashset_theme">Thema</string>
-    <string name="dashset_next_stop">Volgende halte</string>
-    <string name="dashset_auto_finish">Automatische voltooiing</string>
-    <string name="dashset_chrome">Chroom</string>
-    <string name="dashset_3d">3D</string>
-    <string name="dashset_legacy_scenic_length_unused_circuit_is_there_and">Legacy landschappelijke lengte (ongebruikt - Circuit is heen en terug)</string>
     <string name="dash_search_here">Zoek hier</string>
     <string name="dash_next_maneuver">Volgende manoeuvre</string>
     <string name="dash_time">TIJD</string>
@@ -333,7 +316,6 @@
     <string name="dash_end_navigation">Navigatie beëindigen</string>
     <string name="dash_go_home">Ga naar huis</string>
     <string name="dash_recenter_recalc">Recenter / Herberekening</string>
-    <string name="dash_record_ride">Rit opnemen</string>
     <string name="dash_follow">Volgen</string>
     <string name="dash_heading_up">Op weg naar boven</string>
     <string name="dash_close">Dichtbij</string>
@@ -373,15 +355,15 @@
     <string name="main_rival_title">De officiële CFMoto-app staat in de weg</string>
     <string name="main_bike_search_hint">Zoektocht naar motordash — typ hier</string>
     <string name="notif_aa_channel">Android Auto-ontvanger</string>
-    <string name="notif_aa_title">OpenCfMoto — Android Auto</string>
+    <string name="notif_aa_title">CF Liberty — Android Auto</string>
     <string name="notif_aa_reconnecting">Opnieuw verbinding maken met het motordashboard…</string>
     <string name="notif_aa_receiving">Android Auto ontvangen voor het motordashboard: tik om te openen</string>
     <string name="notif_bike_reconnected">Motor opnieuw aangesloten</string>
     <string name="notif_tap_resume">Tik om de projectie naar het dashboard te hervatten</string>
-    <string name="notif_map_title">OpenCfMoto-kaart</string>
+    <string name="notif_map_title">CF Liberty-kaart</string>
     <string name="notif_map_text">Kaart op het dashboard - het stuur gebruikt uw knoptoewijzing</string>
     <string name="notif_mirror_channel">Schermspiegeling</string>
-    <string name="notif_mirror_title">OpenCfMoto</string>
+    <string name="notif_mirror_title">CF Liberty</string>
     <string name="notif_mirror_text">Spiegelscherm naar motor</string>
     <string name="notif_media_channel">Bediening van de motorknop</string>
     <string name="notif_media_title">Android Auto-besturing</string>
@@ -412,7 +394,7 @@
     <string name="setup_toast_transport">Wi-Fi-transport: %1$s</string>
     <string name="setup_privacy">Privacy</string>
     <string name="setup_anonymous_telemetry">Anonieme gebruiks- &amp; crashrapporten</string>
-    <string name="setup_anonymous_telemetry_desc">Stuurt een willekeurig apparaat-id, appversie en (indien aanwezig) crash-/fouttekst naar het OpenCfMoto-project zodat we kunnen zien hoeveel telefoons de app gebruiken en crashes kunnen oplossen. Geen account, geen GPS-routes, geen wifi-wachtwoorden, geen motornaam. Uit = er wordt niets geüpload.</string>
+    <string name="setup_anonymous_telemetry_desc">Stuurt een willekeurig apparaat-id, appversie en (indien aanwezig) crash-/fouttekst naar het CF Liberty-project zodat we kunnen zien hoeveel telefoons de app gebruiken en crashes kunnen oplossen. Geen account, geen GPS-routes, geen wifi-wachtwoorden, geen motornaam. Uit = er wordt niets geüpload.</string>
     <string name="setup_anonymous_telemetry_on">Aan — anonieme pings &amp; crashes</string>
     <string name="setup_anonymous_telemetry_off">Uit — niets wordt geüpload</string>
     <string name="setup_anonymous_id">Anoniem id: %1$s</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_vehicle"
+        android:icon="@drawable/ic_moto"
+        android:title="@string/tab_vehicle" />
+    <item
+        android:id="@+id/tab_rides"
+        android:icon="@drawable/ic_tab_route"
+        android:title="@string/tab_rides" />
+    <item
+        android:id="@+id/tab_garage"
+        android:icon="@drawable/ic_tab_garage"
+        android:title="@string/garage_garage" />
+    <item
+        android:id="@+id/tab_me"
+        android:icon="@drawable/ic_tab_me"
+        android:title="@string/tab_me" />
+</menu>

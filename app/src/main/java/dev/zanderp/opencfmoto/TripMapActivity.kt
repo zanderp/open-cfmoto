@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -36,7 +35,7 @@ class TripMapActivity : AppCompatActivity() {
         // osmdroid needs a non-default user agent or OSM tile servers reject the requests.
         Configuration.getInstance().userAgentValue = packageName
 
-        enableEdgeToEdge()
+        enableLightEdgeToEdge()
         setContentView(R.layout.activity_trip_map)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trip_map_root)) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -45,6 +44,10 @@ class TripMapActivity : AppCompatActivity() {
         }
 
         map = findViewById(R.id.map)
+        findViewById<android.view.View>(R.id.trip_map_back).setOnClickListener {
+            it.navHaptic()
+            finish()
+        }
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
         map.setUseDataConnection(true)
@@ -52,7 +55,7 @@ class TripMapActivity : AppCompatActivity() {
         val id = intent.getStringExtra(EXTRA_ID)
         val trip = id?.let { TripStore.get(this, it) }
         if (trip == null) {
-            Toast.makeText(this, "Trip not found", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.trip_not_found, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -73,7 +76,7 @@ class TripMapActivity : AppCompatActivity() {
 
         val line = Polyline(map).apply {
             setPoints(geo)
-            outlinePaint.color = ContextCompat.getColor(this@TripMapActivity, R.color.brand_orange)
+            outlinePaint.color = ContextCompat.getColor(this@TripMapActivity, R.color.accent)
             outlinePaint.strokeWidth = 10f
         }
         map.overlays.add(line)

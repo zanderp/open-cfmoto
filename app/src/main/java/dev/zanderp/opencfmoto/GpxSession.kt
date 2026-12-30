@@ -37,38 +37,57 @@ object GpxSession {
 
     @Volatile private var touchTarget: View? = null
 
-    /** Hub asked the map to build a there-and-back circuit once a destination is set. */
-    @Volatile var pendingCircuit: Boolean = false
+    /** Route already worked out on the phone (start, stops, destination), used as is on Go. */
+    @Volatile var plannedRoute: OsrmRouter.Route? = null
+        private set
+
+    /** Places to pass on the way to [destination], in order. */
+    @Volatile var stops: List<MapPlace> = emptyList()
+        private set
 
     /** Wall-clock when [prepareNavTo] / in-dash Go was last committed (0 = not navigating). */
     @Volatile var navStartedAtMs: Long = 0L
         private set
 
     fun prepareFreeRide(overlays: List<MapPlace> = emptyList()) {
+        TripAutoLog.newRide()
         mode = Mode.FREE_RIDE
         trackFile = null
         trackName = "Free ride"
         destination = null
+        plannedRoute = null
+        stops = emptyList()
         overlayPlaces = overlays
         navStartedAtMs = 0L
         active = true
     }
 
     fun prepareGpx(file: File, displayName: String, overlays: List<MapPlace> = emptyList()) {
+        TripAutoLog.newRide()
         mode = Mode.GPX
         trackFile = file
         trackName = displayName
         destination = null
+        plannedRoute = null
+        stops = emptyList()
         overlayPlaces = overlays
         navStartedAtMs = 0L
         active = true
     }
 
-    fun prepareNavTo(place: MapPlace, overlays: List<MapPlace> = emptyList()) {
+    fun prepareNavTo(
+        place: MapPlace,
+        overlays: List<MapPlace> = emptyList(),
+        route: OsrmRouter.Route? = null,
+        stops: List<MapPlace> = emptyList(),
+    ) {
+        TripAutoLog.newRide()
         mode = Mode.NAV_TO
         trackFile = null
         trackName = place.name
         destination = place
+        plannedRoute = route
+        this.stops = stops
         overlayPlaces = overlays
         navStartedAtMs = System.currentTimeMillis()
         active = true
@@ -80,10 +99,11 @@ object GpxSession {
         trackFile = null
         trackName = ""
         destination = null
+        plannedRoute = null
+        stops = emptyList()
         overlayPlaces = emptyList()
         navStartedAtMs = 0L
         touchTarget = null
-        pendingCircuit = false
     }
 
     /** Finish navigation — drop route, keep map as free ride. */

@@ -6,6 +6,11 @@ package dev.zanderp.opencfmoto
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
 import android.content.res.Configuration
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -14,6 +19,8 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -50,8 +57,15 @@ class GpxDashUi(
     private val isAlive: () -> Boolean,
     /** True when this dash is projected to the bike HUD: hide the phone-only back/Hub chrome. */
     private val projected: Boolean = false,
+    /**
+     * End tapped by the rider: leave the map (the bike back to its own screen, the phone preview
+     * back to the phone's map page). Null keeps the map up in free ride.
+     */
+    private val onRiderEnd: (() -> Unit)? = null,
 ) {
     private val main = Handler(Looper.getMainLooper())
+    /** Dash text in the phone's language (the voice reads some of it too). */
+    private fun tr(@androidx.annotation.StringRes id: Int, vararg args: Any?): String = context.getString(id, *args)
     private var dash: DashMapEngine? = null
     private var voice: GpxVoice? = null
     /** Display cutout / system bar insets — applied to chrome margins, not the map (edge-to-edge). */
@@ -110,6 +124,8 @@ class GpxDashUi(
         var lastSpeedFetchMs = 0L
         var offRouteSinceMs = 0L
         var lastAutoRerouteMs = 0L
+        /** Stops planned on the phone still ahead, in order; dropped once ridden past. */
+        var remainingStops = GpxSession.stops.toMutableList()
         val statusColorNormal = 0xFFC8D0D8.toInt()
         val statusColorOff = 0xFFFF8A80.toInt()
         /** Handlebar focus hint: "end" | "go" | "default" (filled after focus nav arms). */
@@ -130,9 +146,15 @@ class GpxDashUi(
             insets
         }
         ViewCompat.requestApplyInsets(root)
+        root.findViewById<View>(R.id.gpx_hud_bottom)?.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) root.post { placeGauge() }
+        }
         val mapHost = root.findViewById<FrameLayout>(R.id.gpx_map_host)
         val dashLocal = DashMapEngine(context, mapHost).also { dash = it }
         dashLocal.setBuildings3d(buildings3d)
+        // Read at arm's length on the bike: a bigger arrow and pins, a thicker route than the phone's.
+        dashLocal.setMarkerScale(1.3f)
+        dashLocal.setLineScale(1.8f)
         dashLocal.onCreate(null)
         dashLocal.onResume()
 
@@ -163,8 +185,8 @@ class GpxDashUi(
 
         fun applyUnitLabels() {
             lSpeed.text = GpxNav.speedUnitLabel(units)
-            lAlt.text = if (units == MapUnits.IMPERIAL) "ALT ft" else "ALT m"
-            lLimit.text = if (units == MapUnits.IMPERIAL) "LIMIT mph" else "LIMIT"
+            lAlt.text = tr(if (units == MapUnits.IMPERIAL) R.string.dash_alt_ft else R.string.dash_alt_m)
+            lLimit.text = tr(if (units == MapUnits.IMPERIAL) R.string.dash_limit_mph else R.string.dash_limit)
             root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.text = GpxNav.speedUnitLabel(units)
         }
         fun applyMapTheme() {
@@ -174,7 +196,7 @@ class GpxDashUi(
         fun refreshTitle() {
             val nav = liveNav
             titleView.text = when (liveMode) {
-                GpxSession.Mode.FREE_RIDE -> "Free ride"
+                GpxSession.Mode.FREE_RIDE -> tr(R.string.dash_free_ride)
                 GpxSession.Mode.NAV_TO -> "→ ${liveDest?.name ?: GpxSession.trackName}"
                 GpxSession.Mode.GPX -> buildString {
                     append(GpxSession.trackName)
@@ -195,16 +217,17 @@ class GpxDashUi(
             out.addAll(MapPlaces.markers(context))
             out.addAll(MapPlaces.favorites(context))
             track?.waypoints?.forEach { w ->
-                out.add(MapPlace(w.name ?: "Waypoint", w.lat, w.lon, "wpt"))
+                out.add(MapPlace(w.name ?: tr(R.string.dash_waypoint), w.lat, w.lon, "wpt"))
             }
             // Corridor / session-only overlays. Skip stale MapPlaces snapshots
             // (older builds stuffed home/parked/markers into overlayPlaces).
             for (p in GpxSession.overlayPlaces) {
                 if (p.category == "home" || p.category == "pin") continue
-                if (p.name == "Parked" || p.subtitle.contains("Parked", ignoreCase = true)) continue
+                if (p.name == "Parked" || p.name == tr(R.string.dash_parked) || p.subtitle.contains("Parked", ignoreCase = true)) continue
                 out.add(p)
             }
-            lapTimer.gate?.let { out.add(MapPlace("S/F", it.lat, it.lon, "lap")) }
+            lapTimer.gate?.let { out.add(MapPlace(tr(R.string.dash_lap_gate), it.lat, it.lon, "lap")) }
+            out.addAll(remainingStops)
             return out.distinctBy { "${"%.5f".format(it.lat)},${"%.5f".format(it.lon)}|${it.name}" }
         }
         var seenPlacesRev = MapPlaces.revision
@@ -253,22 +276,25 @@ class GpxDashUi(
         }
         fun requestOsrm(from: Location, reason: String) {
             val dest = liveDest ?: return
-            statusView.text = "Routing…"
-            OfflineRouter.routeAsync(
+            statusView.text = tr(R.string.dash_routing)
+            // Through the stops still ahead, so a reroute doesn't skip them.
+            OfflineRouter.routeViaAsync(
                 context,
-                from.latitude, from.longitude, dest.lat, dest.lon,
+                from.latitude, from.longitude,
+                remainingStops.map { it.lat to it.lon },
+                dest.lat, dest.lon,
                 onResult = { route ->
                     main.post {
                         if (!isAlive() || released) return@post
                         applyRoadRoute(route, dest.name)
                         statusView.text =
-                            "Route · ${GpxNav.formatDistance(route.distanceM, units)}"
+                            tr(R.string.dash_route_distance, GpxNav.formatDistance(route.distanceM, units))
                         // Don't announce a "ready" trip that's basically already the pin.
                         val worthAnnounce = route.distanceM >= 150.0
                         if (voiceOn && reason == "recalc" && worthAnnounce) {
-                            voiceLocal.speak("Route updated")
+                            voiceLocal.speak(tr(R.string.dash_v_route_updated))
                         } else if (voiceOn && reason == "start" && worthAnnounce) {
-                            voiceLocal.speak("Route ready")
+                            voiceLocal.speak(tr(R.string.dash_v_route_ready))
                         }
                         log(
                             "[GPX] route $reason ${route.points.size} pts " +
@@ -279,7 +305,7 @@ class GpxDashUi(
                 onError = { err ->
                     main.post {
                         if (!isAlive() || released) return@post
-                        statusView.text = "No road route · straight line"
+                        statusView.text = tr(R.string.dash_no_road_route)
                         log("[GPX] route failed ($reason): $err")
                     }
                 },
@@ -292,8 +318,8 @@ class GpxDashUi(
             arriveCard?.visibility = View.GONE
         }
         fun showArriveCard(destName: String?) {
-            arriveTitle?.text = if (destName.isNullOrBlank()) "You've arrived" else "Arrived · $destName"
-            arriveMeta?.text = "Mark parking, find a spot, or continue free ride"
+            arriveTitle?.text = if (destName.isNullOrBlank()) tr(R.string.dash_you_ve_arrived) else tr(R.string.dash_arrived_at, destName)
+            arriveMeta?.text = tr(R.string.dash_arrive_meta)
             arriveCard?.visibility = View.VISIBLE
             root.findViewById<View>(R.id.gpx_preview_card)?.visibility = View.GONE
         }
@@ -301,9 +327,12 @@ class GpxDashUi(
             if (liveMode == GpxSession.Mode.FREE_RIDE && !offerParking) return
             val arrivedName = liveDest?.name
             GpxSession.finishToFreeRide()
+            // End or arrival: the ride is saved now, the next route starts the next one.
+            TripAutoLog.endRide(context)
             liveMode = GpxSession.Mode.FREE_RIDE
             liveNav = null
             liveDest = null
+            remainingStops.clear()
             navStartDistM = null
             navEngageElapsedRealtime = 0L
             dashLocal.clearRoutes()
@@ -317,7 +346,7 @@ class GpxDashUi(
             statusView.setTextColor(statusColorNormal)
             refreshTitle()
             statusView.text = spoken
-            if (voiceOn && spoken != "Already nearby") voiceLocal.speak(spoken)
+            if (voiceOn && spoken != tr(R.string.dash_already_nearby)) voiceLocal.speak(spoken)
             log("[GPX] finished → free ride")
             if (offerParking) showArriveCard(arrivedName) else hideArriveCard()
             // Drop nav chrome immediately (refreshChrome is declared later in bind()).
@@ -340,7 +369,7 @@ class GpxDashUi(
                     log("[GPX] near dest at nav start (${distM.toInt()}m) — no Arrived sheet")
                     main.post {
                         if (!isAlive() || released) return@post
-                        finishToFreeRideUi("Already nearby", offerParking = false)
+                        finishToFreeRideUi(tr(R.string.dash_already_nearby), offerParking = false)
                     }
                     return false
                 }
@@ -352,8 +381,19 @@ class GpxDashUi(
             if (elapsed < 15_000L && !progressed) return false
             return true
         }
-        val initialRoutePts = track?.points?.takeIf { it.isNotEmpty() }?.map { it.lat to it.lon }
-        if (initialRoutePts != null) {
+        // A route planned on the phone (with its stops) is used as is: no second request at the
+        // first fix.
+        val planned = GpxSession.plannedRoute
+            ?.takeIf { mode == GpxSession.Mode.NAV_TO && liveDest != null && it.points.size >= 2 }
+        if (planned != null) {
+            osrmRequested = true
+            applyRoadRoute(planned, liveDest!!.name)
+            statusView.text = tr(R.string.dash_route_distance, GpxNav.formatDistance(planned.distanceM, units))
+        }
+        val initialRoutePts = (track?.points ?: planned?.points)
+            ?.takeIf { it.isNotEmpty() }
+            ?.map { it.lat to it.lon }
+        if (initialRoutePts != null && planned == null) {
             dashLocal.setRouteRemain(initialRoutePts)
         }
         refreshPins()
@@ -412,31 +452,27 @@ class GpxDashUi(
         val searchStatus = root.findViewById<TextView>(R.id.gpx_search_status)
         val searchResults = root.findViewById<LinearLayout>(R.id.gpx_search_results)
         val searchChips = root.findViewById<LinearLayout>(R.id.gpx_search_chips)
-        val recordBtn = root.findViewById<Button>(R.id.gpx_record)
 
         fun applyPreviewModeChrome() {
             val go = root.findViewById<View>(R.id.gpx_preview_go)
-            val circuit = root.findViewById<View>(R.id.gpx_preview_circuit)
             val home = root.findViewById<View>(R.id.gpx_preview_home)
             val marker = root.findViewById<View>(R.id.gpx_preview_marker)
             val altsHost = root.findViewById<View>(R.id.gpx_preview_alts)?.parent as? View
             if (pinSetupOnly) {
                 // Dropped-pin sheet: Save / Home / Marker / Done only.
                 go?.visibility = View.GONE
-                circuit?.visibility = View.GONE
                 home?.visibility = View.VISIBLE
                 marker?.visibility = View.VISIBLE
                 previewAlts.visibility = View.GONE
                 altsHost?.visibility = View.GONE
-                root.findViewById<TextView>(R.id.gpx_preview_cancel)?.text = "Done"
+                root.findViewById<TextView>(R.id.gpx_preview_cancel)?.text = tr(R.string.dash_done)
             } else {
-                // Trip preview: Go / Save / Circuit / Cancel — Home & Marker are pin-only.
+                // Trip preview: Go / Save / Cancel — Home & Marker are pin-only.
                 go?.visibility = View.VISIBLE
-                circuit?.visibility = View.VISIBLE
                 home?.visibility = View.GONE
                 marker?.visibility = View.GONE
                 altsHost?.visibility = View.VISIBLE
-                root.findViewById<TextView>(R.id.gpx_preview_cancel)?.text = "Cancel"
+                root.findViewById<TextView>(R.id.gpx_preview_cancel)?.text = tr(R.string.dash_cancel)
             }
         }
         fun refreshChrome() {
@@ -451,104 +487,23 @@ class GpxDashUi(
                 applyPreviewModeChrome()
             }
             if (!navigating) {
-                searchPillText.text = pendingPlace?.name?.takeIf { inPreview } ?: "Search here"
+                searchPillText.text = pendingPlace?.name?.takeIf { inPreview } ?: tr(R.string.dash_search_here)
             } else if (maneuverRow.visibility != View.VISIBLE || cueView.text.isNullOrBlank()) {
                 // Never leave an empty black top bar while riding — seed destination until GPS fills turns.
                 maneuverRow.visibility = View.VISIBLE
                 cueIcon.setImageResource(R.drawable.ic_man_arrive)
                 if (cueDist.text.isNullOrBlank() || cueDist.text == "…") cueDist.text = "GPS"
-                cueView.text = "To ${liveDest?.name ?: GpxSession.trackName}"
+                cueView.text = tr(R.string.dash_to, liveDest?.name ?: GpxSession.trackName)
                 laneView.visibility = View.GONE
             }
             lastNavigating = navigating
             adaptChromeLayout(navigating)
         }
-        fun <T> highlight(selected: T, vararg pairs: Pair<Int, T>) {
-            val onColor = ContextCompat.getColor(context, R.color.brand_orange)
-            val onText = ContextCompat.getColor(context, R.color.on_brand)
-            val offColor = ContextCompat.getColor(context, R.color.surface_high)
-            val offText = ContextCompat.getColor(context, R.color.text_primary)
-            for ((id, value) in pairs) {
-                val btn = root.findViewById<MaterialButton>(id) ?: continue
-                val on = value == selected
-                btn.backgroundTintList = ColorStateList.valueOf(if (on) onColor else offColor)
-                btn.setTextColor(if (on) onText else offText)
-            }
-        }
+        /** Menu toggles that say their state: voice, follow, north up. */
         fun refreshSettingsLabels() {
-            highlight(
-                units,
-                R.id.gpx_units_metric to MapUnits.METRIC,
-                R.id.gpx_units_imperial to MapUnits.IMPERIAL,
-            )
-            highlight(
-                NightPrefs.theme(context),
-                R.id.gpx_theme_auto to MapTheme.AUTO,
-                R.id.gpx_theme_day to MapTheme.DAY,
-                R.id.gpx_theme_night to MapTheme.NIGHT,
-            )
-            highlight(
-                voiceOn,
-                R.id.gpx_voice_on to true,
-                R.id.gpx_voice_off to false,
-            )
-            highlight(
-                showNextStop,
-                R.id.gpx_next_stop_on to true,
-                R.id.gpx_next_stop_off to false,
-            )
-            highlight(
-                autoFinish,
-                R.id.gpx_auto_finish_on to true,
-                R.id.gpx_auto_finish_off to false,
-            )
-            highlight(
-                MapPrefs.chrome(context),
-                R.id.gpx_chrome_dark to MapChrome.DARK,
-                R.id.gpx_chrome_black to MapChrome.BLACK,
-                R.id.gpx_chrome_slate to MapChrome.SLATE,
-                R.id.gpx_chrome_forest to MapChrome.FOREST,
-            )
-            highlight(
-                buildings3d,
-                R.id.gpx_buildings_on to true,
-                R.id.gpx_buildings_off to false,
-            )
-            highlight(
-                MapPrefs.routeMode(context),
-                R.id.gpx_route_fast to RouteMode.FAST,
-                R.id.gpx_route_fun to RouteMode.FUN,
-            )
-            highlight(
-                MapPrefs.avoidTolls(context),
-                R.id.gpx_avoid_tolls_on to true,
-                R.id.gpx_avoid_tolls_off to false,
-            )
-            highlight(
-                MapPrefs.avoidHighways(context),
-                R.id.gpx_avoid_hwy_on to true,
-                R.id.gpx_avoid_hwy_off to false,
-            )
-            val circuitKm = when (MapPrefs.funCircuitKm(context)) {
-                in 0..45 -> 30
-                in 46..80 -> 60
-                else -> 100
-            }
-            highlight(
-                circuitKm,
-                R.id.gpx_circuit_30 to 30,
-                R.id.gpx_circuit_60 to 60,
-                R.id.gpx_circuit_100 to 100,
-            )
-            muteBtn.text = if (voiceOn) "Voice on" else "Voice muted"
-            followBtn.text = if (follow) "Follow on" else "Free pan"
-            northBtn.text = if (headingUp) "Heading up" else "North up"
-            recordBtn.text =
-                if (TripLogger.current?.recording == true) "Stop recording" else "Record ride"
-            // Auto-log (Setup ▸ Log trips) already runs while this UI is live; the button is a
-            // manual override for riders who turned that setting off.
-            root.findViewById<Button>(R.id.gpx_create_circuit)?.text = "Circuit"
-            root.findViewById<TextView>(R.id.gpx_preview_circuit)?.text = "Circuit"
+            muteBtn.text = tr(if (voiceOn) R.string.dash_voice_on else R.string.dash_voice_muted)
+            followBtn.text = tr(if (follow) R.string.dash_follow_on else R.string.dash_free_pan)
+            northBtn.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
         }
         fun hideSheets() {
             menuPanel.visibility = View.GONE
@@ -581,19 +536,19 @@ class GpxDashUi(
             showIdle()
             if (projected) {
                 // Presentation / VirtualDisplay has no IME — type on the phone home field.
-                searchInput.hint = "Type on your PHONE keyboard…"
+                searchInput.hint = tr(R.string.dash_type_on_phone_hint)
                 searchInput.isFocusable = false
                 searchInput.isFocusableInTouchMode = false
                 searchStatus.setTextColor(0xFFE65100.toInt())
                 searchStatus.textSize = 16f
-                searchStatus.text = "⌨ Type on PHONE — results show here"
+                searchStatus.text = tr(R.string.dash_type_on_phone_status)
                 if (!DashRemote.requestTypeOnPhone()) {
-                    searchStatus.text = "Open OpenCfMoto on the phone, then type"
+                    searchStatus.text = tr(R.string.dash_open_phone_then_type)
                 } else if (voiceOn) {
-                    try { voiceLocal.speak("Type your search on the phone") } catch (_: Exception) {}
+                    try { voiceLocal.speak(tr(R.string.dash_v_type_on_phone)) } catch (_: Exception) {}
                 }
             } else {
-                searchInput.hint = "Search places or address"
+                searchInput.hint = tr(R.string.dash_search_places_or_address)
                 searchInput.isFocusable = true
                 searchInput.isFocusableInTouchMode = true
                 searchStatus.setTextColor(0xFF5F6368.toInt())
@@ -612,14 +567,14 @@ class GpxDashUi(
                 if (!isAlive() || released) return
                 if (!follow) {
                     follow = true
-                    followBtn.text = "Follow on"
+                    followBtn.text = tr(R.string.dash_follow_on)
                     log("[GPX] auto-recenter (follow on)")
                 }
             }
         }
         fun bumpFreePan() {
             follow = false
-            followBtn.text = "Free pan"
+            followBtn.text = tr(R.string.dash_free_pan)
             main.removeCallbacks(recenter)
             main.postDelayed(recenter, 12_000L)
         }
@@ -650,6 +605,7 @@ class GpxDashUi(
             GpxSession.prepareNavTo(place, GpxSession.overlayPlaces)
             liveMode = GpxSession.Mode.NAV_TO
             liveDest = place
+            remainingStops = mutableListOf()
             destArrivedSpoken = false
             navStartDistM = null
             navEngageElapsedRealtime = android.os.SystemClock.elapsedRealtime()
@@ -664,7 +620,7 @@ class GpxDashUi(
                 osrmRequested = true
                 applyRoadRoute(cached, place.name)
                 statusView.text =
-                    "Route · ${GpxNav.formatDistance(cached.distanceM, units)}"
+                    tr(R.string.dash_route_distance, GpxNav.formatDistance(cached.distanceM, units))
                 lastLoc?.let { loc ->
                     val moving = loc.hasSpeed() && loc.speed > 1.2f
                     val brng = if (loc.hasBearing() && moving) loc.bearing else 0f
@@ -685,14 +641,14 @@ class GpxDashUi(
                 if (loc != null) {
                     requestOsrm(loc, "start")
                 } else {
-                    statusView.text = "GPS… · navigate to ${place.name}"
+                    statusView.text = tr(R.string.dash_gps_navigate_to, place.name)
                     dashLocal.setCenter(place.lat, place.lon, 16.0)
                 }
             }
             refreshTitle()
             refreshChrome()
             onChromeFocus?.invoke("end")
-            if (voiceOn) voiceLocal.speak("Navigating to ${place.name}")
+            if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_navigating_to, place.name))
             log("[GPX] Go → ${place.name} (cached=${cached != null})")
         }
         // Pick which route option is shown highlighted; redraw + refresh the summary/chips.
@@ -723,7 +679,7 @@ class GpxDashUi(
             val isDirect = route.label.equals("Direct", ignoreCase = true) ||
                 route.steps.any { it.roadName.contains("offline", ignoreCase = true) }
             previewMeta.text = buildString {
-                if (isDirect) append("Straight line (no road route) · ")
+                if (isDirect) append(tr(R.string.dash_straight_line)).append(" · ")
                 append(GpxNav.formatDistance(route.distanceM, units))
                 append(" · ")
                 append(GpxNav.formatArrival(etaSec))
@@ -739,7 +695,7 @@ class GpxDashUi(
                     val sel = i == idx
                     val eta = r.durationSec.toLong().takeIf { it > 0 }
                         ?: GpxNav.etaSeconds(r.distanceM, loc.speed)
-                    val tag = r.label.ifBlank { if (i == 0) "Fast" else "Alt" }
+                    val tag = NavPhrases.routeLabel(r.label).ifBlank { tr(if (i == 0) R.string.dash_route_fast else R.string.dash_route_alt) }
                     val label = "$tag · ${GpxNav.formatArrival(eta)} · ${GpxNav.formatDistance(r.distanceM, units)}"
                     val chip = TextView(context).apply {
                         text = if (sel) "★ $label" else label
@@ -778,14 +734,14 @@ class GpxDashUi(
             dashLocal.clearRoutes()
             dashLocal.clearToDest()
             dashLocal.clearPreviewRoute()
-            previewName.text = place.name.ifBlank { "Dropped pin" }
+            previewName.text = place.name.ifBlank { tr(R.string.dash_dropped_pin) }
             previewMeta.text = place.subtitle.ifBlank {
                 String.format("%.5f, %.5f", place.lat, place.lon)
             }
             dashLocal.setCenter(place.lat, place.lon, 16.0)
             refreshChrome()
             onChromeFocus?.invoke("go")
-            statusView.text = "Save this pin — open it later to navigate"
+            statusView.text = tr(R.string.dash_save_pin_hint)
         }
         fun previewPlace(place: MapPlace) {
             pinSetupOnly = false
@@ -805,11 +761,11 @@ class GpxDashUi(
             dashLocal.clearRoutes()
             dashLocal.resetNorth()
             previewName.text = place.name
-            previewMeta.text = if (place.subtitle.isNotBlank()) place.subtitle else "Getting route…"
+            previewMeta.text = if (place.subtitle.isNotBlank()) place.subtitle else tr(R.string.dash_getting_route)
             if (!AppHttp.hasInternetPin()) {
                 previewMeta.text = listOfNotNull(
                     previewMeta.text?.toString()?.takeIf { it.isNotBlank() },
-                    "No mobile data pin — enable cellular for road routes",
+                    tr(R.string.dash_no_mobile_data),
                 ).joinToString(" · ")
             }
             refreshChrome()
@@ -818,7 +774,7 @@ class GpxDashUi(
             if (loc == null) {
                 previewMeta.text = listOfNotNull(
                     place.subtitle.takeIf { it.isNotBlank() },
-                    "Waiting for GPS to route",
+                    tr(R.string.dash_waiting_gps_route),
                 ).joinToString(" · ")
                 dashLocal.setCenter(place.lat, place.lon, 16.0)
                 return
@@ -838,7 +794,7 @@ class GpxDashUi(
                         pendingRoutes = result.routes
                         selectRoute(0, loc, place)
                         if (!result.avoidHonored || result.warning != null) {
-                            val warn = result.warning ?: "Avoid setting not applied"
+                            val warn = result.warning ?: tr(R.string.dash_avoid_not_applied)
                             previewMeta.text = listOfNotNull(
                                 previewMeta.text?.toString()?.takeIf { it.isNotBlank() },
                                 warn,
@@ -854,7 +810,7 @@ class GpxDashUi(
                         pendingRoute = null
                         dashLocal.setToDest(loc.latitude, loc.longitude, place.lat, place.lon)
                         dashLocal.setCenter(place.lat, place.lon, 15.0)
-                        previewMeta.text = "No road route · straight line"
+                        previewMeta.text = tr(R.string.dash_no_road_route)
                         log("[GPX] preview route failed: $err")
                     }
                 },
@@ -867,12 +823,12 @@ class GpxDashUi(
             if (list.isEmpty()) {
                 searchStatus.setTextColor(0xFF5F6368.toInt())
                 searchStatus.textSize = 13f
-                searchStatus.text = "No results"
+                searchStatus.text = tr(R.string.dash_no_results)
                 return
             }
             searchStatus.setTextColor(0xFF5F6368.toInt())
             searchStatus.textSize = 13f
-            searchStatus.text = "${list.size} places"
+            searchStatus.text = tr(R.string.dash_places_count, list.size)
             for (p in list) {
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -936,14 +892,14 @@ class GpxDashUi(
                         isFocusable = true
                         setOnClickListener { onTap() }
                     }
-                actions.addView(actionChip("★ Save") {
+                actions.addView(actionChip(tr(R.string.dash_save)) {
                     MapPlaces.addFavorite(context, p)
-                    searchStatus.text = "Saved ${p.name} to favorites"
+                    searchStatus.text = tr(R.string.dash_saved_to_favorites, p.name)
                 })
-                actions.addView(actionChip("＋ Marker") {
+                actions.addView(actionChip(tr(R.string.dash_marker)) {
                     MapPlaces.addMarker(context, p)
                     refreshPins()
-                    searchStatus.text = "Marker added for ${p.name}"
+                    searchStatus.text = tr(R.string.dash_marker_added_for, p.name)
                 })
                 val isSavedMarker = MapPlaces.markers(context).any {
                     kotlin.math.abs(it.lat - p.lat) < 1e-5 && kotlin.math.abs(it.lon - p.lon) < 1e-5
@@ -959,10 +915,10 @@ class GpxDashUi(
                             kotlin.math.abs(it.lon - p.lon) < 1e-5
                     }
                 if (canDelete) {
-                    actions.addView(actionChip("Delete") {
+                    actions.addView(actionChip(tr(R.string.dash_delete)) {
                         MapPlaces.deletePlace(context, p)
                         refreshPins()
-                        searchStatus.text = "Deleted ${p.name}"
+                        searchStatus.text = tr(R.string.dash_deleted, p.name)
                         showIdle()
                     }.also { it.setTextColor(0xFFD93025.toInt()) })
                 }
@@ -998,13 +954,13 @@ class GpxDashUi(
                 searchStatus.setTextColor(0xFF5F6368.toInt())
                 searchStatus.textSize = 13f
                 searchStatus.text = if (projected) {
-                    "Type on PHONE, or tap a category"
+                    tr(R.string.dash_type_or_category)
                 } else {
-                    "Search for a place or tap a category"
+                    tr(R.string.dash_search_or_category)
                 }
             } else {
                 showSearchResults(idle)
-                searchStatus.text = "Recent & favorites"
+                searchStatus.text = tr(R.string.dash_recent_favorites)
             }
         }
         syncPlacesIfChanged = {
@@ -1019,7 +975,7 @@ class GpxDashUi(
                 showIdle()
                 return
             }
-            searchStatus.text = "Searching…"
+            searchStatus.text = tr(R.string.gpx_searching)
             searchResults.removeAllViews()
             val nearLat = lastLoc?.latitude
             val nearLon = lastLoc?.longitude
@@ -1034,8 +990,12 @@ class GpxDashUi(
                 } },
                 onError = { err -> main.post {
                     if (!isAlive() || released) return@post
-                    if (offline.isNotEmpty()) showSearchResults(offline)
-                    else searchStatus.text = err
+                    if (offline.isNotEmpty()) {
+                        showSearchResults(offline)
+                    } else {
+                        log("[GPX] nearby search failed: $err")
+                        searchStatus.text = tr(R.string.dash_search_failed)
+                    }
                 } },
             )
         }
@@ -1050,10 +1010,10 @@ class GpxDashUi(
         fun runDashPoi(chip: NominatimSearch.PoiChip) {
             val loc = lastLoc
             if (loc == null) {
-                searchStatus.text = "Need GPS for nearby POI"
+                searchStatus.text = tr(R.string.gpx_need_gps_nearby_poi)
                 return
             }
-            searchStatus.text = "Finding ${chip.label} nearby…"
+            searchStatus.text = tr(R.string.dash_finding_nearby, NominatimSearch.chipLabel(context, chip))
             searchResults.removeAllViews()
             // Offline area first (instant, no data). Then a real Overpass "around me" tag search —
             // actual fuel stations / cafes near you, sorted by distance, not a name search.
@@ -1066,33 +1026,35 @@ class GpxDashUi(
             }
             OverpassClient.nearbyByTagAsync(
                 chip.query, loc.latitude, loc.longitude,
+                unnamed = NominatimSearch.chipLabel(context, chip),
                 onResult = { list ->
                     main.post {
                         if (!isAlive() || released) return@post
                         if (list.isEmpty()) {
-                            searchStatus.text = "No ${chip.label.lowercase()} found nearby"
+                            searchStatus.text = tr(R.string.dash_none_nearby, NominatimSearch.chipLabel(context, chip).lowercase())
                         } else {
-                            searchStatus.text = "${list.size} ${chip.label.lowercase()} nearby"
+                            searchStatus.text = tr(R.string.dash_count_nearby, list.size, NominatimSearch.chipLabel(context, chip).lowercase())
                             showSearchResults(withDistance(list, loc, chip.label))
                         }
                     }
                 },
                 onError = { err -> main.post {
                     if (!isAlive() || released) return@post
-                    searchStatus.text = err
+                    log("[GPX] search failed: $err")
+                    searchStatus.text = tr(R.string.dash_search_failed)
                 } },
             )
         }
 
-        muteBtn.text = if (voiceOn) "Voice on" else "Voice muted"
+        muteBtn.text = tr(if (voiceOn) R.string.dash_voice_on else R.string.dash_voice_muted)
         refreshSettingsLabels()
         statusView.text = when (liveMode) {
-            GpxSession.Mode.FREE_RIDE -> "GPS… · free ride"
-            GpxSession.Mode.NAV_TO -> "GPS… · navigate to ${liveDest?.name ?: "?"}"
+            GpxSession.Mode.FREE_RIDE -> tr(R.string.dash_gps_free_ride)
+            GpxSession.Mode.NAV_TO -> tr(R.string.dash_gps_navigate_to, liveDest?.name ?: "?")
             GpxSession.Mode.GPX -> {
                 val nav = liveNav
                 if (nav != null && nav.totalM > 0) {
-                    "GPS… · ${GpxNav.formatDistance(nav.totalM, units)} track"
+                    tr(R.string.dash_gps_track, GpxNav.formatDistance(nav.totalM, units))
                 } else "GPS…"
             }
         }
@@ -1106,7 +1068,7 @@ class GpxDashUi(
         for (chip in NominatimSearch.POI_CHIPS) {
             searchChips.addView(
                 TextView(context).apply {
-                    text = chip.label
+                    text = NominatimSearch.chipLabel(context, chip)
                     setTextColor(0xFF3C4043.toInt())
                     textSize = 14f
                     setPadding(36, 18, 36, 18)
@@ -1132,7 +1094,7 @@ class GpxDashUi(
             // Compass needle points to true north: rotate opposite the map bearing when heading-up.
             quickNorth.rotation = if (headingUp) -lastMapBearing else 0f
             quickNorth.alpha = if (headingUp) 1f else 0.55f
-            northBtn.text = if (headingUp) "Heading up" else "North up"
+            northBtn.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
         }
         // Best available heading: GPS course while riding, else compass, else last known.
         fun bestBearing(): Float {
@@ -1227,24 +1189,20 @@ class GpxDashUi(
         }
         val closePill = root.findViewById<View>(R.id.gpx_pill_close)
         val hubPill = root.findViewById<View>(R.id.gpx_pill_hub)
-        val circuitPill = root.findViewById<View>(R.id.gpx_pill_circuit)
         if (projected) {
             // On the bike HUD there's no "back" and no Hub — those are phone-only, and starting an
             // Activity from the Presentation's display context crashes. Hide them entirely.
             closePill.visibility = View.GONE
             hubPill.visibility = View.GONE
-            // Circuit stays — riders need a one-tap return loop on the bike.
-            circuitPill?.visibility = View.VISIBLE
         } else {
             // On the phone map the back arrow already returns to the hub, so the separate Hub
-            // button is redundant — keep just the back arrow + Circuit.
+            // button is redundant — keep just the back arrow.
             hubPill.visibility = View.GONE
-            circuitPill?.visibility = View.VISIBLE
             closePill.setOnClickListener { (context as? Activity)?.finish() }
         }
         root.findViewById<View>(R.id.gpx_btn_recenter).setOnClickListener {
             follow = true
-            followBtn.text = "Follow on"
+            followBtn.text = tr(R.string.dash_follow_on)
             main.removeCallbacks(recenter)
             val loc = lastLoc
             if (loc != null) {
@@ -1258,9 +1216,9 @@ class GpxDashUi(
                     moving = moving,
                 )
                 syncQuickLabels()
-                statusView.text = "Centered on GPS"
+                statusView.text = tr(R.string.dash_centered_gps)
             } else {
-                statusView.text = "No GPS yet — wait for a fix"
+                statusView.text = tr(R.string.dash_no_gps_yet)
             }
         }
         root.findViewById<View>(R.id.gpx_btn_overview).setOnClickListener {
@@ -1282,11 +1240,11 @@ class GpxDashUi(
             } ?: initialRoutePts
             if (remain != null && remain.size >= 2) {
                 dashLocal.zoomToRoute(remain)
-                statusView.text = "Route overview · north up"
+                statusView.text = tr(R.string.dash_route_overview)
             } else {
                 liveDest?.let { dashLocal.setCenter(it.lat, it.lon, 14.0) }
                     ?: lastLoc?.let { dashLocal.setCenter(it.latitude, it.longitude, 14.0) }
-                statusView.text = "Overview · north up"
+                statusView.text = tr(R.string.dash_overview)
             }
         }
         root.findViewById<View>(R.id.gpx_btn_zoom_in).setOnClickListener {
@@ -1326,11 +1284,19 @@ class GpxDashUi(
                 }
             }
             syncQuickLabels()
-            statusView.text = if (headingUp) "Heading up" else "North up"
+            statusView.text = tr(if (headingUp) R.string.dash_heading_up else R.string.dash_north_up)
         }
         root.findViewById<View>(R.id.gpx_menu_close).setOnClickListener { hideSheets() }
         root.findViewById<View>(R.id.gpx_search_close).setOnClickListener { hideSheets() }
         dimmer.setOnClickListener { hideSheets() }
+        // A suggestion picked on the phone: its card on the dash, no second search.
+        DashRemote.setPlaceHandler { place ->
+            main.post {
+                if (!isAlive() || released) return@post
+                hideSheets()
+                previewPlace(place)
+            }
+        }
         // Phone → dash search bridge: the phone keyboard types into this (projected) search.
         DashRemote.setHandler { q ->
             main.post {
@@ -1369,7 +1335,7 @@ class GpxDashUi(
                     showIdle()
                     return
                 }
-                searchStatus.text = "Suggestions…"
+                searchStatus.text = tr(R.string.dash_suggestions)
                 main.postDelayed(suggestRunnable, 350)
             }
         })
@@ -1389,40 +1355,40 @@ class GpxDashUi(
             val p = pendingPlace ?: return@wirePreviewAction
             MapPlaces.addFavorite(context, p)
             refreshPins()
-            statusView.text = "Saved ${p.name} to favorites"
-            if (voiceOn) voiceLocal.speak("Saved")
+            statusView.text = tr(R.string.dash_saved_to_favorites, p.name)
+            if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_saved))
             if (pinSetupOnly) cancelPreview()
         }
         wirePreviewAction(R.id.gpx_preview_home) {
             val p = pendingPlace ?: return@wirePreviewAction
-            MapPlaces.setHome(context, p.copy(name = if (p.name == "Dropped pin") "Home" else p.name))
+            MapPlaces.setHome(context, p.copy(name = if (p.name == "Dropped pin" || p.name == tr(R.string.dash_dropped_pin)) tr(R.string.dash_home) else p.name))
             refreshPins()
-            statusView.text = "Home set"
-            if (voiceOn) voiceLocal.speak("Home set")
+            statusView.text = tr(R.string.dash_home_set)
+            if (voiceOn) voiceLocal.speak(tr(R.string.dash_home_set))
             if (pinSetupOnly) cancelPreview()
         }
         wirePreviewAction(R.id.gpx_preview_marker) {
             val p = pendingPlace ?: return@wirePreviewAction
             MapPlaces.addMarker(context, p)
             refreshPins()
-            statusView.text = "Marker added"
-            if (voiceOn) voiceLocal.speak("Marker added")
+            statusView.text = tr(R.string.dash_marker_added)
+            if (voiceOn) voiceLocal.speak(tr(R.string.dash_marker_added))
             if (pinSetupOnly) cancelPreview()
         }
         root.findViewById<Button>(R.id.gpx_arrive_park)?.setOnClickListener {
             val loc = lastLoc
             if (loc == null) {
-                statusView.text = "No GPS for parking"
+                statusView.text = tr(R.string.gpx_need_gps_mark_parking)
                 return@setOnClickListener
             }
             val place = MapPlace(
-                "Parked", loc.latitude, loc.longitude, "parking", "Marked on arrival",
+                tr(R.string.dash_parked), loc.latitude, loc.longitude, "parking", tr(R.string.dash_marked_on_arrival),
             )
             MapPlaces.setParked(context, place)
             refreshPins()
             hideArriveCard()
-            statusView.text = "Parking marked"
-            if (voiceOn) voiceLocal.speak("Parking marked")
+            statusView.text = tr(R.string.dash_parking_marked)
+            if (voiceOn) voiceLocal.speak(tr(R.string.dash_parking_marked))
         }
         root.findViewById<Button>(R.id.gpx_arrive_find)?.setOnClickListener {
             hideArriveCard()
@@ -1435,13 +1401,13 @@ class GpxDashUi(
         }
         root.findViewById<Button>(R.id.gpx_arrive_done)?.setOnClickListener {
             hideArriveCard()
-            statusView.text = "Free ride"
+            statusView.text = tr(R.string.dash_free_ride)
         }
         refreshChrome()
 
         followBtn.setOnClickListener {
             follow = !follow
-            followBtn.text = if (follow) "Follow on" else "Free pan"
+            followBtn.text = tr(if (follow) R.string.dash_follow_on else R.string.dash_free_pan)
             main.removeCallbacks(recenter)
         }
         northBtn.setOnClickListener {
@@ -1486,13 +1452,21 @@ class GpxDashUi(
                 cancelPreview()
                 return
             }
+            // End by hand leaves the map: the ride is saved, searching happens on the phone.
+            onRiderEnd?.let { leave ->
+                TripAutoLog.endRide(context)
+                hideSheets()
+                log("[GPX] End tapped → leaving the map")
+                main.post { leave() }
+                return
+            }
             if (liveMode == GpxSession.Mode.FREE_RIDE) {
-                statusView.text = "Already free ride"
+                statusView.text = tr(R.string.dash_already_free_ride)
                 hideSheets()
                 return
             }
             // Manual stop ≠ arrival — never flash "Arrived at …" / parking sheet.
-            finishToFreeRideUi("Navigation finished", offerParking = false)
+            finishToFreeRideUi(tr(R.string.dash_nav_finished), offerParking = false)
             refreshChrome()
             hideSheets()
             onChromeFocus?.invoke("default")
@@ -1502,7 +1476,7 @@ class GpxDashUi(
         root.findViewById<Button>(R.id.gpx_park).setOnClickListener {
             val loc = lastLoc
             if (loc == null) {
-                statusView.text = "No GPS for parking"
+                statusView.text = tr(R.string.gpx_need_gps_mark_parking)
                 return@setOnClickListener
             }
             val existing = MapPlaces.parked(context)
@@ -1512,46 +1486,33 @@ class GpxDashUi(
                 // Same spot → clear. Farther away → replace with a new parking pin.
                 MapPlaces.clearParked(context)
                 refreshPins()
-                statusView.text = "Parked spot cleared"
-                if (voiceOn) voiceLocal.speak("Parking cleared")
+                statusView.text = tr(R.string.dash_parked_cleared)
+                if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_parking_cleared))
                 hideSheets()
                 return@setOnClickListener
             }
             val place = MapPlace(
-                "Parked", loc.latitude, loc.longitude, "parking", "Marked on dash",
+                tr(R.string.dash_parked), loc.latitude, loc.longitude, "parking", tr(R.string.dash_marked_on_dash),
             )
             MapPlaces.setParked(context, place)
             refreshPins()
-            statusView.text = if (existing != null) "Parking updated" else "Parking marked"
-            if (voiceOn) voiceLocal.speak(if (existing != null) "Parking updated" else "Parking marked")
+            statusView.text = tr(if (existing != null) R.string.dash_parking_updated else R.string.dash_parking_marked)
+            if (voiceOn) voiceLocal.speak(tr(if (existing != null) R.string.dash_parking_updated else R.string.dash_parking_marked))
             hideSheets()
         }
         root.findViewById<Button>(R.id.gpx_go_home)?.setOnClickListener {
             val home = MapPlaces.home(context)
             if (home == null) {
-                statusView.text = "No Home set — long-press map or use Set Home"
+                statusView.text = tr(R.string.dash_no_home)
                 hideSheets()
                 return@setOnClickListener
             }
             hideSheets()
             previewPlace(home)
         }
-        root.findViewById<Button>(R.id.gpx_set_home)?.setOnClickListener {
-            val loc = lastLoc
-            if (loc == null) {
-                statusView.text = "No GPS to set Home"
-                return@setOnClickListener
-            }
-            val place = MapPlace("Home", loc.latitude, loc.longitude, "home", "Set on dash")
-            MapPlaces.setHome(context, place)
-            refreshPins()
-            statusView.text = "Home set here"
-            if (voiceOn) voiceLocal.speak("Home set")
-            hideSheets()
-        }
         root.findViewById<Button>(R.id.gpx_recalc).setOnClickListener {
             follow = true
-            followBtn.text = "Follow on"
+            followBtn.text = tr(R.string.dash_follow_on)
             main.removeCallbacks(recenter)
             units = MapPrefs.units(context)
             showNextStop = MapPrefs.showNextStop(context)
@@ -1578,222 +1539,20 @@ class GpxDashUi(
                             dashLocal.setCenter(pts.first().lat, pts.first().lon, 15.0)
                         }
                         statusView.setTextColor(statusColorNormal)
-                        statusView.text = "Snap · back on track"
-                        if (voiceOn) voiceLocal.speak("Back on track")
+                        statusView.text = tr(R.string.dash_back_on_track_status)
+                        if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_back_on_track))
                     }
                 }
                 loc != null -> {
                     dashLocal.setCenter(loc.latitude, loc.longitude)
-                    statusView.text = "Recentered"
-                    if (voiceOn) voiceLocal.speak("Centered")
+                    statusView.text = tr(R.string.dash_recentered)
+                    if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_centered))
                 }
-                else -> statusView.text = "No GPS"
+                else -> statusView.text = tr(R.string.dash_no_gps)
             }
             hideSheets()
         }
 
-        fun wireSeg(id: Int, action: () -> Unit) {
-            root.findViewById<MaterialButton>(id)?.setOnClickListener { action() }
-        }
-        wireSeg(R.id.gpx_units_metric) {
-            units = MapUnits.METRIC
-            MapPrefs.setUnits(context, units)
-            applyUnitLabels()
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_units_imperial) {
-            units = MapUnits.IMPERIAL
-            MapPrefs.setUnits(context, units)
-            applyUnitLabels()
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_theme_auto) {
-            NightPrefs.setTheme(context, MapTheme.AUTO)
-            applyMapTheme()
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_theme_day) {
-            NightPrefs.setTheme(context, MapTheme.DAY)
-            applyMapTheme()
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_theme_night) {
-            NightPrefs.setTheme(context, MapTheme.NIGHT)
-            applyMapTheme()
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_voice_on) {
-            voiceOn = true
-            MapPrefs.setVoicePrompts(context, true)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_voice_off) {
-            voiceOn = false
-            MapPrefs.setVoicePrompts(context, false)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_next_stop_on) {
-            showNextStop = true
-            MapPrefs.setShowNextStop(context, true)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_next_stop_off) {
-            showNextStop = false
-            MapPrefs.setShowNextStop(context, false)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_auto_finish_on) {
-            autoFinish = true
-            MapPrefs.setAutoFinishOnArrive(context, true)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_auto_finish_off) {
-            autoFinish = false
-            MapPrefs.setAutoFinishOnArrive(context, false)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_chrome_dark) {
-            MapPrefs.setChrome(context, MapChrome.DARK)
-            root.setBackgroundColor(MapPrefs.chrome(context).color)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_chrome_black) {
-            MapPrefs.setChrome(context, MapChrome.BLACK)
-            root.setBackgroundColor(MapPrefs.chrome(context).color)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_chrome_slate) {
-            MapPrefs.setChrome(context, MapChrome.SLATE)
-            root.setBackgroundColor(MapPrefs.chrome(context).color)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_chrome_forest) {
-            MapPrefs.setChrome(context, MapChrome.FOREST)
-            root.setBackgroundColor(MapPrefs.chrome(context).color)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_buildings_on) {
-            buildings3d = true
-            MapPrefs.setBuildings3d(context, true)
-            dashLocal.setBuildings3d(true)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_buildings_off) {
-            buildings3d = false
-            MapPrefs.setBuildings3d(context, false)
-            dashLocal.setBuildings3d(false)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_route_fast) {
-            MapPrefs.setRouteMode(context, RouteMode.FAST)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_route_fun) {
-            MapPrefs.setRouteMode(context, RouteMode.FUN)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_avoid_tolls_on) {
-            MapPrefs.setAvoidTolls(context, true)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_avoid_tolls_off) {
-            MapPrefs.setAvoidTolls(context, false)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_avoid_hwy_on) {
-            MapPrefs.setAvoidHighways(context, true)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_avoid_hwy_off) {
-            MapPrefs.setAvoidHighways(context, false)
-            refreshSettingsLabels()
-            pendingPlace?.let { previewPlace(it) }
-        }
-        wireSeg(R.id.gpx_circuit_30) {
-            MapPrefs.setFunCircuitKm(context, 30)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_circuit_60) {
-            MapPrefs.setFunCircuitKm(context, 60)
-            refreshSettingsLabels()
-        }
-        wireSeg(R.id.gpx_circuit_100) {
-            MapPrefs.setFunCircuitKm(context, 100)
-            refreshSettingsLabels()
-        }
-        fun startCircuit() {
-            val loc = lastLoc
-            if (loc == null) {
-                statusView.text = "Need GPS for a circuit"
-                hideSheets()
-                return
-            }
-            val place = pendingPlace
-            if (place == null) {
-                statusView.text = "Pick a destination, then Circuit (there & back)"
-                hideSheets()
-                return
-            }
-            val sameSpot = GpxNav.haversineM(
-                loc.latitude, loc.longitude, place.lat, place.lon,
-            ) < 120.0
-            if (sameSpot) {
-                statusView.text = "Pick a place away from you, then Circuit"
-                hideSheets()
-                return
-            }
-            hideSheets()
-            statusView.text = "Building there & back to ${place.name}…"
-            pendingRoute = null
-            pendingRoutes = emptyList()
-            selectedRouteIdx = 0
-            inPreview = true
-            follow = false
-            speedZoom = false
-            dashLocal.setDestination(place)
-            dashLocal.clearRoutes()
-            previewName.text = place.name
-            previewMeta.text = "There & back · returning home"
-            refreshChrome()
-            OfflineRouter.circuitAlternativesAsync(
-                context,
-                loc.latitude,
-                loc.longitude,
-                place.lat,
-                place.lon,
-                onResult = { routes ->
-                    main.post {
-                        if (!isAlive() || released || pendingPlace != place) return@post
-                        if (routes.isEmpty()) {
-                            previewMeta.text = "No circuit found"
-                            return@post
-                        }
-                        pendingRoutes = routes
-                        selectRoute(0, loc, place)
-                        previewMeta.text = listOfNotNull(
-                            previewMeta.text?.toString()?.takeIf { it.isNotBlank() },
-                            "There & back · returns home",
-                        ).joinToString(" · ")
-                    }
-                },
-                onError = { err ->
-                    main.post {
-                        if (!isAlive() || released) return@post
-                        previewMeta.text = err
-                        statusView.text = err
-                    }
-                },
-            )
-            if (voiceOn) voiceLocal.speak("Building there and back circuit")
-        }
-        root.findViewById<Button>(R.id.gpx_create_circuit)?.setOnClickListener { startCircuit() }
-        wirePreviewAction(R.id.gpx_preview_circuit) { startCircuit() }
-        root.findViewById<View>(R.id.gpx_pill_circuit)?.setOnClickListener { startCircuit() }
         val lapTick = object : Runnable {
             override fun run() {
                 if (released || !lapTimer.isOn) return
@@ -1814,10 +1573,10 @@ class GpxDashUi(
                 card.visibility = View.VISIBLE
                 pill?.text = context.getString(R.string.gpx_lap_stop)
                 currentTv.text = if (h.waiting) context.getString(R.string.gpx_lap_pass_sf)
-                else "LAP ${h.lap}  ${LapTimer.formatMs(h.currentMs)}"
+                else tr(R.string.dash_lap_running, "${h.lap}", LapTimer.formatMs(h.currentMs))
                 val last = h.lastMs?.let { LapTimer.formatMs(it) } ?: "—"
                 val best = h.bestMs?.let { LapTimer.formatMs(it) } ?: "—"
-                metaTv.text = "LAST $last   BEST $best"
+                metaTv.text = tr(R.string.dash_lap_last_best, last, best)
             }
         }
         fun paintLapHud() = lapTick.paintLapHud()
@@ -1827,11 +1586,11 @@ class GpxDashUi(
                 main.removeCallbacks(lapTick)
                 paintLapHud()
                 refreshPins()
-                statusView.text = "Lap timer off"
+                statusView.text = tr(R.string.dash_lap_off)
             } else {
                 val loc = lastLoc
                 if (loc == null) {
-                    statusView.text = "Need GPS for lap timer"
+                    statusView.text = tr(R.string.dash_need_gps_lap)
                     return@setOnClickListener
                 }
                 lapTimer.arm(loc.latitude, loc.longitude)
@@ -1839,79 +1598,20 @@ class GpxDashUi(
                 refreshPins()
                 main.removeCallbacks(lapTick)
                 main.post(lapTick)
-                statusView.text = "Lap: ride out, then pass start/finish"
-                if (voiceOn) voiceLocal.speak("Lap timer armed")
+                statusView.text = tr(R.string.dash_lap_armed_status)
+                if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_lap_armed))
                 log("[LAP] armed at ${loc.latitude},${loc.longitude}")
             }
         }
-        if (GpxSession.pendingCircuit) {
-            GpxSession.pendingCircuit = false
-            main.postDelayed({
-                if (!isAlive() || released) return@postDelayed
-                if (pendingPlace != null) startCircuit()
-                else statusView.text = "Pick a destination, then Circuit (there & back)"
-            }, 600)
-        }
-        // Legacy cycle buttons (gone in layout) — keep working if an old layout is inflated.
-        root.findViewById<Button>(R.id.gpx_set_units)?.setOnClickListener {
-            units = MapPrefs.cycleUnits(context)
-            applyUnitLabels()
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_theme)?.setOnClickListener {
-            NightPrefs.cycle(context)
-            applyMapTheme()
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_voice)?.setOnClickListener {
-            voiceOn = !voiceOn
-            MapPrefs.setVoicePrompts(context, voiceOn)
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_next)?.setOnClickListener {
-            showNextStop = !showNextStop
-            MapPrefs.setShowNextStop(context, showNextStop)
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_arrive)?.setOnClickListener {
-            autoFinish = !autoFinish
-            MapPrefs.setAutoFinishOnArrive(context, autoFinish)
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_chrome)?.setOnClickListener {
-            MapPrefs.cycleChrome(context)
-            root.setBackgroundColor(MapPrefs.chrome(context).color)
-            refreshSettingsLabels()
-        }
-        root.findViewById<Button>(R.id.gpx_set_3d)?.setOnClickListener {
-            buildings3d = !buildings3d
-            MapPrefs.setBuildings3d(context, buildings3d)
-            dashLocal.setBuildings3d(buildings3d)
-            refreshSettingsLabels()
-        }
-        recordBtn.setOnClickListener {
-            val rec = TripLogger.get(context)
-            if (rec.recording) {
-                rec.stopAndSave()
-                statusView.text = "Ride recording saved"
-                if (voiceOn) voiceLocal.speak("Recording saved")
-            } else {
-                val ok = rec.start()
-                statusView.text = if (ok) "Recording ride…" else "Can't record — check GPS / permission"
-                if (ok && voiceOn) voiceLocal.speak("Recording started")
-            }
-            refreshSettingsLabels()
-        }
-
         dashLocal.setOnLongPress { lat, lon ->
             main.post {
                 if (!isAlive() || released) return@post
                 hideSheets()
                 val place = MapPlace(
-                    "Dropped pin", lat, lon, "pin",
+                    tr(R.string.dash_dropped_pin), lat, lon, "pin",
                     String.format("%.5f, %.5f", lat, lon),
                 )
-                if (voiceOn) voiceLocal.speak("Pin dropped")
+                if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_pin_dropped))
                 showPinSetup(place)
             }
         }
@@ -1922,8 +1622,9 @@ class GpxDashUi(
         if (projected) {
             var focusIdx = 0
             var focusedView: View? = null
-            val focusColor = 0xFFFF9800.toInt()
-            val focusFill = 0x66FF9800
+            // The app's blue (orange was off-theme).
+            val focusColor = ContextCompat.getColor(context, R.color.accent)
+            val focusFill = 0x3316BEE8
             val endBar = root.findViewById<View>(R.id.gpx_end_bar)
             fun clearFocusPaint(v: View?) {
                 if (v == null) return
@@ -1948,10 +1649,11 @@ class GpxDashUi(
                 v.alpha = 1f
                 try {
                     val d = context.resources.displayMetrics.density
+                    // Follows the shape: a circle on round buttons, a pill on rows.
                     val ring = android.graphics.drawable.GradientDrawable().apply {
                         setColor(focusFill)
-                        setStroke((5 * d).toInt(), focusColor)
-                        cornerRadius = 12 * d
+                        setStroke((3 * d).toInt(), focusColor)
+                        cornerRadius = minOf(v.width, v.height).coerceAtLeast(1) / 2f
                     }
                     v.foreground = ring
                 } catch (_: Exception) {
@@ -1985,7 +1687,6 @@ class GpxDashUi(
                     }
                     previewCard.visibility == View.VISIBLE -> {
                         add(root.findViewById(R.id.gpx_preview_go))
-                        add(root.findViewById(R.id.gpx_preview_circuit))
                         add(root.findViewById(R.id.gpx_preview_cancel))
                         add(root.findViewById(R.id.gpx_preview_save))
                         add(root.findViewById(R.id.gpx_preview_home))
@@ -2002,10 +1703,7 @@ class GpxDashUi(
                         add(root.findViewById(R.id.gpx_end))
                         add(root.findViewById(R.id.gpx_park))
                         add(root.findViewById(R.id.gpx_go_home))
-                        add(root.findViewById(R.id.gpx_set_home))
                         add(root.findViewById(R.id.gpx_recalc))
-                        add(recordBtn)
-                        add(root.findViewById(R.id.gpx_create_circuit))
                         add(followBtn)
                         add(northBtn)
                         add(muteBtn)
@@ -2018,7 +1716,6 @@ class GpxDashUi(
                         if (hudBottom.visibility == View.VISIBLE) add(endBar)
                         if (searchPill.visibility == View.VISIBLE) {
                             add(searchPill)
-                            add(circuitPill)
                         }
                         add(root.findViewById(R.id.gpx_btn_recenter))
                         add(root.findViewById(R.id.gpx_btn_overview))
@@ -2192,7 +1889,7 @@ class GpxDashUi(
                         // On route, no turn ahead → show the run-in to the destination.
                         cueIcon.setImageResource(R.drawable.ic_man_arrive)
                         cueDist.text = GpxNav.formatDistance(prog.remainM, units)
-                        cueView.text = "To ${dest?.name ?: GpxSession.trackName}"
+                        cueView.text = tr(R.string.dash_to, dest?.name ?: GpxSession.trackName)
                         laneView.visibility = View.GONE
                         if (voiceOn) voiceLocal.onProgress(prog, units, loc.speed)
                     }
@@ -2200,10 +1897,11 @@ class GpxDashUi(
                 nextView.visibility = View.GONE
                 if (prog.remainM < 40 && !destArrivedSpoken && canDeclareArrival(prog.remainM)) {
                     destArrivedSpoken = true
-                    if (voiceOn) voiceLocal.speak("Destination reached")
+                    TripAutoLog.endRide(context)
+                    if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_destination_reached))
                     if (autoFinish) {
                         main.postDelayed({
-                            finishToFreeRideUi("Arrived", offerParking = true)
+                            finishToFreeRideUi(tr(R.string.dash_arrived), offerParking = true)
                             refreshChrome()
                         }, 2_000L)
                     } else {
@@ -2227,7 +1925,7 @@ class GpxDashUi(
                 cueIcon.setImageResource(GpxNav.iconResFor(dir))
                 cueDist.text = GpxNav.formatDistance(dM, units)
                 cueView.text = when (dir) {
-                    GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> "Go ahead"
+                    GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> NavPhrases.joinRouteWord(dir)
                     else -> GpxNav.joinRouteWord(dir)
                 }
                 laneView.visibility = View.GONE
@@ -2237,10 +1935,11 @@ class GpxDashUi(
                 }
                 if (dM < 80 && !destArrivedSpoken && canDeclareArrival(dM)) {
                     destArrivedSpoken = true
-                    if (voiceOn) voiceLocal.speak("Arriving at ${dest.name}")
+                    TripAutoLog.endRide(context)
+                    if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_arriving_at, dest.name))
                     if (autoFinish) {
                         main.postDelayed({
-                            finishToFreeRideUi("Arrived", offerParking = true)
+                            finishToFreeRideUi(tr(R.string.dash_arrived), offerParking = true)
                             refreshChrome()
                         }, 2_500L)
                     } else {
@@ -2278,10 +1977,24 @@ class GpxDashUi(
 
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         locationManager = lm
+        val fixFilter = FixFilter()
         val listener = object : LocationListener {
             override fun onLocationChanged(loc: Location) {
                 if (!isAlive() || released) return
+                if (!fixFilter.accept(
+                        loc.provider, loc.latitude, loc.longitude,
+                        if (loc.hasAccuracy()) loc.accuracy else null,
+                        loc.elapsedRealtimeNanos / 1_000_000L,
+                    )
+                ) return
                 lastLoc = loc
+                remainingStops.firstOrNull()?.let { stop ->
+                    if (GpxNav.haversineM(loc.latitude, loc.longitude, stop.lat, stop.lon) < 120.0) {
+                        remainingStops.removeAt(0)
+                        refreshPins()
+                        log("[GPX] stop reached: ${stop.name}")
+                    }
+                }
                 syncPlacesIfChanged()
                 val speedKmhEarly = loc.speed * 3.6f
                 chipSpeed.text = GpxNav.formatSpeed(speedKmhEarly, units)
@@ -2292,8 +2005,8 @@ class GpxDashUi(
                 ) {
                     val h = lapTimer.hud(System.currentTimeMillis())
                     val last = h.lastMs?.let { LapTimer.formatMs(it) } ?: ""
-                    statusView.text = "Lap ${h.finished}  $last"
-                    if (voiceOn) voiceLocal.speak("Lap ${h.finished}")
+                    statusView.text = tr(R.string.dash_lap_done, "${h.finished}", last)
+                    if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_lap, "${h.finished}"))
                     log("[LAP] finished #${h.finished} $last best=${h.bestMs?.let { LapTimer.formatMs(it) }}")
                 }
                 paintLapHud()
@@ -2307,7 +2020,7 @@ class GpxDashUi(
                         track = oriented
                         liveNav = GpxNav(oriented)
                         log("[GPX] reversed track to match rider heading")
-                        if (voiceOn) voiceLocal.speak("Following the track the other way")
+                        if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_reverse_track))
                         refreshTitle()
                     }
                 }
@@ -2345,12 +2058,12 @@ class GpxDashUi(
                             loc.latitude, loc.longitude, dest.lat, dest.lon,
                         )
                         "${GpxNav.formatSpeed(speedKmh, units)} ${GpxNav.speedUnitLabel(units)} · " +
-                            "${GpxNav.formatDistance(dM, units)} to ${dest.name} · " +
-                            "avg ${GpxNav.formatSpeed(rideStats.avgKmh(), units)}"
+                            tr(R.string.dash_dist_to, GpxNav.formatDistance(dM, units), dest.name) + " · " +
+                            NavPhrases.hudAverage(GpxNav.formatSpeed(rideStats.avgKmh(), units))
                     }
                     else ->
                         "${GpxNav.formatSpeed(speedKmh, units)} ${GpxNav.speedUnitLabel(units)} · " +
-                            "free ride · avg ${GpxNav.formatSpeed(rideStats.avgKmh(), units)}"
+                            tr(R.string.dash_free_ride_lower) + " · " + NavPhrases.hudAverage(GpxNav.formatSpeed(rideStats.avgKmh(), units))
                 }
                 applyProgress(prog, speedKmh, loc)
                 // Auto-reroute: sustained off-route in NAV_TO recalculates from the current spot.
@@ -2363,7 +2076,7 @@ class GpxDashUi(
                             lastAutoRerouteMs = now
                             offRouteSinceMs = 0L
                             log("[GPX] auto-reroute (off ${prog.offTrackM.toInt()}m for ${offForMs / 1000}s)")
-                            if (voiceOn) voiceLocal.speak("Rerouting")
+                            if (voiceOn) voiceLocal.speak(tr(R.string.dash_v_rerouting))
                             requestOsrm(loc, "recalc")
                         }
                     } else {
@@ -2414,13 +2127,34 @@ class GpxDashUi(
                     else -> null
                 }
                 var subscribed = false
-                if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                var fused = false
+                // Android 12+: the fused provider blends GPS with motion sensors (steadier arrow,
+                // keeps tracking in tunnels / urban canyons). It already includes GPS, so we don't
+                // also subscribe to raw GPS — two slightly different positions would jitter.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    lm.allProviders.contains(LocationManager.FUSED_PROVIDER) &&
+                    lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)
+                ) {
+                    lm.requestLocationUpdates(
+                        LocationManager.FUSED_PROVIDER,
+                        LocationRequest.Builder(500L)
+                            .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                            .build(),
+                        ContextCompat.getMainExecutor(context),
+                        listener,
+                    )
+                    subscribed = true
+                    fused = true
+                    log("[GPX] location: fused provider (high accuracy)")
+                } else if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                     lm.requestLocationUpdates(
                         LocationManager.GPS_PROVIDER, 800L, 1.5f, listener, Looper.getMainLooper(),
                     )
                     subscribed = true
                 }
-                if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                // Network fixes only fill gaps (no GPS yet / indoors) — FixFilter drops them while
+                // GPS is answering.
+                if (!fused && lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                     lm.requestLocationUpdates(
                         LocationManager.NETWORK_PROVIDER, 2_000L, 5f, listener,
                         Looper.getMainLooper(),
@@ -2433,35 +2167,21 @@ class GpxDashUi(
                         .maxByOrNull { it.time }
                         ?.let { listener.onLocationChanged(it) }
                 } else {
-                    statusView.text = "no GPS"
+                    statusView.text = tr(R.string.dash_no_gps)
                 }
             } else {
-                statusView.text = "location off"
+                statusView.text = tr(R.string.dash_location_off)
             }
         } catch (e: Exception) {
             log("[GPX] location failed: $e")
-            statusView.text = "GPS error"
+            statusView.text = tr(R.string.dash_gps_error)
         }
         // Same auto-log path as AA projection — rides on the built-in map land in Saved trips.
         TripAutoLog.setMapUiLive(context, true)
         return true
     }
 
-    private fun maneuverWord(dir: GpxNav.TurnDir): String = when (dir) {
-        GpxNav.TurnDir.LEFT -> "Turn left"
-        GpxNav.TurnDir.RIGHT -> "Turn right"
-        GpxNav.TurnDir.SHARP_LEFT -> "Sharp left"
-        GpxNav.TurnDir.SHARP_RIGHT -> "Sharp right"
-        GpxNav.TurnDir.SLIGHT_LEFT -> "Slight left"
-        GpxNav.TurnDir.SLIGHT_RIGHT -> "Slight right"
-        GpxNav.TurnDir.UTURN -> "U-turn"
-        GpxNav.TurnDir.ROUNDABOUT -> "Roundabout"
-        GpxNav.TurnDir.MERGE_LEFT, GpxNav.TurnDir.MERGE_RIGHT -> "Merge"
-        GpxNav.TurnDir.FORK_LEFT -> "Keep left"
-        GpxNav.TurnDir.FORK_RIGHT -> "Keep right"
-        GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> "Continue"
-        GpxNav.TurnDir.ARRIVE -> "Arrive"
-    }
+    private fun maneuverWord(dir: GpxNav.TurnDir): String = NavPhrases.maneuverWord(dir)
 
     fun applyTheme() {
         dash?.applyTheme(NightPrefs.isNightNow(context))
@@ -2488,6 +2208,7 @@ class GpxDashUi(
         val speedChip = root.findViewById<View>(R.id.gpx_speed_chip)
         val cue = root.findViewById<TextView>(R.id.gpx_cue)
         val cueDist = root.findViewById<TextView>(R.id.gpx_cue_dist)
+        val cueIcon = root.findViewById<ImageView>(R.id.gpx_cue_icon)
         val altCol = (root.findViewById<View>(R.id.gpx_l_alt)?.parent as? View)
         val wTime = root.findViewById<TextView>(R.id.gpx_w_time)
         val wLeft = root.findViewById<TextView>(R.id.gpx_w_left)
@@ -2510,8 +2231,50 @@ class GpxDashUi(
             return lp
         }
 
-        // Bottom bar always: TIME · ARRIVE · LEFT · ALT (speed/limit live on the gauge).
-        altCol?.visibility = View.VISIBLE
+        // Bottom bar, Google Maps style: time left, distance, arrival time — no altitude and no
+        // column titles (speed/limit live on the gauge).
+        altCol?.visibility = View.GONE
+        listOfNotNull(wTime, wLeft, wEta).forEach { tv ->
+            val title = (tv.parent as? ViewGroup)?.getChildAt(0)
+            if (title is TextView && title !== tv) title.visibility = View.GONE
+        }
+        wTime?.setTextColor(ContextCompat.getColor(context, R.color.accent))
+        listOfNotNull(wLeft, wEta).forEach { it.setTextColor(Color.WHITE) }
+        // Distance before the arrival time: moved once, the views (and what writes them) stay.
+        val leftCol = wLeft?.parent as? View
+        val etaCol = wEta?.parent as? View
+        val metricsCols = leftCol?.parent as? ViewGroup
+        if (metricsCols != null && etaCol?.parent === metricsCols &&
+            metricsCols.indexOfChild(leftCol) > metricsCols.indexOfChild(etaCol)
+        ) {
+            metricsCols.removeView(leftCol)
+            metricsCols.addView(leftCol, metricsCols.indexOfChild(etaCol))
+        }
+
+        // End sits beside the metrics in landscape (one compact row) and on the row under them in
+        // portrait (four stats + End never fit a narrow phone). HudViewActivity keeps its views
+        // across rotations (configChanges), so move the button rather than rely on layout-land.
+        val endBar = root.findViewById<View>(R.id.gpx_end_bar)
+        val metricsRow = bottom.getChildAt(0) as? LinearLayout
+        val statusRow = bottom.getChildAt(1) as? LinearLayout
+        val endHost = if (land) metricsRow else statusRow
+        // Landscape: first in the card (Google Maps' red ✕); portrait: after the metrics.
+        val endInPlace = endBar?.parent === endHost && (!land || endHost?.indexOfChild(endBar) == 0)
+        if (endBar != null && endHost != null && !endInPlace) {
+            (endBar.parent as? ViewGroup)?.removeView(endBar)
+            endHost.addView(
+                endBar,
+                if (land) 0 else endHost.childCount,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    if (land) marginEnd = (16 * d).toInt() else marginStart = (12 * d).toInt()
+                },
+            )
+        }
+        (endBar as? Button)?.let { styleEndButton(it, round = land) }
 
         // Keep search pill + search sheet clear of the punch-hole / status bar.
         searchPill?.let {
@@ -2528,10 +2291,15 @@ class GpxDashUi(
 
         if (land) {
             // Bike projection: denser chrome so FABs/speed don't cover TIME/ARRIVE/LEFT.
-            val metricSp = if (projected) 26f else 32f
-            val leftSp = if (projected) 30f else 38f
-            val cueSp = if (projected) 18f else 22f
-            val cueDistSp = if (projected) 30f else 36f
+            // Phones: scale with the screen height so a small 360dp-tall phone gets compact
+            // cards and a tablet gets bigger ones, instead of one fixed size for all.
+            val k = (root.resources.configuration.screenHeightDp / 400f).coerceIn(0.85f, 1.3f)
+            // Time left reads first; distance and arrival time are the detail.
+            val timeSp = if (projected) 28f else 26f * k
+            val detailSp = if (projected) 22f else 20f * k
+            // Directions read at a glance from the saddle: big distance, big street name.
+            val cueSp = if (projected) 24f else 19f * k
+            val cueDistSp = if (projected) 42f else 30f * k
             val fabEnd = if (projected) (6 * d).toInt() + insetR else (12 * d).toInt() + insetR
             val speedBottom = if (projected) {
                 // Clear the metrics card (~72dp) + gap so the gauge sits above TIME/ARRIVE/LEFT.
@@ -2544,20 +2312,33 @@ class GpxDashUi(
             hud.setBackgroundResource(R.drawable.bg_nav_card)
             bottom.setBackgroundResource(R.drawable.bg_nav_card)
             hud.gravity = Gravity.CENTER_VERTICAL
+            // Directions centred over the bottom bar (between the left edge and the round buttons).
+            // FrameLayout shifts a centred child by the whole margin difference: half of the
+            // bar's offset on the left keeps the card on the bar's axis.
+            val barStart = edge + insetL
+            val barEnd = fabLane + insetR
             lpOf(hud).apply {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.TOP or Gravity.START
-                marginStart = edge + insetL
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                marginStart = (barStart + barEnd) / 2
                 topMargin = edge + insetT
-                marginEnd = fabLane + insetR
+                marginEnd = barEnd
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
             hud.setPadding(
-                (18 * d).toInt(), (14 * d).toInt(), (22 * d).toInt(), (14 * d).toInt(),
+                (20 * d).toInt(), (14 * d).toInt(), (26 * d).toInt(), (14 * d).toInt(),
             )
+            // The turn arrow as big as the distance beside it.
+            if (projected) {
+                (cueIcon?.layoutParams)?.let { ilp ->
+                    ilp.width = (84 * d).toInt()
+                    ilp.height = (84 * d).toInt()
+                    cueIcon.layoutParams = ilp
+                }
+            }
             // Plenty of width in landscape — don't clip road names early.
-            cue?.maxWidth = (420 * d).toInt()
+            cue?.maxWidth = (440 * d).toInt()
             cue?.maxEms = 24
             cue?.includeFontPadding = false
             cueDist?.includeFontPadding = false
@@ -2567,47 +2348,51 @@ class GpxDashUi(
                 if (row is LinearLayout) row.gravity = Gravity.CENTER_VERTICAL
             }
 
+            // Google Maps' bar: the whole width left of the round buttons; End, then time left,
+            // distance and arrival time in equal cells split by thin lines.
             lpOf(bottom).apply {
-                width = ViewGroup.LayoutParams.WRAP_CONTENT
+                width = ViewGroup.LayoutParams.MATCH_PARENT
                 gravity = Gravity.BOTTOM or Gravity.START
                 marginStart = edge + insetL
-                bottomMargin = edge + insetB
+                bottomMargin = bottomGap() + insetB
                 marginEnd = fabLane + insetR
                 leftMargin = marginStart
                 rightMargin = marginEnd
             }
-            bottom.setPadding(
-                (22 * d).toInt(), (14 * d).toInt(), (22 * d).toInt(), (14 * d).toInt(),
-            )
-            listOfNotNull(wTime, wEta, wAlt).forEach {
-                it.textSize = metricSp
-                it.includeFontPadding = false
-                it.gravity = Gravity.CENTER_HORIZONTAL
+            bottom.setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+            metricsRow?.let { row ->
+                row.layoutParams = row.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
+                row.gravity = Gravity.CENTER_VERTICAL
+                row.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+                row.dividerDrawable = GradientDrawable().apply {
+                    setColor(0xFF3A4352.toInt())
+                    setSize((1 * d).toInt().coerceAtLeast(1), (32 * d).toInt())
+                }
             }
-            wLeft?.textSize = leftSp
-            wLeft?.includeFontPadding = false
-            wLeft?.gravity = Gravity.CENTER_HORIZONTAL
-            // Equal, centered columns with breathing room (also when portrait XML is reused
-            // after rotate because HudViewActivity keeps configChanges).
-            val colGap = ((if (projected) 20 else 32) * d).toInt()
-            val colMin = ((if (projected) 80 else 100) * d).toInt()
-            listOfNotNull(wTime, wEta, wLeft, wAlt).forEachIndexed { i, tv ->
-                val col = tv.parent as? LinearLayout ?: return@forEachIndexed
-                col.gravity = Gravity.CENTER_HORIZONTAL
+            wTime?.textSize = timeSp
+            listOfNotNull(wLeft, wEta).forEach { it.textSize = detailSp }
+            listOfNotNull(wTime, wLeft, wEta).forEach { tv ->
+                tv.includeFontPadding = false
+                tv.gravity = Gravity.CENTER
+                tv.maxLines = 1
+                val col = tv.parent as? LinearLayout ?: return@forEach
+                col.gravity = Gravity.CENTER
                 col.orientation = LinearLayout.VERTICAL
+                col.minimumWidth = 0
                 val lp = (col.layoutParams as? LinearLayout.LayoutParams)
-                    ?: LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    )
-                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
+                    ?: LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT)
+                lp.width = 0
                 lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                lp.weight = 0f
-                lp.marginEnd = if (i < 3) colGap else (24 * d).toInt()
-                col.minimumWidth = if (tv === wLeft) ((if (projected) 90 else 110) * d).toInt() else colMin
+                lp.weight = 1f
+                lp.marginStart = 0
+                lp.marginEnd = 0
                 col.layoutParams = lp
+                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
             }
-            (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
+            (endBar?.layoutParams as? LinearLayout.LayoutParams)?.let { elp ->
+                elp.marginEnd = (10 * d).toInt()
+                endBar.layoutParams = elp
+            }
             // Status line under the metrics adds empty vertical space — fold into the row via End.
             root.findViewById<View>(R.id.gpx_status)?.visibility = View.GONE
 
@@ -2623,6 +2408,7 @@ class GpxDashUi(
                 marginStart = 0
                 leftMargin = 0
             }
+            spreadRoundButtons(fabs, top = edge + insetT, bottom = bottomGap() + insetB)
             // Horizontal speed + limit, flush with the metrics bar bottom, left of the FAB lane.
             speedChip?.visibility = View.VISIBLE
             val gauge = speedChip?.findViewById<View>(R.id.gpx_chip_speed)?.parent as? View
@@ -2632,27 +2418,35 @@ class GpxDashUi(
                 glp.height = (84 * d).toInt()
                 gauge.layoutParams = glp
             }
-            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = if (projected) 32f else 36f
+            if (!projected && gauge != null) {
+                val glp = gauge.layoutParams
+                glp.width = (84 * d).toInt()
+                glp.height = (84 * d).toInt()
+                gauge.layoutParams = glp
+            }
+            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 32f
             root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = if (projected) 11f else 12f
             val limitTv = root.findViewById<TextView>(R.id.gpx_chip_limit)
-            limitTv?.textSize = if (projected) 20f else 22f
+            limitTv?.textSize = 26f
             (limitTv?.layoutParams as? ViewGroup.MarginLayoutParams)?.let { mlp ->
                 mlp.topMargin = 0
-                mlp.marginStart = (12 * d).toInt()
+                mlp.marginStart = (10 * d).toInt()
+                mlp.width = (66 * d).toInt()
+                mlp.height = (66 * d).toInt()
                 limitTv.layoutParams = mlp
             }
             (speedChip as? LinearLayout)?.orientation = LinearLayout.HORIZONTAL
             (speedChip as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
             speedChip?.let {
+                // Bottom-left, just above the bar ([placeGauge] lifts it once the bar is laid out).
                 lpOf(it).apply {
-                    gravity = Gravity.BOTTOM or Gravity.END
-                    // Clear the FAB column on the right; sit on the same baseline as the metrics card.
-                    marginEnd = fabLane + insetR
-                    rightMargin = marginEnd
-                    bottomMargin = edge + insetB
+                    gravity = Gravity.BOTTOM or Gravity.START
+                    marginStart = edge + insetL
+                    leftMargin = marginStart
+                    bottomMargin = bottomGap() + insetB
                     topMargin = 0
-                    marginStart = 0
-                    leftMargin = 0
+                    marginEnd = 0
+                    rightMargin = 0
                 }
             }
         } else {
@@ -2695,6 +2489,7 @@ class GpxDashUi(
                 (12 * d).toInt() + insetR,
                 (10 * d).toInt(),
             )
+            metricsRow?.showDividers = LinearLayout.SHOW_DIVIDER_NONE
             // Compact metrics so "12.3 km" fits; End lives on the row below.
             listOfNotNull(wTime, wEta, wAlt).forEach {
                 it.textSize = 22f
@@ -2719,6 +2514,7 @@ class GpxDashUi(
                 lp.weight = if (tv === wLeft) 1.2f else 1f
                 lp.marginEnd = 0
                 col.layoutParams = lp
+                tv.layoutParams = tv.layoutParams.also { it.width = ViewGroup.LayoutParams.MATCH_PARENT }
             }
             (bottom.getChildAt(0) as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
             root.findViewById<View>(R.id.gpx_status)?.visibility = View.VISIBLE
@@ -2738,29 +2534,24 @@ class GpxDashUi(
             fabs.bringToFront()
             // Gauge sits under the top banner while navigating (banner is full-bleed).
             speedChip?.visibility = View.VISIBLE
-            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 36f
-            root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = 12f
+            (speedChip?.findViewById<View>(R.id.gpx_chip_speed)?.parent as? View)?.let { gauge ->
+                val glp = gauge.layoutParams
+                glp.width = (80 * d).toInt()
+                glp.height = (80 * d).toInt()
+                gauge.layoutParams = glp
+            }
+            root.findViewById<TextView>(R.id.gpx_chip_speed)?.textSize = 30f
+            root.findViewById<TextView>(R.id.gpx_chip_speed_unit)?.textSize = 11f
             root.findViewById<TextView>(R.id.gpx_chip_limit)?.textSize = 20f
             speedChip?.let {
                 lpOf(it).apply {
-                    if (navigating) {
-                        gravity = Gravity.TOP or Gravity.END
-                        marginStart = 0
-                        leftMargin = 0
-                        marginEnd = (8 * d).toInt() + insetR
-                        rightMargin = marginEnd
-                        // Banner = cutout padding + ~content height.
-                        topMargin = insetT + (100 * d).toInt()
-                        bottomMargin = 0
-                    } else {
-                        gravity = Gravity.BOTTOM or Gravity.START
-                        marginStart = (12 * d).toInt() + insetL
-                        leftMargin = marginStart
-                        bottomMargin = (12 * d).toInt() + insetB
-                        marginEnd = 0
-                        rightMargin = 0
-                        topMargin = 0
-                    }
+                    gravity = Gravity.BOTTOM or Gravity.START
+                    marginStart = (12 * d).toInt() + insetL
+                    leftMargin = marginStart
+                    bottomMargin = (12 * d).toInt() + insetB
+                    marginEnd = 0
+                    rightMargin = 0
+                    topMargin = 0
                 }
             }
         }
@@ -2768,6 +2559,126 @@ class GpxDashUi(
         bottom.requestLayout()
         fabs.requestLayout()
         speedChip?.requestLayout()
+        root.post { placeGauge() }
+    }
+
+    /**
+     * Keep the speed gauge clear of the bottom data card on any screen: portrait sits it just
+     * above the card; landscape keeps it beside the card, or lifts it above the card when the
+     * screen is too narrow for both side by side. Uses measured sizes, not guesses.
+     */
+    /**
+     * Landscape: the round map buttons share the whole right edge, from [top] to [bottom], each
+     * as big as the height allows (at most 72dp), evenly spaced.
+     */
+    private fun spreadRoundButtons(fabs: LinearLayout, top: Int, bottom: Int) {
+        val d = root.resources.displayMetrics.density
+        val buttons = (0 until fabs.childCount).map { fabs.getChildAt(it) }.filter { it.visibility != View.GONE }
+        if (buttons.isEmpty()) return
+        // The screen's own height: the views may not be laid out yet.
+        val screenH = root.height.takeIf { it > 0 }
+            ?: (root.resources.configuration.screenHeightDp * d).toInt()
+        val avail = screenH - top - bottom
+        val minGap = (8 * d).toInt()
+        val size = ((avail - minGap * (buttons.size - 1)) / buttons.size)
+            .coerceIn((48 * d).toInt(), (72 * d).toInt())
+        val gap = if (buttons.size > 1) {
+            ((avail - size * buttons.size) / (buttons.size - 1)).coerceAtLeast(minGap)
+        } else {
+            0
+        }
+        buttons.forEachIndexed { i, b ->
+            val lp = b.layoutParams as LinearLayout.LayoutParams
+            lp.width = size
+            lp.height = size
+            lp.topMargin = if (i == 0) 0 else gap
+            b.layoutParams = lp
+            // The icon about half the button.
+            val pad = size / 4
+            b.setPadding(pad, pad, pad, pad)
+        }
+    }
+
+    /**
+     * End: in landscape a round dark button with a white ✕, like the round map buttons; in
+     * portrait a dark "End" pill. Drawn here: the dash inflates plain Buttons, so the Material
+     * style of the layout doesn't apply on the bike.
+     */
+    private fun styleEndButton(end: Button, round: Boolean) {
+        val d = root.resources.displayMetrics.density
+        // The map buttons' dark fill and fine edge (bg_fab_circle), not a red that clashes.
+        val shape = GradientDrawable().apply {
+            setColor(0xF01E2430.toInt())
+            setStroke((1 * d).toInt().coerceAtLeast(1), 0x33FFFFFF)
+            if (round) shape = GradientDrawable.OVAL else cornerRadius = 24 * d
+        }
+        val ripple = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, null)
+        // Round: the ✕ is an icon laid exactly in the middle (a text glyph sits off-centre).
+        val cross = if (round) {
+            ContextCompat.getDrawable(context, R.drawable.ic_dash_close)?.mutate()?.apply { setTint(Color.WHITE) }
+        } else {
+            null
+        }
+        end.background = if (cross != null) {
+            LayerDrawable(arrayOf(ripple, cross)).apply {
+                val icon = (34 * d).toInt()
+                setLayerSize(1, icon, icon)
+                setLayerGravity(1, Gravity.CENTER)
+            }
+        } else {
+            ripple
+        }
+        end.backgroundTintList = null
+        end.stateListAnimator = null
+        end.setTextColor(Color.WHITE)
+        end.isAllCaps = false
+        end.includeFontPadding = false
+        end.gravity = Gravity.CENTER
+        end.typeface = Typeface.DEFAULT_BOLD
+        end.minWidth = 0
+        end.minimumWidth = 0
+        end.minHeight = 0
+        end.minimumHeight = 0
+        val lp = end.layoutParams
+        if (round) {
+            val size = (56 * d).toInt()
+            end.text = null
+            end.contentDescription = tr(R.string.dash_end)
+            end.setPadding(0, 0, 0, 0)
+            lp?.width = size
+            lp?.height = size
+        } else {
+            end.text = tr(R.string.dash_end)
+            end.textSize = 16f
+            end.contentDescription = null
+            end.setPadding((20 * d).toInt(), (10 * d).toInt(), (20 * d).toInt(), (10 * d).toInt())
+            lp?.width = ViewGroup.LayoutParams.WRAP_CONTENT
+            lp?.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        end.layoutParams = lp
+    }
+
+    /** Space under the bottom card and the speed bubble in landscape: clear of the panel's edge. */
+    private fun bottomGap(): Int = (18 * root.resources.displayMetrics.density).toInt()
+
+    private fun placeGauge() {
+        val chip = root.findViewById<View>(R.id.gpx_speed_chip) ?: return
+        val bottom = root.findViewById<View>(R.id.gpx_hud_bottom) ?: return
+        val lp = chip.layoutParams as? FrameLayout.LayoutParams ?: return
+        val d = root.resources.displayMetrics.density
+        val land = root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val gap = (12 * d).toInt()
+        val card = bottom.visibility == View.VISIBLE && bottom.height > 0
+        val want = when {
+            !card -> (if (land) bottomGap() else gap) + insetB
+            !land -> insetB + bottom.height + gap
+            chip.width > 0 && bottom.right + gap > chip.left -> bottomGap() + insetB + bottom.height + gap
+            else -> bottomGap() + insetB
+        }
+        if (lp.bottomMargin != want) {
+            lp.bottomMargin = want
+            chip.layoutParams = lp
+        }
     }
 
     fun release() {
@@ -2776,6 +2687,7 @@ class GpxDashUi(
         lapTimer.stop()
         MapInputBridge.clear()
         DashRemote.setHandler(null)
+        DashRemote.setPlaceHandler(null)
         main.removeCallbacksAndMessages(null)
         locationListener?.let { listener ->
             try { locationManager?.removeUpdates(listener) } catch (_: Exception) {}
