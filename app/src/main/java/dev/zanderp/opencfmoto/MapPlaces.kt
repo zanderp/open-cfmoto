@@ -24,6 +24,7 @@ object MapPlaces {
     private const val KEY_MARKERS = "markers"
     private const val KEY_HISTORY = "history"
     private const val KEY_PARKED = "parked"
+    private const val AT_HOME_M = 100.0
     private const val KEY_HOME = "home"
     private const val MAX_HISTORY = 30
 
@@ -45,6 +46,12 @@ object MapPlaces {
     /** The address home was chosen as; null for a home saved without one (older versions). */
     fun homeAddress(home: MapPlace): String? =
         home.subtitle.takeUnless { it.isBlank() || it == "Home" || it.startsWith("Set from") }
+
+    /** The bike is within [AT_HOME_M] of home: that is "at home", whatever the GPS says exactly. */
+    fun isAtHome(ctx: Context, place: MapPlace): Boolean {
+        val home = home(ctx) ?: return false
+        return GpxNav.haversineM(home.lat, home.lon, place.lat, place.lon) < AT_HOME_M
+    }
 
     fun setParked(ctx: Context, place: MapPlace) {
         // Replace previous parked pin (only one active parking spot).

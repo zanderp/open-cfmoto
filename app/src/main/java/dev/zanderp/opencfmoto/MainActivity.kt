@@ -59,6 +59,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: BottomNavigationView
     /** Tab whose page is showing (0 before the first one), so a switch slides toward its side. */
     private var shownTab = 0
+    private lateinit var backdrop: android.graphics.drawable.Drawable
+    private lateinit var homeCards: HomeCards
     private var heroPhotoKey: String? = null
     private var heroPhoto: Bitmap? = null
     private lateinit var prober: EasyConnProber
@@ -443,12 +445,17 @@ class MainActivity : AppCompatActivity() {
             label.setOnClickListener { if (tile.isEnabled) tile.performClick() }
         }
         bindTile(R.id.btn_gpx, R.id.label_gpx, R.drawable.ic_place)
-        bindTile(R.id.btn_mirror_start, R.id.label_mirror, R.drawable.ic_cast)
-        bindTile(R.id.btn_aa_start, R.id.label_scan, R.drawable.ic_qr)
-        bindTile(R.id.btn_hud_view, R.id.label_hud_view, R.drawable.ic_dash_screen)
-        bindTile(R.id.btn_controls, R.id.label_controls, R.drawable.ic_dpad)
+        bindTile(R.id.btn_park_here, R.id.label_park_here, R.drawable.ic_dash_parking)
         bindTile(R.id.btn_go_home, R.id.label_go_home, R.drawable.ic_home)
         (findViewById<View>(R.id.btn_aa_stop) as? MaterialButton)?.setIconResource(R.drawable.ic_stop)
+
+        backdrop = ContextCompat.getDrawable(this, R.drawable.bg_home_gradient)!!.mutate()
+        findViewById<View>(R.id.main).background = android.graphics.drawable.LayerDrawable(
+            arrayOf(android.graphics.drawable.ColorDrawable(ContextCompat.getColor(this, R.color.bg)), backdrop),
+        )
+        findViewById<androidx.core.widget.NestedScrollView>(R.id.page_vehicle)
+            .setOnScrollChangeListener { _: View, _: Int, _: Int, _: Int, _: Int -> paintBackdrop() }
+        homeCards = HomeCards(this, openMap = ::onMapPressed)
 
         // Bottom tabs (menu inflated here for the same reason as the icons above).
         bottomNav = findViewById(R.id.bottom_nav)
@@ -546,8 +553,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // "Connect" already opens the ways to add a bike: this tile goes straight to the camera.
-        findViewById<Button>(R.id.btn_aa_start).setOnClickListener { startAaScan(cameraOnly = true) }
+        findViewById<Button>(R.id.btn_aa_start).setOnClickListener { startAaScan() }
 
         findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
@@ -655,6 +661,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ButtonMappingActivity::class.java))
         }
         findViewById<View>(R.id.row_screen_margins).setOnClickListener { ScreenMarginsActivity.start(this) }
+        findViewById<View>(R.id.row_upkeep).apply {
+            findViewById<ImageView>(R.id.row_icon).setImageResource(R.drawable.ic_wrench)
+            findViewById<TextView>(R.id.row_title).setText(R.string.upkeep_title)
+            setOnClickListener { UpkeepActivity.start(this@MainActivity) }
+        }
 
         // One tap home: the map opens on the route home; no home yet, its page first.
         findViewById<View>(R.id.btn_go_home).setOnClickListener {
@@ -732,6 +743,8 @@ class MainActivity : AppCompatActivity() {
         // the Connect button.
         refreshBikeLabel()
         renderStatus(ConnectionState.phase, ConnectionState.detail)
+        homeCards.refresh()
+        refreshUpkeep()
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
         // comes into range shortly after launch. Guarded so it only ever starts one attempt.
@@ -936,6 +949,24 @@ class MainActivity : AppCompatActivity() {
         return getString(res)
     }
 
+    /** The Garage's maintenance line, with a count there and on its tab when something is due. */
+    private fun refreshUpkeep() {
+        val due = Upkeep.dueCount(this)
+        findViewById<View>(R.id.row_upkeep).apply {
+            findViewById<TextView>(R.id.row_desc).text = UpkeepActivity.summary(context)
+            UpkeepActivity.badge(this, due.takeIf { it > 0 }?.toString())
+        }
+        if (due > 0) {
+            bottomNav.getOrCreateBadge(R.id.tab_garage).apply {
+                number = due
+                backgroundColor = getColor(R.color.status_error)
+                badgeTextColor = getColor(R.color.white)
+            }
+        } else {
+            bottomNav.removeBadge(R.id.tab_garage)
+        }
+    }
+
     private fun renderStatus(phase: Phase, detail: String) {
         statusView.text = getString(phase.labelRes)
         bikeView.text = if (detail.isNotBlank()) localizedDetail(detail) else bikeLabelText()
@@ -1043,9 +1074,13 @@ class MainActivity : AppCompatActivity() {
             forward = order.indexOf(shown) >= order.indexOf(shownTab),
         )
         shownTab = shown
-        findViewById<View>(R.id.main).setBackgroundResource(
-            if (shown == R.id.tab_vehicle) R.drawable.bg_home_gradient else R.color.bg,
-        )
+        paintBackdrop()
+    }
+
+    /** The Vehicle tab's gradient over the page grey, gone once the page has scrolled past the bike. */
+    private fun paintBackdrop() {
+        val scrolled = findViewById<View>(R.id.page_vehicle).scrollY / (260 * resources.displayMetrics.density)
+        backdrop.alpha = if (shownTab == R.id.tab_vehicle) ((1f - scrolled).coerceIn(0f, 1f) * 255).toInt() else 0
     }
 
     /**
@@ -1063,12 +1098,19 @@ class MainActivity : AppCompatActivity() {
         }
         val photo = heroPhoto
         val hasPhoto = photo != null
-        findViewById<TextView>(R.id.hero_name).text = bike?.name.orEmpty()
-        findViewById<View>(R.id.hero_name).visibility = if (hasPhoto) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.hero_placeholder).visibility = if (hasPhoto) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.hero_hint).visibility = if (hasPhoto) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.hero_photo_card).visibility = if (hasPhoto) View.VISIBLE else View.GONE
-        findViewById<ImageView>(R.id.hero_photo).setImageBitmap(photo)
+        // With the default picture, the model it shows; the rider's own name for the bike wins.
+        val named = bike?.name?.takeIf { hasPhoto || BikeMemory.hasOwnName(bike) }
+        findViewById<TextView>(R.id.home_bike_title).text = named ?: DEFAULT_MODEL
+        findViewById<TextView>(R.id.hero_name).text = named ?: DEFAULT_MODEL.replace(' ', '\n')
+        // A cut-out stands on the backdrop like the default bike; any other photo gets a card.
+        val inCard = hasPhoto && path?.endsWith(".png") != true
+        findViewById<View>(R.id.hero_name).isVisible = !inCard
+        findViewById<ImageView>(R.id.hero_bike).apply {
+            isVisible = !inCard
+            if (hasPhoto && !inCard) setImageBitmap(photo) else setImageResource(R.drawable.hero_bike)
+        }
+        findViewById<View>(R.id.hero_photo_card).isVisible = inCard
+        findViewById<ImageView>(R.id.hero_photo).setImageBitmap(if (inCard) photo else null)
 
         findViewById<TextView>(R.id.garage_bike_name).text = bike?.name ?: getString(R.string.main_no_bike_paired_yet)
         findViewById<TextView>(R.id.garage_bike_detail).text = getString(
@@ -1081,7 +1123,7 @@ class MainActivity : AppCompatActivity() {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setPadding(0, 0, 0, 0)
             } else {
-                setImageResource(R.drawable.ic_ride)
+                setImageResource(R.drawable.ic_moto)
                 setColorFilter(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 val pad = (14 * resources.displayMetrics.density).toInt()
@@ -1664,6 +1706,12 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.main_already_mirroring, Toast.LENGTH_SHORT).show()
             return
         }
+        // Nothing to show the screen on yet: add the bike first, rather than ask to share the screen.
+        if (BikeMemory.lastQr(this) == null && !mirroring && ConnectionState.phase != Phase.STREAMING) {
+            Toast.makeText(this, R.string.mirror_need_bike, Toast.LENGTH_LONG).show()
+            startAaScan()
+            return
+        }
         log("→ Mirror: cast phone screen to dash")
         pendingAaStart = false
         MirrorOrientationLock.apply(this)
@@ -1675,7 +1723,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Single-app mirror needs Android 14+. Whole screen will be used.",
+                    R.string.mirror_whole_screen,
                     Toast.LENGTH_LONG,
                 ).show()
                 mpm.createScreenCaptureIntent()
@@ -1921,6 +1969,8 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_GPX_TO_BIKE = "gpx_to_bike"
         private const val REQ_BT_FOR_AA = 4
         /** Saved bottom-tab selection across recreation. */
+        /** The bike in drawable/hero_bike. */
+        private const val DEFAULT_MODEL = "450 SR-S"
         private const val STATE_TAB = "tab"
         /** Latched once an auto-connect attempt actually starts, so it fires only once per process. */
         @Volatile private var autoConnectStarted = false

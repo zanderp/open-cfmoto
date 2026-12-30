@@ -66,36 +66,6 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="24dp">
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:id="@+id/hub_guided"
-                        style="@style/IconRow">
-
-                        <ImageView
-                            android:id="@+id/hub_guided_icon"
-                            style="@style/IconRowIcon"
-                            android:src="@drawable/ic_check" />
-
-                        <LinearLayout style="@style/IconRowText">
-
-                            <TextView
-                                style="@style/IconRowTitle"
-                                android:text="@string/settings_guided_setup" />
-
-                            <TextView
-                                android:id="@+id/hub_guided_summary"
-                                style="@style/IconRowDesc"
-                                tools:text="Tout est prêt" />
-                        </LinearLayout>
-
-                        <ImageView style="@style/IconRowChevron" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
                 <TextView
                     style="@style/SectionLabel"
                     android:text="@string/settings_general" />
@@ -173,6 +143,29 @@
 
                             <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/logtrips_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/autopark_row"
+                            style="@style/SwitchRow">
+
+                            <LinearLayout style="@style/SwitchRowText">
+
+                                <TextView
+                                    style="@style/SettingTitle"
+                                    android:text="@string/set_autopark" />
+
+                                <TextView
+                                    style="@style/SettingDesc"
+                                    android:text="@string/set_autopark_desc" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/autopark_switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content" />
                         </LinearLayout>
@@ -426,6 +419,32 @@
 
                             <ImageView style="@style/IconRowChevron" />
                         </LinearLayout>
+
+                        <View style="@style/RowDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/hub_guided"
+                            style="@style/IconRow">
+
+                            <ImageView
+                                android:id="@+id/hub_guided_icon"
+                                style="@style/IconRowIcon"
+                                android:src="@drawable/ic_check" />
+
+                            <LinearLayout style="@style/IconRowText">
+
+                                <TextView
+                                    style="@style/IconRowTitle"
+                                    android:text="@string/settings_guided_setup" />
+
+                                <TextView
+                                    android:id="@+id/hub_guided_summary"
+                                    style="@style/IconRowDesc"
+                                    tools:text="Tout est prêt" />
+                            </LinearLayout>
+
+                            <ImageView style="@style/IconRowChevron" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -535,7 +554,7 @@
 
                             <ImageView
                                 style="@style/IconRowIcon"
-                                android:src="@drawable/ic_tab_moto" />
+                                android:src="@drawable/ic_moto" />
 
                             <LinearLayout style="@style/IconRowText">
 

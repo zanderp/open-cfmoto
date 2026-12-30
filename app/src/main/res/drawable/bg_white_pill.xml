@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White rounded button of the Vehicle tab ("Add a bike", the buttons over the map card). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1F15171A">
+    <item>
+        <shape>
+            <solid android:color="@color/surface" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</ripple>

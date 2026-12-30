@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vehicle tab backdrop: soft grey-teal wash at the top fading into the page grey, like the
-     reference app's "My moto" screen. -->
+<!-- Vehicle tab backdrop, like the official app: slate blue fading into the page grey about two
+     thirds down. MainActivity fades it out as the page scrolls. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="270"
-        android:centerColor="#E6ECEE"
-        android:centerY="0.42"
+        android:centerColor="@color/bg"
+        android:centerY="0.7"
         android:endColor="@color/bg"
-        android:startColor="#CBD6DA"
+        android:startColor="#7F8DAA"
         android:type="linear" />
 </shape>

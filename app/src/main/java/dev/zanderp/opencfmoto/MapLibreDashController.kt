@@ -382,7 +382,9 @@ class MapLibreDashController(
             try {
                 val fitted = m.getCameraForLatLngBounds(bounds, padding)
                 val overview = if (fitted != null) {
-                    CameraPosition.Builder(fitted).tilt(0.0).bearing(0.0).build()
+                    // A route of a few metres would otherwise fill the screen with bare road.
+                    CameraPosition.Builder(fitted).zoom(fitted.zoom.coerceAtMost(17.0))
+                        .tilt(0.0).bearing(0.0).build()
                 } else {
                     // Fallback: bounds update then force a flat overview.
                     m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, left, top, right, bottom))

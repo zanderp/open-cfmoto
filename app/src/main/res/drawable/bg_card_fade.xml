@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom of the map card: white, so the distance and address read over the map. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="90"
+        android:centerColor="#D9FFFFFF"
+        android:endColor="#00FFFFFF"
+        android:startColor="#FFFFFFFF" />
+</shape>

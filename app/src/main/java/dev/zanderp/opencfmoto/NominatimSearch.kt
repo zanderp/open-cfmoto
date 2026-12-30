@@ -90,24 +90,101 @@ object NominatimSearch {
                 onResult(it)
                 return@thread
             }
+            val houses = frenchAddresses(q, nearLat, nearLon)
+            if (!isCurrent()) return@thread
+            if (houses.isNotEmpty()) onResult(houses)
             // First answer as soon as the general query is back: it is what makes the list live.
             val general = try {
                 fetchPhoton(q, nearLat, nearLon, limit = 6, settlementsOnly = false)
             } catch (e: Exception) {
-                onError(e.message ?: "Search failed")
+                LogBus.log("[search] Photon failed: $e")
+                // Photon is down: French towns and streets rather than an empty list.
+                val french = houses.ifEmpty { frenchPlaces(q, nearLat, nearLon) }
+                if (!isCurrent()) return@thread
+                if (french.isEmpty()) onError(e.message ?: "Search failed") else onResult(french)
                 return@thread
             }
             if (!isCurrent()) return@thread
-            onResult(rankScored(general, q, nearLat, nearLon, typing = true).take(6))
+            onResult(withHouses(houses, rankScored(general, q, nearLat, nearLon, typing = true)).take(6))
             // Then the towns-only query refines it; failing, the first answer simply stays.
             val towns = runCatching {
                 fetchPhoton(q, nearLat, nearLon, limit = 4, settlementsOnly = true)
             }.getOrNull() ?: return@thread
-            val result = rankScored(general + towns, q, nearLat, nearLon, typing = true).take(6)
+            val result = withHouses(houses, rankScored(general + towns, q, nearLat, nearLon, typing = true)).take(6)
             if (result.isNotEmpty()) cachePut(key, result)
             if (isCurrent()) onResult(result)
         }
     }
+
+    private val HOUSE_NUMBER = Regex("^(\\d{1,4})\\s*(bis|ter|quater|[a-d])?[\\s,]+\\p{L}.*", RegexOption.IGNORE_CASE)
+
+    /**
+     * "12 rue de Paris": house numbers from the French national address base (BAN, no key),
+     * as OpenStreetMap often has the street but not the number. Empty for anything that does not
+     * start with a number, away from France, or when the service does not answer.
+     */
+    private fun frenchAddresses(query: String, nearLat: Double?, nearLon: Double?): List<MapPlace> {
+        val number = HOUSE_NUMBER.find(query)?.groupValues?.get(1) ?: return emptyList()
+        if (!aroundFrance(nearLat, nearLon)) return emptyList()
+        return runCatching {
+            fetchBan(query, number, nearLat, nearLon).ifEmpty {
+                // A town only just begun ("... Paris r") throws it off: ask without that word.
+                val words = query.split(Regex("\\s+"))
+                if (words.size < 4) emptyList()
+                else fetchBan(words.dropLast(1).joinToString(" "), number, nearLat, nearLon)
+            }
+        }.getOrElse { err ->
+            LogBus.log("[search] BAN failed: $err")
+            emptyList()
+        }
+    }
+
+    private fun aroundFrance(lat: Double?, lon: Double?): Boolean =
+        lat == null || lon == null || (lat in 41.0..51.5 && lon in -5.5..10.0)
+
+    /** Towns and streets from the same base, for when Photon does not answer. */
+    private fun frenchPlaces(query: String, nearLat: Double?, nearLon: Double?): List<MapPlace> =
+        if (!aroundFrance(nearLat, nearLon)) emptyList()
+        else runCatching { fetchBan(query, null, nearLat, nearLon) }.getOrDefault(emptyList())
+
+    /** House [number]s only; with null, towns first, then streets. */
+    private fun fetchBan(query: String, number: String?, nearLat: Double?, nearLon: Double?): List<MapPlace> {
+        var url = "https://data.geopf.fr/geocodage/search?q=${AppHttp.encode(query)}" +
+            "&index=address&autocomplete=1&limit=${if (number == null) 10 else 5}"
+        if (nearLat != null && nearLon != null) url += "&lat=$nearLat&lon=$nearLon"
+        AppHttp.throttle("data.geopf.fr", 100)
+        val features = JSONObject(AppHttp.getText(url)).optJSONArray("features") ?: return emptyList()
+        val found = buildList {
+            for (i in 0 until features.length()) {
+                val f = features.getJSONObject(i)
+                val p = f.getJSONObject("properties")
+                val type = p.optString("type")
+                // Weak scores are look-alikes, not the address asked for.
+                if (p.optDouble("score", 0.0) < 0.5) continue
+                if (number != null && (type != "housenumber" ||
+                        p.optString("housenumber").takeWhile { it.isDigit() } != number)) continue
+                val at = f.getJSONObject("geometry").getJSONArray("coordinates")
+                val county = p.optString("context").split(",").getOrNull(1)?.trim().orEmpty()
+                add(
+                    MapPlace(
+                        name = p.optString("name"),
+                        lat = at.getDouble(1),
+                        lon = at.getDouble(0),
+                        category = if (type == "municipality") "town" else "house",
+                        subtitle = listOf("${p.optString("postcode")} ${p.optString("city")}".trim(), county)
+                            .filter { it.isNotBlank() }.joinToString(", "),
+                    ),
+                )
+            }
+        }
+        return found.sortedBy { it.category != "town" }.take(6)
+    }
+
+    /** Exact addresses first, then the other places, without the same address twice. */
+    private fun withHouses(houses: List<MapPlace>, others: List<MapPlace>): List<MapPlace> =
+        houses + others.filterNot { o ->
+            houses.any { fold(it.name) == fold(o.name) && haversineKm(it.lat, it.lon, o.lat, o.lon) < 0.3 }
+        }
 
     /**
      * The street address at a point ("12 Rue de la Paix, 75002 Paris") from Photon's reverse
@@ -115,19 +192,34 @@ object NominatimSearch {
      */
     fun reverseAsync(lat: Double, lon: Double, onResult: (String?) -> Unit) {
         thread(name = "place-reverse") {
-            onResult(runCatching { reverse(lat, lon) }.getOrNull())
+            onResult(addressAt(lat, lon))
         }
     }
+
+    /** [reverseAsync], for callers already off the main thread. */
+    fun addressAt(lat: Double, lon: Double): String? =
+        runCatching { reverse(lat, lon) }.getOrNull() ?: runCatching { reverseFrench(lat, lon) }.getOrNull()
 
     private fun reverse(lat: Double, lon: Double): String? {
         AppHttp.throttle("photon.komoot.io", 300)
         val url = "https://photon.komoot.io/reverse?lat=$lat&lon=$lon&limit=1&lang=default"
-        val p = JSONObject(AppHttp.getText(url)).optJSONArray("features")
+        val p = JSONObject(photonText(url)).optJSONArray("features")
             ?.optJSONObject(0)?.optJSONObject("properties") ?: return null
         // The street when there is one: the nearest thing may be a shop or a theatre next door.
         val first = street(p).ifBlank { p.optString("name") }
         val town = listOf(p.optString("postcode"), p.optString("city")).filter { it.isNotBlank() }.joinToString(" ")
         return listOf(first, town).filter { it.isNotBlank() }.joinToString(", ").ifBlank { null }
+    }
+
+    /** The same from the French address base, when Photon does not answer. */
+    private fun reverseFrench(lat: Double, lon: Double): String? {
+        if (!aroundFrance(lat, lon)) return null
+        AppHttp.throttle("data.geopf.fr", 100)
+        val url = "https://data.geopf.fr/geocodage/reverse?lat=$lat&lon=$lon&limit=1&index=address"
+        val p = JSONObject(AppHttp.getText(url)).optJSONArray("features")
+            ?.optJSONObject(0)?.optJSONObject("properties") ?: return null
+        val town = "${p.optString("postcode")} ${p.optString("city")}".trim()
+        return listOf(p.optString("name"), town).filter { it.isNotBlank() }.joinToString(", ").ifBlank { null }
     }
 
     /** "12 Rue de la Paix": house number then street (just the street without a number). */
@@ -188,16 +280,21 @@ object NominatimSearch {
         val cacheKey = cacheKey(q, nearLat, nearLon)
         cacheGet(cacheKey)?.let { return it }
 
-        val result = if (nearLat != null && nearLon != null) {
+        val houses = frenchAddresses(q, nearLat, nearLon)
+        val others = if (nearLat != null && nearLon != null) {
             val photon = runCatching { searchPhotonBiased(q, nearLat, nearLon) }.getOrElse { err ->
                 LogBus.log("[search] Photon failed: $err")
                 emptyList()
             }
             if (photon.isNotEmpty()) photon
-            else rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon)
+            else runCatching { rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon) }
+                .getOrElse { if (houses.isEmpty()) throw it else emptyList() }
         } else {
-            rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon)
+            // With the address already found, a failure here must not lose it.
+            runCatching { rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon) }
+                .getOrElse { if (houses.isEmpty()) throw it else emptyList() }
         }
+        val result = withHouses(houses, others)
         if (result.isNotEmpty()) cachePut(cacheKey, result)
         return result
     }
@@ -228,6 +325,20 @@ object NominatimSearch {
         return rankScored(general + settlements, query, nearLat, nearLon)
     }
 
+    /** When Photon last failed: it is then left alone a moment, so each letter doesn't wait on it. */
+    @Volatile private var photonDownAt = 0L
+
+    private fun photonText(url: String): String {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (photonDownAt != 0L && now - photonDownAt < 30_000) throw java.io.IOException("Photon not answering")
+        return try {
+            AppHttp.getText(url, connectTimeoutMs = 4_000, readTimeoutMs = 6_000).also { photonDownAt = 0L }
+        } catch (e: java.io.IOException) {
+            photonDownAt = android.os.SystemClock.elapsedRealtime()
+            throw e
+        }
+    }
+
     /** Photon places for [query]; biased towards [nearLat]/[nearLon] when they are known. */
     private fun fetchPhoton(
         query: String,
@@ -247,7 +358,7 @@ object NominatimSearch {
         }
         AppHttp.throttle("photon.komoot.io", 300)
         run {
-            val root = JSONObject(AppHttp.getText(url))
+            val root = JSONObject(photonText(url))
             val features = root.optJSONArray("features") ?: JSONArray()
             return buildList {
                 for (i in 0 until features.length()) {

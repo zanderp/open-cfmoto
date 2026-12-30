@@ -91,6 +91,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     fun discard() {
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         recording = false
+        Upkeep.rideOver(appContext)
         resetLeg()
         curSpeedKmh = 0
         hasFix = false
@@ -120,6 +121,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         val moving = speedMs >= MIN_MOVING_MS
         if (prev != null && moving && dtMs in 1..5000) {
             distanceMeters += d
+            Upkeep.ride(appContext, d.toDouble())
             movingTimeMs += dtMs
         }
         if (moving) lastMovingAt = now
@@ -158,6 +160,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     }
 
     private fun finalizeLeg(save: Boolean) {
+        Upkeep.rideOver(appContext)
         if (!save) return
         if (distanceMeters < MIN_SAVE_DISTANCE_M || movingTimeMs < MIN_SAVE_TIME_MS || points.size < 2) return
         val trip = Trip(

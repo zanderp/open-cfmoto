@@ -81,7 +81,6 @@
     <string name="res_save">Salvar</string>
     <string name="garage_garage">Garagem</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Cada moto mantém seu próprio nome, foto, ajuste de tela, resolução, modo de energia e mapeamento de botões. Toque em uma moto para ativá-la ou editá-la.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Ainda não há motos.\nDigitalize o QR do seu painel ou digite o nome do Wi-Fi + senha (TRK).</string>
     <string name="garage_scan_new_bike">Digitalize a nova moto</string>
     <string name="garage_enter_wi_fi_manually">Entrar no Wi‑Fi manualmente</string>
     <string name="gpx_map">Mapa</string>

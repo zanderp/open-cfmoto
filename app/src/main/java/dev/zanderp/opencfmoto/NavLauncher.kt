@@ -103,6 +103,30 @@ object NavLauncher {
         return startFirst(context, intents, label?.takeIf { it.isNotBlank() } ?: coord, log)
     }
 
+    /** The same route in Google Maps, to look at there; [from] null is where the phone is. */
+    fun openInMaps(
+        context: Context,
+        from: Pair<Double, Double>?,
+        stops: List<Pair<Double, Double>>,
+        to: Pair<Double, Double>,
+        log: (String) -> Unit,
+    ): Boolean {
+        fun at(p: Pair<Double, Double>) = String.format(java.util.Locale.US, "%.6f,%.6f", p.first, p.second)
+        val link = Uri.parse("https://www.google.com/maps/dir/").buildUpon()
+            .appendQueryParameter("api", "1")
+            .appendQueryParameter("destination", at(to))
+            .appendQueryParameter("travelmode", "driving")
+        if (from != null) link.appendQueryParameter("origin", at(from))
+        if (stops.isNotEmpty()) link.appendQueryParameter("waypoints", stops.joinToString("|", transform = ::at))
+        val uri = link.build()
+        // Without the app, the browser shows the same route.
+        return startFirst(
+            context,
+            listOf(Intent(Intent.ACTION_VIEW, uri).setPackage(MAPS_PKG), Intent(Intent.ACTION_VIEW, uri)),
+            "route", log,
+        )
+    }
+
     private fun startFirst(
         context: Context,
         intents: List<Intent>,

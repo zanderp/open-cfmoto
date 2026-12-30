@@ -38,7 +38,7 @@ import java.io.File
 class GarageActivity : AppCompatActivity() {
 
     private lateinit var container: LinearLayout
-    private lateinit var empty: TextView
+    private lateinit var empty: View
 
     /** The bike a pending photo pick is for (photo picker is async). */
     private var photoTargetRaw: String? = null
@@ -64,8 +64,10 @@ class GarageActivity : AppCompatActivity() {
         val raw = photoTargetRaw ?: return@registerForActivityResult
         photoTargetRaw = null
         if (uri == null) return@registerForActivityResult
+        val before = BikeMemory.devices(this).firstOrNull { it.raw == raw }?.photoPath
         val path = importPhoto(uri, raw)
         if (path != null) {
+            if (before != path) deletePhotoFile(before)
             BikeMemory.setPhoto(this, raw, path)
             refresh()
         } else {
@@ -105,7 +107,10 @@ class GarageActivity : AppCompatActivity() {
         container.removeAllViews()
         val bikes = BikeMemory.devices(this)
         val selected = BikeMemory.selected(this)
-        empty.visibility = if (bikes.isEmpty()) View.VISIBLE else View.GONE
+        val none = bikes.isEmpty()
+        empty.visibility = if (none) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.garage_intro).visibility = if (none) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.garage_list).visibility = if (none) View.GONE else View.VISIBLE
         for (bike in bikes) container.addView(buildCard(bike, bike.raw == selected?.raw))
     }
 
@@ -146,7 +151,7 @@ class GarageActivity : AppCompatActivity() {
                 setImageBitmap(bmp)
             } else {
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                setImageResource(R.drawable.ic_ride)
+                setImageResource(R.drawable.ic_moto)
                 setColorFilter(ContextCompat.getColor(this@GarageActivity, R.color.text_secondary))
                 setPadding(dp(14), dp(14), dp(14), dp(14))
             }
@@ -266,12 +271,26 @@ class GarageActivity : AppCompatActivity() {
         val bmp = contentResolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, opts)
         } ?: return null
-        val out = File(photosDir(), BikeScope.idFor(raw) + ".jpg")
-        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        // A cut-out keeps its transparency: the Vehicle tab shows it straight on its backdrop.
+        val cutOut = hasSeeThrough(bmp)
+        val out = File(photosDir(), BikeScope.idFor(raw) + if (cutOut) ".png" else ".jpg")
+        out.outputStream().use {
+            if (cutOut) bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+            else bmp.compress(Bitmap.CompressFormat.JPEG, 85, it)
+        }
         bmp.recycle()
         out.absolutePath
     } catch (_: Exception) {
         null
+    }
+
+    /** Really transparent somewhere along its edge: many opaque PNGs (screenshots) carry alpha too. */
+    private fun hasSeeThrough(bmp: Bitmap): Boolean {
+        if (!bmp.hasAlpha()) return false
+        val right = bmp.width - 1
+        val bottom = bmp.height - 1
+        return listOf(0 to 0, right to 0, 0 to bottom, right to bottom, bmp.width / 2 to 0)
+            .any { (x, y) -> bmp.getPixel(x, y) ushr 24 < 128 }
     }
 
     private fun loadPhoto(path: String): Bitmap? =

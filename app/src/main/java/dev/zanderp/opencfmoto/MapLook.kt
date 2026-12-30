@@ -15,6 +15,11 @@ import org.maplibre.android.style.layers.PropertyFactory.fillExtrusionColor
 import org.maplibre.android.style.layers.PropertyFactory.fillExtrusionOpacity
 import org.maplibre.android.style.layers.PropertyFactory.fillOutlineColor
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
+import org.maplibre.android.style.layers.PropertyFactory.textColor
+import org.maplibre.android.style.layers.PropertyFactory.textHaloBlur
+import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
+import org.maplibre.android.style.layers.PropertyFactory.textHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.textSize
 import org.maplibre.android.style.layers.SymbolLayer
 
 /**
@@ -78,13 +83,42 @@ object MapLook {
                             )
                         }
                     is LineLayer -> line(layer, p)
-                    is SymbolLayer ->
+                    is SymbolLayer -> {
                         if (layer.sourceLayer == "poi" && layer.minZoom < POI_MIN_ZOOM) layer.minZoom = POI_MIN_ZOOM
+                        if (night) nightLabel(layer)
+                    }
                 }
             } catch (e: Exception) {
                 LogBus.log("[MAP] look: skipped ${layer.id}: $e")
             }
         }
+    }
+
+    /**
+     * The dark base style writes names in dark grey on near black: light text with a dark edge
+     * instead, towns brighter and bigger than street names so they are read first.
+     */
+    private fun nightLabel(layer: SymbolLayer) {
+        val id = layer.id.lowercase()
+        val (color, size) = when (layer.sourceLayer) {
+            "place" -> when {
+                "city" in id -> "#FFFFFF" to 17f
+                "town" in id -> "#F2F5FA" to 15f
+                "village" in id -> "#DDE3EB" to 13f
+                "country" in id || "state" in id -> "#DDE3EB" to null
+                else -> "#C3CCD8" to 12f
+            }
+            "transportation_name" -> "#B7C1CE" to 11f
+            "water_name", "waterway" -> "#7FB2E0" to null
+            else -> return
+        }
+        layer.setProperties(
+            textColor(Color.parseColor(color)),
+            textHaloColor(Color.parseColor("#E610151C")),
+            textHaloWidth(1.6f),
+            textHaloBlur(0.4f),
+        )
+        size?.let { layer.setProperties(textSize(it)) }
     }
 
     private fun fill(layer: FillLayer, p: Palette) {

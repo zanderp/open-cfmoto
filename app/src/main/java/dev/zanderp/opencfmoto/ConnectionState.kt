@@ -52,6 +52,10 @@ object ConnectionState {
         val text = if (d.isBlank()) newPhase.logLabel else "${newPhase.logLabel} — $d"
         LogBus.log("[state] $text")
         try {
+            AutoPark.onPhase(newPhase)
+        } catch (_: Exception) {
+        }
+        try {
             listener?.invoke(newPhase, d)
         } catch (_: Exception) {
         }

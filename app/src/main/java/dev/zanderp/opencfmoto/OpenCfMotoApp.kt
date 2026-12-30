@@ -23,6 +23,7 @@ class OpenCfMotoApp : Application() {
         // After hydrate so Share Logs still show prior crash, then stamp this process build.
         LogBus.logSessionBanner()
         AppHttp.init(this)
+        AutoPark.init(this)
         try {
             AnonymousTelemetry.onAppStart(this)
         } catch (_: Exception) {

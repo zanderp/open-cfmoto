@@ -409,6 +409,17 @@
                                     android:layout_weight="1"
                                     android:text="@string/map_route_short" />
                             </LinearLayout>
+
+                            <!-- Route only. -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/map_open_google"
+                                style="@style/Widget.OpenCfMoto.Button.Outlined"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:layout_marginEnd="18dp"
+                                android:text="@string/map_open_google"
+                                android:visibility="gone" />
                         </LinearLayout>
                     </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -507,6 +518,11 @@
                                 android:maxLines="2"
                                 android:text="@string/gpx_mark_parking_here" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gpx_clear_parked"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/gpx_clear_parked_spot" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -703,13 +719,6 @@
                             android:id="@+id/gpx_import_map"
                             style="@style/Widget.OpenCfMoto.Button.Row"
                             android:text="@string/gpx_import_map_data" />
-
-                        <View style="@style/RowDivider" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/gpx_clear_parked"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/gpx_clear_parked_spot" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

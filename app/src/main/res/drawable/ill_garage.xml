@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty garage: a house front with its door rolled up. The grey bike is laid over the opening
+     (72..228 x 96..214) by activity_garage.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="230dp"
+    android:viewportWidth="300"
+    android:viewportHeight="230">
+    <!-- Ground -->
+    <path android:strokeColor="@color/outline_strong" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M8,216H292" />
+    <!-- Walls -->
+    <path android:fillColor="@color/white" android:strokeColor="@color/text_primary" android:strokeWidth="4"
+        android:strokeLineJoin="round" android:pathData="M48,216V74L150,20L252,74V216Z" />
+    <!-- Roof -->
+    <path android:strokeColor="@color/text_primary" android:strokeWidth="9" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M32,82L150,18L268,82" />
+    <!-- Opening -->
+    <path android:fillColor="@color/surface_high" android:pathData="M72,82H228V214H72Z" />
+    <!-- Rolled-up door -->
+    <path android:fillColor="@color/white" android:strokeColor="@color/text_primary" android:strokeWidth="3"
+        android:strokeLineJoin="round" android:pathData="M72,76H228V94H72Z" />
+    <path android:strokeColor="@color/text_primary" android:strokeWidth="2" android:pathData="M72,85H228" />
+    <path android:strokeColor="@color/text_primary" android:strokeWidth="3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M72,216V76H228V216" />
+</vector>

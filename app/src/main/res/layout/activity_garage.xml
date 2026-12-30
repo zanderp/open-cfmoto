@@ -42,25 +42,75 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/garage_intro"
         style="@style/SettingDesc"
         android:layout_marginTop="0dp"
         android:paddingHorizontal="20dp"
         android:text="@string/garage_intro" />
 
-    <TextView
+    <!-- No bike yet: an empty garage, the bike greyed out where it will go. -->
+    <ScrollView
         android:id="@+id/garage_empty"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:paddingHorizontal="32dp"
-        android:text="@string/garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na"
-        android:textColor="@color/text_secondary"
-        android:textSize="15sp"
-        android:visibility="gone" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="32dp"
+            android:paddingVertical="16dp">
+
+            <FrameLayout
+                android:layout_width="300dp"
+                android:layout_height="230dp"
+                android:importantForAccessibility="noHideDescendants"
+                android:layoutDirection="ltr">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/ill_garage" />
+
+                <!-- The picture is cut behind the seat: that edge sits against the door post. -->
+                <ImageView
+                    android:layout_width="126dp"
+                    android:layout_height="113dp"
+                    android:layout_marginLeft="100.5dp"
+                    android:layout_marginTop="101dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/hero_bike"
+                    android:tint="@color/outline_strong" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:text="@string/garage_empty_title"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/garage_empty_body"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </ScrollView>
 
     <ScrollView
+        android:id="@+id/garage_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

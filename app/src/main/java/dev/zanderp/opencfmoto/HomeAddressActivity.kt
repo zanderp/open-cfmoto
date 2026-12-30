@@ -31,7 +31,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import org.maplibre.android.maps.MapView
 import java.util.Locale
 
@@ -57,6 +56,12 @@ class HomeAddressActivity : AppCompatActivity() {
     /** While changing a home that exists, back returns to it unchanged. */
     private val backToHome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = showHome()
+    }
+
+    /** "Use where I am" is waiting for location to be switched on. */
+    private var useHereWhenOn = false
+    private val locationSwitch = LocationSwitch(this) {
+        if (useHereWhenOn) useWhereIAm()
     }
 
     private val locationPermission = registerForActivityResult(
@@ -105,6 +110,8 @@ class HomeAddressActivity : AppCompatActivity() {
             }
         }
         if (MapPlaces.home(this) != null) showHome() else showChoose(editing = false, typeNow = true)
+        // From the Home tile the route home comes next, and it starts where you are.
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_THEN_ROUTE, false)) locationSwitch.ask()
     }
 
     override fun onResume() {
@@ -243,13 +250,11 @@ class HomeAddressActivity : AppCompatActivity() {
         }
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
         if (!lm.isLocationEnabled) {
-            Snackbar.make(findViewById(R.id.home_root), R.string.home_location_off, Snackbar.LENGTH_LONG)
-                .setAction(R.string.map_turn_on) {
-                    runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-                }
-                .show()
+            useHereWhenOn = true
+            locationSwitch.ask()
             return
         }
+        useHereWhenOn = false
         setLocating(true)
         val recent = PhoneLocation.lastKnown(this)?.takeIf { System.currentTimeMillis() - it.time < RECENT_FIX_MS }
         if (recent != null) {

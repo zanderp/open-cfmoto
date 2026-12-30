@@ -136,6 +136,10 @@ class SetupActivity : AppCompatActivity() {
         bindSwitch(R.id.keepwifi_row, R.id.keepwifi_switch, { AppSettings.keepWifiAfterDisconnect(this) }, ::setKeepWifi)
         bindSwitch(R.id.holds_row, R.id.holds_switch, { ButtonTimingPrefs.holdsEnabled(this) }, ::setHoldsEnabled)
         bindSwitch(R.id.logtrips_row, R.id.logtrips_switch, { AppSettings.logTrips(this) }, ::setLogTrips)
+        bindSwitch(R.id.autopark_row, R.id.autopark_switch, { AppSettings.autoPark(this) }) { on ->
+            AppSettings.setAutoPark(this, on)
+            refreshOptions()
+        }
         bindSwitch(R.id.telemetry_row, R.id.telemetry_switch, { AppSettings.anonymousTelemetry(this) }, ::setTelemetry)
         // Builds without a telemetry endpoint never upload, so the switch would do nothing.
         if (BuildConfig.TELEMETRY_URL.isBlank()) {
@@ -537,7 +541,7 @@ class SetupActivity : AppCompatActivity() {
     private fun setTransport(t: WifiTransport) {
         AppSettings.setTransport(this, t)
         refreshOptions()
-        toast(getString(R.string.setup_toast_transport, t.label))
+        toast(getString(R.string.setup_toast_transport, getString(t.labelRes)))
     }
 
     private fun setSecrets(on: Boolean) {
@@ -545,8 +549,7 @@ class SetupActivity : AppCompatActivity() {
         refreshOptions()
         Toast.makeText(
             this,
-            if (on) "Shared logs will include secrets — turn off before posting publicly"
-            else "Log redaction on",
+            if (on) R.string.setup_secrets_on else R.string.setup_secrets_off,
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -698,7 +701,7 @@ class SetupActivity : AppCompatActivity() {
             R.id.profile_nk_adv to ProfileOverride.NK_ADV,
             R.id.profile_clc450 to ProfileOverride.CLC450)
         val transport = AppSettings.transport(this)
-        findViewById<android.widget.TextView>(R.id.transport_desc).text = transport.label
+        findViewById<android.widget.TextView>(R.id.transport_desc).setText(transport.labelRes)
         highlight(transport,
             R.id.transport_auto to WifiTransport.AUTO,
             R.id.transport_ap to WifiTransport.AP,

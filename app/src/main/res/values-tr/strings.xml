@@ -86,7 +86,6 @@
     <string name="res_save">Kaydet</string>
     <string name="garage_garage">Garaj</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Her motor kendi adını, fotoğrafını, ekran uyumunu, çözünürlüğünü, güç modunu ve tuş atamasını saklar. Etkinleştirmek veya düzenlemek için bir motora dokun.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Henüz motor yok.\nEkranın QR kodunu tara veya Wi‑Fi adını + şifresini manuel gir (TRK).</string>
     <string name="garage_scan_new_bike">Yeni motor tara</string>
     <string name="garage_enter_wi_fi_manually">Wi‑Fi\'yi manuel gir</string>
     <string name="gpx_map">Harita</string>

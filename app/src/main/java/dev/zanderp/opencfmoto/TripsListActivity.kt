@@ -106,6 +106,7 @@ class TripsListActivity : AppCompatActivity() {
     private fun shiftDay(delta: Int) {
         val cal = Calendar.getInstance().apply { timeInMillis = dayStartMs }
         cal.add(Calendar.DAY_OF_YEAR, delta)
+        if (cal.timeInMillis > System.currentTimeMillis()) return
         dayStartMs = startOfDay(cal.timeInMillis)
         renderDay()
     }
@@ -118,6 +119,11 @@ class TripsListActivity : AppCompatActivity() {
 
         dayLabel.text = DAY_FMT.format(Date(dayStartMs))
         val today = startOfDay(System.currentTimeMillis())
+        // No rides to look for in the future.
+        findViewById<MaterialButton>(R.id.trips_day_next).apply {
+            isEnabled = dayStartMs < today
+            alpha = if (isEnabled) 1f else 0.3f
+        }
         todayBtn.visibility = if (dayStartMs == today) View.GONE else View.VISIBLE
 
         if (dayTrips.isEmpty()) {

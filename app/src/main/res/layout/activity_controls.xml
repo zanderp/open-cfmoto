@@ -47,7 +47,7 @@
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:text="@string/ctl_title"
+                    android:text="@string/garage_remote"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp" />
 

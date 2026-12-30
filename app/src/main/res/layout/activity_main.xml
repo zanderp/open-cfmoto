@@ -28,6 +28,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
                 android:paddingTop="12dp"
@@ -40,9 +42,12 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/home_bike_title"
                         style="@style/PageTitle"
                         android:layout_width="0dp"
                         android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="@string/home_title" />
 
                     <ImageView
@@ -60,11 +65,16 @@
 
                 <!-- Connection status pill (colour dot tinted by MainActivity.renderStatus). Hidden at
                      rest; it only shows while connecting, connected or after an error. -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
                 <LinearLayout
                     android:id="@+id/status_pill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_gravity="start|center_vertical"
                     android:background="@drawable/bg_status_chip"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -90,64 +100,85 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
+                </FrameLayout>
 
-                <!-- Hero: the active bike's Garage photo, or a big faded name + silhouette. It takes the
-                     height the buttons leave, so Connect and every shortcut fit without scrolling; on
-                     short screens it stops at hero_min_height and the page scrolls instead. -->
+                <!-- Hero, like the official app: the bike's name in big faded letters and the bike in
+                     front of it, running off the right edge. A photo from the Garage replaces the
+                     picture: a cut-out (PNG with transparency) the same way, any other in a card. -->
                 <FrameLayout
                     android:id="@+id/hero"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-20dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="-20dp"
                     android:clickable="true"
                     android:contentDescription="@string/home_add_photo"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
                     android:minHeight="@dimen/hero_min_height">
 
                     <TextView
                         android:id="@+id/hero_name"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:maxHeight="@dimen/hero_min_height"
-                        android:layout_gravity="top|start"
-                        android:autoSizeMaxTextSize="64sp"
+                        android:layout_height="150dp"
+                        android:layout_marginStart="26dp"
+                        android:layout_marginEnd="26dp"
+                        android:autoSizeMaxTextSize="80sp"
                         android:autoSizeMinTextSize="28sp"
                         android:autoSizeStepGranularity="2sp"
                         android:autoSizeTextType="uniform"
                         android:importantForAccessibility="no"
                         android:includeFontPadding="false"
+                        android:lineSpacingMultiplier="0.9"
                         android:maxLines="2"
-                        android:textColor="#1F15171A"
+                        android:textColor="#33283058"
                         android:textStyle="bold"
-                        tools:text="CFMOTO 800NK" />
+                        tools:text="675 SR-R" />
 
                     <ImageView
-                        android:id="@+id/hero_placeholder"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:id="@+id/hero_bike"
+                        android:layout_width="370dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|start"
+                        android:layout_marginStart="62dp"
+                        android:layout_marginTop="24dp"
+                        android:adjustViewBounds="true"
                         android:importantForAccessibility="no"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="28dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_ride"
-                        android:tint="#B9C5CA" />
+                        android:maxHeight="420dp"
+                        android:scaleType="fitEnd"
+                        android:src="@drawable/hero_bike" />
 
+                    <!-- Shown while the bike is parked at home (HomeCards). -->
                     <TextView
-                        android:id="@+id/hero_hint"
+                        android:id="@+id/home_at_home"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="bottom|center_horizontal"
-                        android:text="@string/home_add_photo"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="20dp"
+                        android:background="@drawable/bg_white_pill"
+                        android:drawableStart="@drawable/ic_home"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/status_live"
+                        android:elevation="2dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center_vertical"
+                        android:minHeight="36dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="14dp"
+                        android:text="@string/home_at_home"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/hero_photo_card"
                         style="@style/Card.OpenCfMoto.Hero"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="280dp"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="20dp"
                         android:visibility="gone">
 
                         <ImageView
@@ -187,11 +218,12 @@
                     android:layout_marginTop="14dp"
                     android:text="@string/main_connect" />
 
-                <!-- Shortcuts: icon tile + label underneath, two rows of three. -->
+                <!-- Three shortcuts, each a different thing: the map, the way home, and leaving the
+                     bike. What is used now and then lives in the Garage tab. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="20dp"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
@@ -222,95 +254,277 @@
                         android:tag="tile">
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_mirror_start"
-                            style="@style/Widget.OpenCfMoto.Button.IconTile" />
-
-                        <TextView
-                            android:id="@+id/label_mirror"
-                            style="@style/TileLabel"
-                            android:text="@string/main_mirror" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:tag="tile">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_aa_start"
-                            style="@style/Widget.OpenCfMoto.Button.IconTile" />
-
-                        <TextView
-                            android:id="@+id/label_scan"
-                            style="@style/TileLabel"
-                            android:text="@string/main_scan" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:tag="tile">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_hud_view"
-                            style="@style/Widget.OpenCfMoto.Button.IconTile" />
-
-                        <TextView
-                            android:id="@+id/label_hud_view"
-                            style="@style/TileLabel"
-                            android:text="@string/hud_dash_view" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:tag="tile">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_controls"
-                            style="@style/Widget.OpenCfMoto.Button.IconTile" />
-
-                        <TextView
-                            android:id="@+id/label_controls"
-                            style="@style/TileLabel"
-                            android:text="@string/controls_controls" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:tag="tile">
-
-                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_go_home"
                             style="@style/Widget.OpenCfMoto.Button.IconTile" />
 
                         <TextView
                             android:id="@+id/label_go_home"
                             style="@style/TileLabel"
-                            android:text="@string/dash_home" />
+                            android:text="@string/home_ride_home" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:tag="tile">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_park_here"
+                            style="@style/Widget.OpenCfMoto.Button.IconTile" />
+
+                        <TextView
+                            android:id="@+id/label_park_here"
+                            style="@style/TileLabel"
+                            android:text="@string/home_park_here" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Where the bike is parked (a still map, drawn by HomeCards), like "Find vehicle". -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/home_map_card"
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="178dp"
+                    android:layout_marginTop="26dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/gpx_map"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:id="@+id/home_map_image"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/surface_high"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerCrop" />
+
+                        <ImageView
+                            android:id="@+id/home_map_marker"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_white_circle"
+                            android:elevation="3dp"
+                            android:importantForAccessibility="no"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_moto"
+                            android:tint="@color/text_primary"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:background="@drawable/bg_card_fade"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="14dp"
+                            android:paddingTop="22dp"
+                            android:paddingBottom="12dp">
+
+                            <TextView
+                                android:id="@+id/home_map_distance"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/home_map_address"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|end"
+                            android:layout_marginEnd="14dp"
+                            android:layout_marginBottom="30dp"
+                            android:text="© OpenStreetMap"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="9sp"
+                            tools:ignore="HardcodedText" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="11dp"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:id="@+id/home_map_search"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_white_pill"
+                                android:contentDescription="@string/map_search_hint"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_search"
+                                android:tint="@color/text_primary" />
+
+                            <ImageView
+                                android:id="@+id/home_map_saved"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_marginStart="10dp"
+                                android:background="@drawable/bg_white_pill"
+                                android:contentDescription="@string/home_saved_places"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_star"
+                                android:tint="@color/text_primary" />
+
+                            <Space
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                android:id="@+id/home_find_bike"
+                                android:layout_width="wrap_content"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_white_pill"
+                                android:drawableStart="@drawable/ic_fab_compass"
+                                android:drawablePadding="6dp"
+                                android:drawableTint="@color/text_primary"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="10dp"
+                                android:text="@string/home_find_bike"
+                                android:textColor="@color/text_primary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- The last recorded ride. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/home_ride_card"
+                    style="@style/Card.OpenCfMoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/home_my_ride"
+                                android:textColor="@color/text_primary"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
+                                android:tint="@color/text_primary" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/home_ride_time"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="—"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/trip_duration"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/home_ride_distance"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="—"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/trip_distance"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/home_ride_speed"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="—"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/trip_avg_speed"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Hidden: Stop is merged into Connect; keep id for any legacy refs. -->
                 <com.google.android.material.button.MaterialButton
@@ -413,15 +627,53 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/row_map"
                     style="@style/Card.OpenCfMoto.Rows"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_height="150dp"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/row_map"
-                        style="@style/Widget.OpenCfMoto.Button.Row"
-                        android:text="@string/rides_open_map" />
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ill_map_banner" />
+
+                        <LinearLayout
+                            android:layout_width="170dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|start"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:shadowColor="#CC1D2A3A"
+                                android:shadowRadius="8"
+                                android:text="@string/rides_open_map"
+                                android:textColor="@color/white"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:shadowColor="#CC1D2A3A"
+                                android:shadowRadius="8"
+                                android:text="@string/rides_open_map_desc"
+                                android:textColor="#D5DEE8"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+                    </FrameLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Rides already done: history and the live trip meter. -->
@@ -429,29 +681,82 @@
                     style="@style/SectionLabel"
                     android:text="@string/rides_my_rides" />
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/Card.OpenCfMoto.Rows"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/row_saved_trips"
+                        style="@style/Card.OpenCfMoto"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/row_saved_trips"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/trip_saved_trips" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
 
-                        <View style="@style/RowDivider" />
+                            <ImageView
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                android:background="@drawable/bg_tile_grey"
+                                android:importantForAccessibility="no"
+                                android:padding="12dp"
+                                android:src="@drawable/ic_tab_route"
+                                android:tint="@color/text_primary" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/row_trip_computer"
-                            style="@style/Widget.OpenCfMoto.Button.Row"
-                            android:text="@string/trip_trip_computer" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                style="@style/IconRowTitle"
+                                android:layout_marginTop="14dp"
+                                android:text="@string/trip_saved_trips" />
+
+                            <TextView
+                                style="@style/IconRowDesc"
+                                android:text="@string/rides_history_desc" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/row_trip_computer"
+                        style="@style/Card.OpenCfMoto"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                android:background="@drawable/bg_tile_grey"
+                                android:importantForAccessibility="no"
+                                android:padding="12dp"
+                                android:src="@drawable/ic_speed"
+                                android:tint="@color/text_primary" />
+
+                            <TextView
+                                style="@style/IconRowTitle"
+                                android:layout_marginTop="14dp"
+                                android:text="@string/trip_trip_computer" />
+
+                            <TextView
+                                style="@style/IconRowDesc"
+                                android:text="@string/rides_meter_desc" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
@@ -552,10 +857,49 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp">
 
+                    <include
+                        android:id="@+id/row_upkeep"
+                        layout="@layout/item_upkeep_row" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Card.OpenCfMoto.Rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aa_start"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/garage_add_bike" />
+
+                        <View style="@style/RowDivider" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_hud_view"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/garage_see_dash" />
+
+                        <View style="@style/RowDivider" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_mirror_start"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/home_mirror_phone" />
+
+                        <View style="@style/RowDivider" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_controls"
+                            style="@style/Widget.OpenCfMoto.Button.Row"
+                            android:text="@string/garage_remote" />
+
+                        <View style="@style/RowDivider" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/row_button_mapping"

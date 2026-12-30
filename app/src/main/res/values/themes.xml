@@ -376,7 +376,8 @@
 
     <!-- Vehicle-tab shortcut: pale rounded square holding only the icon; the label sits below. -->
     <style name="Widget.OpenCfMoto.Button.IconTile" parent="Widget.Material3.Button.TonalButton">
-        <item name="android:layout_width">@dimen/icon_tile_size</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_marginHorizontal">10dp</item>
         <item name="android:layout_height">@dimen/icon_tile_size</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
@@ -399,7 +400,7 @@
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Settings-style row inside a white card: label left, grey chevron right. -->
@@ -456,7 +457,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">26sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Quiet grey label above a card. -->

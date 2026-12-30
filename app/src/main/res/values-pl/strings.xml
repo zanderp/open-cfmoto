@@ -84,7 +84,6 @@
     <string name="res_save">Zapisz</string>
     <string name="garage_garage">Garaż</string>
     <string name="garage_each_bike_keeps_its_own_name_photo_screen_fit_re">Każdy motocykl zachowuje swoją nazwę, zdjęcie, dopasowanie ekranu, rozdzielczość, tryb zasilania i mapowanie przycisków. Kliknij motocykl, aby go aktywować lub edytować.</string>
-    <string name="garage_no_bikes_yet_scan_your_dash_qr_or_enter_wi_fi_na">Nie ma jeszcze motocyklów.\nZeskanuj kod QR z ekranu motoykla lub wpisz nazwę Wi-Fi i hasło (TRK).</string>
     <string name="garage_scan_new_bike">Zeskanuj nowy motocykl</string>
     <string name="garage_enter_wi_fi_manually">Wprowadź ręcznie Wi-Fi</string>
     <string name="gpx_map">Mapa</string>

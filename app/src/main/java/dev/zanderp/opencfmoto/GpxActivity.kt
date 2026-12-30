@@ -135,6 +135,18 @@ class GpxActivity : AppCompatActivity() {
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
     }
 
+    /** True while [restorePanel] puts the screen back after a rotation. */
+    private var restoring = false
+    /** Android's "turn on location" dialog; once on, pick up what was waiting for it. */
+    private val locationSwitch = LocationSwitch(this) {
+        startFixUpdates()
+        if (sheet == Sheet.ROUTE) {
+            if (picking == null) computeRoute()
+        } else {
+            centerOnMe()
+        }
+    }
+
     private lateinit var fileLabel: TextView
     private lateinit var progressLabel: TextView
     private lateinit var progressBar: ProgressBar
@@ -286,6 +298,7 @@ class GpxActivity : AppCompatActivity() {
         findViewById<View>(R.id.map_place_go).setOnClickListener {
             if (sheet == Sheet.ROUTE) startRoute() else pickedPlace?.let { goTo(it) }
         }
+        findViewById<View>(R.id.map_open_google).setOnClickListener { openInGoogleMaps() }
         findViewById<View>(R.id.map_place_preview).setOnClickListener {
             pickedPlace?.let { enterRoute(it) }
         }
@@ -378,20 +391,32 @@ class GpxActivity : AppCompatActivity() {
         refreshLists()
         showSheet(Sheet.NONE)
         if (savedInstanceState != null) {
+            restoring = true
             restorePanel(savedInstanceState)
+            restoring = false
         } else {
             intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
                 searchEdit.setText(q)
                 searchEdit.post { runSearch() }
             }
+            intent.getStringExtra(EXTRA_SHARED)?.let { text -> searchEdit.post { openShared(text) } }
+            if (intent.getBooleanExtra(EXTRA_FUEL, false)) searchEdit.post { runPoi(NominatimSearch.POI_CHIPS.first()) }
             // Once the screen is set up (the map page shown below would undo the route chrome).
             if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) searchEdit.post { goHome() }
-            intent.getBundleExtra(EXTRA_PLACE)?.let(::bundlePlace)?.let { searchEdit.post { selectPlace(it) } }
+            intent.getBundleExtra(EXTRA_PLACE)?.let(::bundlePlace)?.let { searchEdit.post { routeToSearched(it, fromResults = false) } }
         }
         val saved = savedInstanceState?.getString(STATE_PAGE)
-        showPage(pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved })
-        // A map screen is about where you are: ask once if the rider skipped location.
-        if (savedInstanceState == null) ensureLocationPermission()
+        showPage(
+            if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_SAVED, false)) R.id.map_page_more
+            else pages.keys.firstOrNull { resources.getResourceEntryName(it) == saved },
+        )
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_TYPE_NOW, false)) {
+            searchEdit.requestFocus()
+            WindowCompat.getInsetsController(window, searchEdit).show(WindowInsetsCompat.Type.ime())
+        }
+        // A map screen is about where you are: ask for the permission if the rider skipped it, and
+        // for location to be switched on.
+        if (savedInstanceState == null) askLocationOn()
     }
 
     override fun onResume() {
@@ -422,7 +447,12 @@ class GpxActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_LOCATION && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
             startFixUpdates()
-            centerOnMe()
+            when {
+                !locationOn() -> askLocationOn()
+                // A route is on screen: it frames the map itself, once the first fix is in.
+                sheet == Sheet.ROUTE -> if (picking == null) computeRoute()
+                else -> centerOnMe()
+            }
         }
     }
 
@@ -452,7 +482,7 @@ class GpxActivity : AppCompatActivity() {
         ctl.setOnPinClick { selectPlace(it) }
         ctl.setOnLongPress { lat, lon ->
             val coords = String.format(Locale.US, "%.5f, %.5f", lat, lon)
-            selectPlace(MapPlace(getString(R.string.dash_dropped_pin), lat, lon, "pin", coords))
+            selectPlace(MapPlace(getString(R.string.dash_dropped_pin), lat, lon, "pin", coords), fromList = false)
         }
         val last = lastKnownLocation()
         if (last != null) {
@@ -513,7 +543,7 @@ class GpxActivity : AppCompatActivity() {
     /** Jump the camera to the rider, asking for location (or for it to be switched on) first. */
     private fun centerOnMe() {
         if (!locationOn()) {
-            askLocationOn(R.string.map_location_off)
+            askLocationOn()
             return
         }
         val here = myFix ?: lastKnown()
@@ -528,13 +558,11 @@ class GpxActivity : AppCompatActivity() {
     }
 
     private fun locationOn(): Boolean =
-        (getSystemService(LOCATION_SERVICE) as LocationManager).isLocationEnabled
+        locationSwitch.isOn()
 
-    /** Location is switched off: say so just above the panel, with a button to the system switch. */
-    private fun askLocationOn(message: Int) {
-        snack(message, R.string.map_turn_on) {
-            runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-        }
+    /** The permission first (its answer comes back here), then Android's dialog if location is off. */
+    private fun askLocationOn() {
+        if (PhoneLocation.granted(this)) locationSwitch.ask() else ensureLocationPermission()
     }
 
     /** No bike yet: the map can't go to the bike screen, so say so and offer the QR scan. */
@@ -593,11 +621,7 @@ class GpxActivity : AppCompatActivity() {
         when {
             picking != null -> cancelPicking()
             sheet == Sheet.ROUTE -> exitRoute()
-            sheet == Sheet.PLACE && placeFromResults && lastResults.isNotEmpty() -> {
-                showSheet(Sheet.RESULTS)
-                map?.setPins(lastResults)
-                frameResults(lastResults)
-            }
+            sheet == Sheet.PLACE && placeFromResults && lastResults.isNotEmpty() -> backToResults()
             else -> showSheet(Sheet.NONE)
         }
     }
@@ -637,11 +661,15 @@ class GpxActivity : AppCompatActivity() {
     /**
      * Show [place] on the map with Go / Route, from a result, a saved place or a long press. While
      * a route point is being chosen, the place fills it instead. [fromList] overrides whether
-     * closing the card goes back to the results.
+     * closing the card goes back to the results. A search result skips the card: straight to its route.
      */
     private fun selectPlace(place: MapPlace, fromList: Boolean? = null) {
         if (picking != null) {
             fillSlot(place)
+            return
+        }
+        if (fromList == null && sheet == Sheet.RESULTS && openPage == null) {
+            routeToSearched(place, fromResults = true)
             return
         }
         // Picked from the suggestions: the card needs the room the keyboard took.
@@ -663,6 +691,14 @@ class GpxActivity : AppCompatActivity() {
         )
         map?.setDestination(place)
         map?.setCenter(place.lat, place.lon, 15.0)
+    }
+
+    /** A place found by searching: its route at once, with Start, no Go / Route card in between. */
+    private fun routeToSearched(place: MapPlace, fromResults: Boolean) {
+        hideKeyboard()
+        if (openPage != null) showPage(null)
+        if (sheet == Sheet.ROUTE) clearRoute()
+        openRoute(null, listOf(null, place), fromResults)
     }
 
     /** ⋮ in the search bar: what the map screen does besides going to a place. */
@@ -705,12 +741,22 @@ class GpxActivity : AppCompatActivity() {
         computeRoute()
     }
 
-    /** Back from the route to the card of the place it started from, with the Route button back. */
+    /** Back from the route to where it was opened: the place's card, the search results or the map. */
     private fun exitRoute() {
         val origin = routeOrigin
         val fromList = routeFromResults
         clearRoute()
-        if (origin != null) selectPlace(origin, fromList) else showSheet(Sheet.NONE)
+        when {
+            origin != null -> selectPlace(origin, fromList)
+            fromList && lastResults.isNotEmpty() -> backToResults()
+            else -> showSheet(Sheet.NONE)
+        }
+    }
+
+    private fun backToResults() {
+        showSheet(Sheet.RESULTS)
+        map?.setPins(lastResults)
+        frameResults(lastResults)
     }
 
     private fun clearRoute() {
@@ -725,6 +771,41 @@ class GpxActivity : AppCompatActivity() {
         setRouteChrome(false)
     }
 
+    /** The route on screen, in Google Maps. "My position" at the start is left for Maps to find. */
+    private fun openInGoogleMaps() {
+        if (routePoints.size < 2) return
+        val to = routePoints.last() ?: myPositionPlace() ?: return
+        val stops = routePoints.drop(1).dropLast(1).mapNotNull { it ?: myPositionPlace() }
+        val opened = NavLauncher.openInMaps(
+            this,
+            from = routePoints.first()?.let { it.lat to it.lon },
+            stops = stops.map { it.lat to it.lon },
+            to = to.lat to to.lon,
+        ) { LogBus.log(it) }
+        if (!opened) Toast.makeText(this, R.string.map_google_missing, Toast.LENGTH_SHORT).show()
+    }
+
+    /** A place shared from Google Maps: its route, or the results for its name. */
+    private fun openShared(text: String) {
+        Toast.makeText(this, R.string.map_shared_reading, Toast.LENGTH_SHORT).show()
+        val near = PhoneLocation.lastKnown(this)?.let { it.latitude to it.longitude }
+        kotlin.concurrent.thread(name = "shared-place") {
+            val shared = SharedPlace.read(text, near)
+            runOnUiThread {
+                // Unless the rider already went on to something else.
+                if (isDestroyed || sheet != Sheet.NONE || searchEdit.text.isNotEmpty()) return@runOnUiThread
+                when (shared) {
+                    is Shared.Place -> routeToSearched(shared.place, fromResults = false)
+                    is Shared.Words -> {
+                        searchEdit.setText(shared.query)
+                        runSearch()
+                    }
+                    null -> Toast.makeText(this, R.string.map_shared_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     /**
      * Route card instead of the search bar, Start instead of Go / Route; animated both ways. In
      * the route the name and the time / distance keep to one line each, so the answer of the
@@ -733,6 +814,7 @@ class GpxActivity : AppCompatActivity() {
     private fun setRouteChrome(on: Boolean) {
         animateMapChrome()
         findViewById<View>(R.id.map_place_preview).isVisible = !on
+        findViewById<View>(R.id.map_open_google).isVisible = on
         findViewById<MaterialButton>(R.id.map_place_go).setText(if (on) R.string.map_start else R.string.map_go)
         findViewById<TextView>(R.id.map_place_name).maxLines = if (on) 1 else 2
         findViewById<TextView>(R.id.map_place_sub).maxLines = if (on) 1 else 2
@@ -791,7 +873,8 @@ class GpxActivity : AppCompatActivity() {
                 ensureLocationPermission()
             } else {
                 setPlaceDetail(getString(R.string.map_route_no_start))
-                askLocationOn(R.string.map_route_no_start)
+                // Turning the phone redraws the route: that is no reason to ask again.
+                if (!restoring) askLocationOn()
             }
             return
         }
@@ -1315,14 +1398,9 @@ class GpxActivity : AppCompatActivity() {
         findViewById<View>(R.id.gpx_go_home_hub).isVisible = MapPlaces.home(this) != null
         findViewById<View>(R.id.map_home_divider).isVisible = MapPlaces.home(this) != null
         goParkedBtn.isEnabled = parked != null
-        goParkedBtn.text = if (parked != null) {
-            getString(R.string.gpx_navigate_to_parked_name, parked.name)
-        } else {
-            getString(R.string.gpx_navigate_to_parked_bike)
-        }
+        goParkedBtn.setText(R.string.gpx_navigate_to_parked_bike)
         findViewById<MaterialButton>(R.id.gpx_clear_parked).apply {
-            isEnabled = parked != null
-            text = getString(R.string.gpx_clear_parked_spot)
+            isVisible = parked != null
         }
         findViewById<MaterialButton>(R.id.gpx_park_here).text =
             if (parked != null) getString(R.string.gpx_update_parking_here)
@@ -1344,7 +1422,7 @@ class GpxActivity : AppCompatActivity() {
         val replacing = MapPlaces.parked(this) != null
         MapPlaces.setParked(
             this,
-            MapPlace("Parked", near.first, near.second, "parking", "Marked from Map hub"),
+            MapPlace(getString(R.string.dash_parked), near.first, near.second, "parking"),
         )
         refreshSettingsUi()
         refreshLists()
@@ -1820,7 +1898,7 @@ class GpxActivity : AppCompatActivity() {
         val near = searchCenter()
         if (near == null) {
             if (!locationOn()) {
-                askLocationOn(R.string.map_zoom_or_locate)
+                askLocationOn()
             } else {
                 Toast.makeText(this, R.string.map_waiting_fix, Toast.LENGTH_SHORT).show()
                 ensureLocationPermission()
@@ -1918,7 +1996,7 @@ class GpxActivity : AppCompatActivity() {
     private fun suggestionRow(place: MapPlace): View = PlaceSuggestionRow.create(this, place) {
         // A route point clears the bar instead.
         val fillsPoint = picking != null
-        selectPlace(place, fromList = false)
+        if (fillsPoint) selectPlace(place) else routeToSearched(place, fromResults = false)
         if (!fillsPoint) searchEdit.setText(PlaceSuggestionRow.label(this, place))
     }
 
@@ -1957,8 +2035,13 @@ class GpxActivity : AppCompatActivity() {
 
     private fun refreshLists() {
         favBox.removeAllViews()
-        val favs = MapPlaces.favorites(this)
-        val marks = MapPlaces.markers(this)
+        // Home and the parked bike are also favourites, pins and recent places: they already have
+        // their own line in "My places", so they stay out of these lists.
+        fun List<MapPlace>.others() = filterNot { it.category == "home" || it.category == "parking" }
+        val favs = MapPlaces.favorites(this).others()
+        // A favourite that is pinned too shows once.
+        val marks = MapPlaces.markers(this).others()
+            .filterNot { m -> favs.any { it.lat == m.lat && it.lon == m.lon } }
         // Empty lists stay out of the way: their section only appears once it has something.
         val hasFavs = favs.isNotEmpty() || marks.isNotEmpty()
         findViewById<View>(R.id.map_fav_label).isVisible = hasFavs
@@ -1972,9 +2055,7 @@ class GpxActivity : AppCompatActivity() {
             }
         }
         historyBox.removeAllViews()
-        // Parked lives under the parking hub controls, not as a sticky history row.
-        val hist = MapPlaces.history(this)
-            .filter { it.category != "mode" && it.category != "parking" }
+        val hist = MapPlaces.history(this).others().filter { it.category != "mode" }
         findViewById<View>(R.id.map_recent_label).isVisible = hist.isNotEmpty()
         findViewById<View>(R.id.map_recent_card).isVisible = hist.isNotEmpty()
         if (hist.isEmpty()) {
@@ -2126,6 +2207,10 @@ class GpxActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SEARCH = "search_query"
+        private const val EXTRA_SHARED = "shared_text"
+        private const val EXTRA_FUEL = "fuel_stations"
+        private const val EXTRA_TYPE_NOW = "type_now"
+        private const val EXTRA_SAVED = "saved_places"
         private const val EXTRA_GO_HOME = "go_home"
         private const val EXTRA_PLACE = "place"
         private const val STATE_PAGE = "page"
@@ -2164,7 +2249,28 @@ class GpxActivity : AppCompatActivity() {
             ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_GO_HOME, true))
         }
 
-        /** The map on [place]'s card (a suggestion picked in the Rides tab). */
+        /** The map with the keyboard open on its search bar. */
+        fun startTyping(ctx: Context) {
+            ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_TYPE_NOW, true))
+        }
+
+        /** The map on what another app shared; in our own task, not the other app's. */
+        /** Open the map on the fuel stations around. */
+        fun fuelIntent(ctx: Context): Intent = Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_FUEL, true)
+
+        fun startShared(ctx: Context, text: String) {
+            ctx.startActivity(
+                Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_SHARED, text)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+
+        /** Saved places and recent ones. */
+        fun startSaved(ctx: Context) {
+            ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_SAVED, true))
+        }
+
+        /** The map on the route to [place] (picked in the Rides tab, or the parked bike). */
         fun startPlace(ctx: Context, place: MapPlace) {
             ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_PLACE, placeBundle(place)))
         }
