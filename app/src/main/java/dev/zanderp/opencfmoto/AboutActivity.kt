@@ -66,7 +66,7 @@ class AboutActivity : AppCompatActivity() {
         private const val URL_DISCORD = "https://discord.gg/KNTjJhmFZ6"
         const val URL_KOFI = "https://ko-fi.com/alexandrupopa"
         private const val URL_NOTICE =
-            "https://github.com/TISEPSE/cf-liberty/blob/main/NOTICE"
+            "https://github.com/TISEPSE/cf-liberty/blob/ui-redesign/NOTICE"
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, AboutActivity::class.java))
