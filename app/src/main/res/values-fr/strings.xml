@@ -1090,8 +1090,8 @@
     <string name="dash_waiting_gps_route">En attente du GPS pour l\'itinéraire</string>
     <string name="dash_waypoint">Repère</string>
     <string name="dash_search_failed">Échec de la recherche : vérifiez la connexion</string>
-    <string name="about_cfl_copyright">© 2026 Alexandru, titi21player</string>
-    <string name="about_cfl_copyright_body">CF Liberty est une version modifiée d\'OpenCfMoto, réalisée par titi21player depuis octobre 2026. OpenCfMoto est créé et maintenu par Alexandru (zanderp). Logiciel libre sous licence GNU AGPL v3 ou ultérieure : le texte complet des droits et des attributions se trouve dans les fichiers LICENSE et NOTICE du dépôt.</string>
+    <string name="about_cfl_copyright">© 2026 Alexandru, TISEPSE</string>
+    <string name="about_cfl_copyright_body">CF Liberty est une version modifiée d\'OpenCfMoto, réalisée par TISEPSE depuis octobre 2026. OpenCfMoto est créé et maintenu par Alexandru (zanderp). Logiciel libre sous licence GNU AGPL v3 ou ultérieure : le texte complet des droits et des attributions se trouve dans les fichiers LICENSE et NOTICE du dépôt.</string>
     <string name="about_original_title">Projet d\'origine : OpenCfMoto</string>
     <string name="about_original_body">CF Liberty est basé sur OpenCfMoto, créé par Alexandru. Rejoignez son Discord pour parler motos, et un don soutient son auteur.</string>
     <string name="me_support_original">Soutenir OpenCfMoto</string>

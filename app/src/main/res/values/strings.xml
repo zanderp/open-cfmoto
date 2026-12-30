@@ -1122,8 +1122,8 @@
     <string name="dash_waiting_gps_route">Waiting for GPS to route</string>
     <string name="dash_waypoint">Waypoint</string>
     <string name="dash_search_failed">Search failed — check the connection</string>
-    <string name="about_cfl_copyright">© 2026 Alexandru, titi21player</string>
-    <string name="about_cfl_copyright_body">CF Liberty is a modified version of OpenCfMoto, made by titi21player since October 2026. OpenCfMoto is created and maintained by Alexandru (zanderp). Free software under the GNU AGPL v3 or later — see LICENSE and NOTICE in the repository for the full copyright and attribution text.</string>
+    <string name="about_cfl_copyright">© 2026 Alexandru, TISEPSE</string>
+    <string name="about_cfl_copyright_body">CF Liberty is a modified version of OpenCfMoto, made by TISEPSE since October 2026. OpenCfMoto is created and maintained by Alexandru (zanderp). Free software under the GNU AGPL v3 or later — see LICENSE and NOTICE in the repository for the full copyright and attribution text.</string>
     <string name="about_original_title">Original project: OpenCfMoto</string>
     <string name="about_original_body">CF Liberty is built on OpenCfMoto by Alexandru. Join its Discord to talk bikes, and a tip supports its author.</string>
     <string name="me_support_original">Support OpenCfMoto</string>
